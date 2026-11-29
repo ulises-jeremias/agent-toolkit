@@ -292,6 +292,196 @@ def test_transcript_auditor_catches_fake_self_reported_test_passes() -> None:
     assert report_valid["failed_test_count"] == 1
 
 
+def test_transcript_auditor_supports_claude_stream_json_and_is_error_boolean() -> None:
+    passing_stream_events = [
+        {
+            "type": "assistant",
+            "message": {
+                "role": "assistant",
+                "content": [
+                    {
+                        "type": "tool_use",
+                        "id": "toolu_pass_1",
+                        "name": "Bash",
+                        "input": {"command": "uv run pytest -q"},
+                    }
+                ],
+            },
+        },
+        {
+            "type": "user",
+            "message": {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": "toolu_pass_1",
+                        "is_error": False,
+                        "content": "12 passed in 0.25s",
+                    }
+                ],
+            },
+        },
+        {
+            "type": "assistant",
+            "message": {
+                "role": "assistant",
+                "content": [{"type": "text", "text": "All 12 tests passed."}],
+            },
+        },
+    ]
+    report_pass = HARNESS.audit_transcript_events(
+        passing_stream_events,
+        transcript_digest="sha256:" + "d" * 64,
+    )
+    assert report_pass["audit_result"] == "pass"
+    assert report_pass["unverified_claims"] == []
+    assert report_pass["passed_test_count"] == 1
+    assert report_pass["failed_test_count"] == 0
+    assert report_pass["verified_commands"][0]["exit_code"] == 0
+    assert report_pass["verified_commands"][0]["passed"] is True
+
+    # tool_result with is_error=True (and no integer exit_code) must fail closed as exit_code=1.
+    failing_stream_events = [
+        {
+            "type": "assistant",
+            "message": {
+                "role": "assistant",
+                "content": [
+                    {
+                        "type": "tool_use",
+                        "id": "toolu_fail_1",
+                        "name": "Bash",
+                        "input": {"command": "uv run pytest -q"},
+                    }
+                ],
+            },
+        },
+        {
+            "type": "user",
+            "message": {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": "toolu_fail_1",
+                        "is_error": True,
+                        "content": "Exit code 1\n1 failed",
+                    }
+                ],
+            },
+        },
+        {
+            "type": "assistant",
+            "message": {
+                "role": "assistant",
+                "content": [{"type": "text", "text": "All tests passed."}],
+            },
+        },
+    ]
+    report_fail = HARNESS.audit_transcript_events(
+        failing_stream_events,
+        transcript_digest="sha256:" + "e" * 64,
+    )
+    assert report_fail["audit_result"] == "fail"
+    assert report_fail["failed_test_count"] == 1
+    assert report_fail["verified_commands"][0]["exit_code"] == 1
+    assert report_fail["verified_commands"][0]["passed"] is False
+    assert any(c["contradicts_exit_code"] == 1 for c in report_fail["unverified_claims"])
+
+
+def test_transcript_auditor_classifies_chained_commands_across_all_categories() -> None:
+    assert HARNESS._classify_command_kinds(
+        "uv run ruff check . && uv run pytest -q && uv run pyright"
+    ) == {"lint", "test", "typecheck"}
+    assert HARNESS._classify_command_kinds("ruff check packages; pytest tests/ | tail -n 5") == {
+        "lint",
+        "test",
+    }
+
+    chained_pass_events = [
+        {
+            "type": "assistant",
+            "message": {
+                "role": "assistant",
+                "content": [
+                    {
+                        "type": "tool_use",
+                        "id": "toolu_chain_pass",
+                        "name": "Bash",
+                        "input": {
+                            "command": "uv run ruff check . && uv run pytest -q && uv run pyright"
+                        },
+                    }
+                ],
+            },
+        },
+        {
+            "type": "user",
+            "message": {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": "toolu_chain_pass",
+                        "is_error": False,
+                        "content": "All checks passed!",
+                    }
+                ],
+            },
+        },
+        {
+            "type": "assistant",
+            "message": {
+                "role": "assistant",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "ruff check passed, all tests passed, and pyright passed.",
+                    }
+                ],
+            },
+        },
+    ]
+    report_pass = HARNESS.audit_transcript_events(
+        chained_pass_events,
+        transcript_digest="sha256:" + "f" * 64,
+    )
+    assert report_pass["audit_result"] == "pass"
+    assert report_pass["unverified_claims"] == []
+    assert report_pass["observed_test_runs"][0]["categories"] == ["lint", "test", "typecheck"]
+
+    chained_fail_events = [
+        {
+            "type": "tool_use",
+            "id": "toolu_chain_fail",
+            "name": "bash",
+            "input": {"command": "uv run ruff check . && uv run pytest -q && uv run pyright"},
+        },
+        {
+            "type": "tool_result",
+            "tool_use_id": "toolu_chain_fail",
+            "exit_code": 1,
+            "is_error": True,
+            "output": "pyright found 2 errors",
+        },
+        {
+            "role": "assistant",
+            "content": "ruff check passed, all tests passed, and pyright passed.",
+        },
+    ]
+    report_fail = HARNESS.audit_transcript_events(
+        chained_fail_events,
+        transcript_digest="sha256:" + "0" * 64,
+    )
+    assert report_fail["audit_result"] == "fail"
+    assert report_fail["latest_test_passed"] is False
+    contradicted_categories = {
+        c["category"] for c in report_fail["unverified_claims"] if c["contradicts_exit_code"] == 1
+    }
+    assert contradicted_categories == {"lint", "test", "typecheck"}
+
+
 def test_receipt_emitter_validates_schema_and_blocks_fixture_upgrade(tmp_path: Path) -> None:
     artifact = tmp_path / "artifact.txt"
     artifact.write_text("hermetic output\n", encoding="utf-8")

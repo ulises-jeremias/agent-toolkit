@@ -643,7 +643,9 @@ def _extract_command_from_args(tool_name: str, args: Any) -> str | None:
     return None
 
 
-def _extract_exit_code(payload: Any) -> tuple[int | None, bool]:
+def _extract_exit_code(
+    payload: Any, *, infer_from_is_error: bool = True
+) -> tuple[int | None, bool]:
     """Return (exit_code, is_error) from tool_result payloads."""
     if not isinstance(payload, dict):
         if isinstance(payload, str):
@@ -654,6 +656,7 @@ def _extract_exit_code(payload: Any) -> tuple[int | None, bool]:
                     return code, code != 0
         return None, False
 
+    has_is_error_flag = isinstance(payload.get("is_error"), bool)
     is_error = bool(payload.get("is_error") or payload.get("error") is True)
     for key in ("exit_code", "returncode", "exitCode", "status_code"):
         val = payload.get(key)
@@ -663,9 +666,10 @@ def _extract_exit_code(payload: Any) -> tuple[int | None, bool]:
     for nested_key in ("metadata", "result", "details"):
         nested = payload.get(nested_key)
         if isinstance(nested, dict):
-            code, nested_err = _extract_exit_code(nested)
+            code, nested_err = _extract_exit_code(nested, infer_from_is_error=False)
             if code is not None:
                 return code, is_error or nested_err
+            is_error = is_error or nested_err
 
     for text_key in ("output", "content", "stdout", "stderr", "text"):
         val = payload.get(text_key)
@@ -674,9 +678,10 @@ def _extract_exit_code(payload: Any) -> tuple[int | None, bool]:
             if stripped.startswith("{"):
                 try:
                     inner = json.loads(stripped)
-                    code, inner_err = _extract_exit_code(inner)
+                    code, inner_err = _extract_exit_code(inner, infer_from_is_error=False)
                     if code is not None:
                         return code, is_error or inner_err
+                    is_error = is_error or inner_err
                 except json.JSONDecodeError:
                     pass
             for pat in EXIT_CODE_TEXT_PATTERNS:
@@ -686,18 +691,51 @@ def _extract_exit_code(payload: Any) -> tuple[int | None, bool]:
                     return code, is_error or code != 0
         elif isinstance(val, list):
             for item in val:
-                code, item_err = _extract_exit_code(item)
+                code, item_err = _extract_exit_code(item, infer_from_is_error=False)
                 if code is not None:
                     return code, is_error or item_err
+                is_error = is_error or item_err
+
+    if infer_from_is_error:
+        if is_error:
+            return 1, True
+        if has_is_error_flag and payload.get("is_error") is False:
+            return 0, False
 
     return None, is_error
 
 
+_CHAIN_SPLIT_RE = re.compile(r"(?:&&|\|\||[;|\n])+")
+
+
+def _classify_command_kinds(command: str) -> set[str]:
+    """Return all verification categories matched across chained shell segments."""
+    kinds: set[str] = set()
+    segments = [seg.strip() for seg in _CHAIN_SPLIT_RE.split(command) if seg.strip()]
+    for segment in segments or [command]:
+        for category, pattern in TEST_COMMAND_PATTERNS:
+            if pattern.search(segment):
+                kinds.add(category)
+    return kinds
+
+
 def _classify_test_command(command: str) -> str | None:
-    for category, pattern in TEST_COMMAND_PATTERNS:
-        if pattern.search(command):
+    kinds = _classify_command_kinds(command)
+    for category, _pattern in TEST_COMMAND_PATTERNS:
+        if category in kinds:
             return category
     return None
+
+
+def _collect_text_from_content(content: Any, out: list[str]) -> None:
+    if isinstance(content, str) and content.strip():
+        out.append(content)
+    elif isinstance(content, list):
+        for block in content:
+            if isinstance(block, dict) and block.get("type") in (None, "text", "output_text"):
+                btext = block.get("text")
+                if isinstance(btext, str) and btext.strip():
+                    out.append(btext)
 
 
 def _extract_assistant_texts(events: list[dict[str, Any]]) -> list[str]:
@@ -705,22 +743,22 @@ def _extract_assistant_texts(events: list[dict[str, Any]]) -> list[str]:
     for event in events:
         role = str(event.get("role") or "").lower()
         etype = str(event.get("type") or "").lower()
-        is_assistant = role == "assistant" or etype in ("assistant", "assistant_message", "text")
+        message_obj = event.get("message") if isinstance(event.get("message"), dict) else None
+        msg_role = str(message_obj.get("role") or "").lower() if message_obj is not None else ""
+        is_assistant = (
+            role == "assistant"
+            or msg_role == "assistant"
+            or etype in ("assistant", "assistant_message", "text")
+        )
         if not is_assistant:
             continue
         for key in ("text", "message", "summary"):
             val = event.get(key)
             if isinstance(val, str) and val.strip():
                 texts.append(val)
-        content = event.get("content")
-        if isinstance(content, str) and content.strip():
-            texts.append(content)
-        elif isinstance(content, list):
-            for block in content:
-                if isinstance(block, dict) and block.get("type") in (None, "text", "output_text"):
-                    btext = block.get("text")
-                    if isinstance(btext, str) and btext.strip():
-                        texts.append(btext)
+        _collect_text_from_content(event.get("content"), texts)
+        if message_obj is not None:
+            _collect_text_from_content(message_obj.get("content"), texts)
     return texts
 
 
@@ -798,8 +836,14 @@ def audit_transcript_events(
                 }
             )
 
-        if isinstance(event.get("tool_calls"), list):
-            for tc in event["tool_calls"]:
+        message_obj = event.get("message") if isinstance(event.get("message"), dict) else None
+        for tool_calls in (
+            event.get("tool_calls"),
+            message_obj.get("tool_calls") if message_obj is not None else None,
+        ):
+            if not isinstance(tool_calls, list):
+                continue
+            for tc in tool_calls:
                 if not isinstance(tc, dict):
                     continue
                 fn = tc.get("function") if isinstance(tc.get("function"), dict) else {}
@@ -813,8 +857,12 @@ def audit_transcript_events(
             call_id = event.get("tool_call_id") or event.get("call_id")
             apply_result(str(call_id) if call_id else None, event)
 
-        content = event.get("content")
-        if isinstance(content, list):
+        for content in (
+            event.get("content"),
+            message_obj.get("content") if message_obj is not None else None,
+        ):
+            if not isinstance(content, list):
+                continue
             for block in content:
                 if not isinstance(block, dict):
                     continue
@@ -852,8 +900,12 @@ def audit_transcript_events(
         else:
             unmatched_command_runs.append(call)
 
-        category = _classify_test_command(cmd)
-        if category is not None:
+        categories = _classify_command_kinds(cmd)
+        if categories:
+            primary_category = next(
+                (cat for cat, _pat in TEST_COMMAND_PATTERNS if cat in categories),
+                sorted(categories)[0],
+            )
             passed_test = (exit_code == 0 and not is_error) if exit_code is not None else False
             observed_test_runs.append(
                 {
@@ -861,7 +913,8 @@ def audit_transcript_events(
                     "command": cmd,
                     "exit_code": exit_code,
                     "passed": passed_test,
-                    "category": category,
+                    "category": primary_category,
+                    "categories": sorted(categories),
                     "has_result": call["has_result"],
                 }
             )
@@ -883,7 +936,11 @@ def audit_transcript_events(
                     continue
                 seen_claims.add(key)
 
-                matching_runs = [r for r in observed_test_runs if r["category"] == category]
+                matching_runs = [
+                    r
+                    for r in observed_test_runs
+                    if category in r.get("categories", (r["category"],))
+                ]
                 if not matching_runs and category == "test":
                     matching_runs = list(observed_test_runs)
 
