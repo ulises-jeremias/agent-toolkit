@@ -1,0 +1,6 @@
+{
+  "name": "krita",
+  "command": "kritapilot",
+  "args": [],
+  "env": {}
+}

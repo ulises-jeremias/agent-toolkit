@@ -1,5 +1,5 @@
 # MCP Provider: gimp
-# Research: docs/creative-studio/UPSTREAM_EVALUATION.md
+# Research: docs/creative-studio/UPSTREAM_EVALUATION.md · mcp/templates/gimp/
 id: gimp
 display_name: GIMP
 purpose: Layer-aware raster editing in GIMP 3.2 (adjustments, transforms, selections, layers, text, filters) with XCF preservation

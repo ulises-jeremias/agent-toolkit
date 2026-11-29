@@ -1,5 +1,5 @@
 # MCP Provider: reaper
-# Research: docs/creative-studio/UPSTREAM_EVALUATION.md
+# Research: docs/creative-studio/UPSTREAM_EVALUATION.md · mcp/templates/reaper/
 id: reaper
 display_name: REAPER
 purpose: Drive real REAPER DAW sessions (tracks, items, FX, renders) through a ReaScript bridge while preserving native .rpp projects

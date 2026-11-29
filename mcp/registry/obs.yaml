@@ -1,5 +1,5 @@
 # MCP Provider: obs
-# Research: docs/creative-studio/UPSTREAM_EVALUATION.md
+# Research: docs/creative-studio/UPSTREAM_EVALUATION.md · mcp/templates/obs/
 id: obs
 display_name: OBS Studio
 purpose: Control OBS scenes, sources, audio and recordings through obs-websocket v5 with dry-run previews
@@ -15,7 +15,7 @@ transport:
 auth:
   supported: [bearer-env]
   preferred: bearer-env
-  env: [OBS_WEBSOCKET_PASSWORD]
+  env: [OBS_MCP_PASSWORD]
 tools:
   read:
     - scene/source/status queries (see upstream README at the pinned revision)

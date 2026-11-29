@@ -1,0 +1,6 @@
+{
+  "name": "gimp",
+  "command": "gimp-mcp-server",
+  "args": [],
+  "env": {}
+}

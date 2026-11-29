@@ -1,0 +1,6 @@
+{
+  "name": "inkscape",
+  "command": "inkscape-mcp",
+  "args": [],
+  "env": {}
+}

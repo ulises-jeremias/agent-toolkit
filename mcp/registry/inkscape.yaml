@@ -1,5 +1,5 @@
 # MCP Provider: inkscape
-# Research: docs/creative-studio/UPSTREAM_EVALUATION.md
+# Research: docs/creative-studio/UPSTREAM_EVALUATION.md · mcp/templates/inkscape/
 id: inkscape
 display_name: Inkscape
 purpose: Vector editing and SVG pipelines in Inkscape (headless batch mode plus a live D-Bus bridge with undoable edits)
