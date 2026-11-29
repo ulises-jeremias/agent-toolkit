@@ -19,6 +19,13 @@ fn test_mcp_provider_catalog_reads_embedded_desktop_data() {
 	assert github[0].template_is_pinned
 	assert github[0].template_matches_pin
 	assert 'GITHUB_PERSONAL_ACCESS_TOKEN' in github[0].required_env
+	for cid in ['kdenlive', 'blender', 'gimp', 'inkscape', 'krita', 'obs', 'reaper'] {
+		found := response.providers.filter(it.id == cid)
+		assert found.len == 1, 'missing creative provider ${cid}'
+		assert found[0].template_available, 'missing template for ${cid}'
+		assert found[0].template_is_pinned, 'missing pin for ${cid}'
+		assert found[0].template_matches_pin, 'pin mismatch for ${cid}'
+	}
 }
 
 fn test_mcp_provider_catalog_returns_typed_secret_free_state() {

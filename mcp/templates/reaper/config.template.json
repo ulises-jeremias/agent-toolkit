@@ -1,0 +1,11 @@
+{
+  "name": "reaper",
+  "command": "reaper-mcp",
+  "args": [],
+  "env": {
+    "REAPER_MCP_ALLOWED_MEDIA_SOURCE_ROOTS": "[\"${CREATIVE_PROJECT_ROOT}\"]",
+    "REAPER_MCP_ALLOWED_PROJECT_ROOTS": "[\"${CREATIVE_PROJECT_ROOT}\"]",
+    "REAPER_MCP_ALLOWED_RENDER_ROOTS": "[\"${CREATIVE_PROJECT_ROOT}\"]",
+    "REAPER_MCP_ALLOWED_AUDIO_ROOTS": "[\"${CREATIVE_PROJECT_ROOT}\"]"
+  }
+}

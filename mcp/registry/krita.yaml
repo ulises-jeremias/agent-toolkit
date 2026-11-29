@@ -1,5 +1,5 @@
 # MCP Provider: krita
-# Research: docs/creative-studio/UPSTREAM_EVALUATION.md
+# Research: docs/creative-studio/UPSTREAM_EVALUATION.md · mcp/templates/krita/
 id: krita
 display_name: Krita
 purpose: Digital painting and illustration in Krita (brush engine, layers, selections, filters) with KRA preservation

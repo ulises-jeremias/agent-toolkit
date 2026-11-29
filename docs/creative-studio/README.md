@@ -11,8 +11,28 @@ flagship environment; nothing here depends on it.
 - Flagship HorneroOS video (prepared): [FLAGSHIP_HORNERO_VIDEO.md](FLAGSHIP_HORNERO_VIDEO.md)
 - Skills: `skills/creative/` · Agents: `agents/creative-director` (+5 specialists)
 - MCP: `mcp/registry/{kdenlive,blender,gimp,krita,inkscape,obs,reaper,comfyui}.yaml`
+- MCP templates: `mcp/templates/{kdenlive,blender,gimp,inkscape,krita,obs,reaper}/`
 - Product: `agent-toolkit-creative-studio` (opt-in) · Pack: `packs/creative-studio/`
-- Acceptance: `tests/creative-studio/` + `skills/creative/creative-studio/scripts/creative_project.py doctor`
+- Acceptance: `tests/test_creative_studio.py` + `skills/creative/creative-studio/scripts/creative_project.py doctor`
+
+## MCP templates (opt-in)
+
+Only host-verified headless integrations are marked ready; graphical and
+live-session MCPs remain experimental until verified end-to-end on the target
+host and client (see [COMPATIBILITY.md](COMPATIBILITY.md)):
+
+| Provider | Template | Approval | Mode & host status |
+|----------|----------|----------|--------------------|
+| `kdenlive` | `mcp/templates/kdenlive/` | `bounded-write` | Headless/CLI MCP — `ready-verified` on Linux |
+| `inkscape` | `mcp/templates/inkscape/` | `bounded-write` | Headless CLI mode `ready-verified`; live D-Bus mode unverified |
+| `blender` | `mcp/templates/blender/` | `explicit` (high risk) | Headless `blender -b --python` verified; Lab MCP experimental |
+| `gimp` | `mcp/templates/gimp/` | `bounded-write` | Graphical GIMP 3.2 session required — `experimental` |
+| `krita` | `mcp/templates/krita/` | `bounded-write` | Graphical Krita session required (Krita 6 unverified) — `experimental` |
+| `obs` | `mcp/templates/obs/` | `explicit` | Running OBS + `obs-websocket` v5 (`dry_run=true`) — `experimental` |
+| `reaper` | `mcp/templates/reaper/` | `bounded-write` (opt-in proprietary) | Running REAPER + ReaScript Lua bridge — `experimental` |
+
+`comfyui` (`mcp/registry/comfyui.yaml`) stays `deferred` with no bundled
+template.
 
 ## Quick start
 

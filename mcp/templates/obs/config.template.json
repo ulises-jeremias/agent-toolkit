@@ -1,0 +1,10 @@
+{
+  "name": "obs",
+  "command": "obs-studio-mcp",
+  "args": [],
+  "env": {
+    "OBS_MCP_HOST": "127.0.0.1",
+    "OBS_MCP_PORT": "4455",
+    "OBS_MCP_PASSWORD": "${OBS_MCP_PASSWORD}"
+  }
+}

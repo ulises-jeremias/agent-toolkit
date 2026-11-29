@@ -62,12 +62,19 @@ mut:
 // mcp_pinned_shas holds version-pinned registry SHAs (parity with Python MCP_TEMPLATES sha).
 // Values are sha256 of mcp/templates/<provider>/config.template.json at pin time.
 const mcp_pinned_shas = {
+	'blender':         '7ddd3c10c65e6be44725803ba4268b721abdf41698bc0f2e35cf89e7d68d394e'
 	'chrome-devtools': '660283933ff9bab1b1f7bf55bcaebe7fe63151b91a6458f37e5de4c87152dba9'
 	'clickup':         '5d59cd887638c849b95bf7841e4648ad5ae024af48a3125efaa535676c050090'
 	'figma':           '7731bc20a47c3ad8f146b42bfed4e59ee7642f383b0b891765a28e9421946676'
+	'gimp':            '720303db6f242a36a8195d3b40bc84606705f1ee450bde7a3435c0f566102456'
 	'github':          '870fa1535766e66b879d4da0f1df354e969d574ecabc2c9715ec8fdcb51cdec2'
+	'inkscape':        '9e78624db6ebbbd3d13005df17383e5b4639fcdbd0c615a7a093ee0391364b7e'
+	'kdenlive':        'aae26804741d97d5ce39bf0ef382e8db5d0c1b2e2d4bf14a95d5dcc2f770d07c'
+	'krita':           '9dc910d7bd0698fc9d2e5a5040da1ca03bd8636039e4a4cbd797dac3e9713a30'
 	'linear':          '79af5262f93c0f74387c984e1a52a65df704d07c8c1c179cca22c1398735b923'
 	'notion':          'd26d957fa1e489885f5fd7c584b439b1b1c36ade2ab3dc06ecca63273cc612ab'
+	'obs':             'a5e5037e8e48b0e5eed17f69761fa48c409db23f2f648c0e112b502160b472c7'
+	'reaper':          'ff4b1798abd78df4a6f3651f1faa845c41a3b0ab825606e59e40f457baf70003'
 	'slack':           '61366d94252dd7a59aea17d346157eb85c4bd1a0cacefc23a03c82153b2e4e74'
 }
 

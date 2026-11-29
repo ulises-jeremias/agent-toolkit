@@ -8,9 +8,11 @@ docs/creative-studio/COMPATIBILITY.md and is not faked here.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +21,7 @@ from pathlib import Path
 import pytest
 
 yaml = pytest.importorskip("yaml")
+jsonschema = pytest.importorskip("jsonschema")
 
 REPO_ROOT = Path(__file__).parent.parent
 HELPER_PATH = (
@@ -27,6 +30,11 @@ HELPER_PATH = (
 REGISTRY_PATH = REPO_ROOT / "capabilities" / "skills" / "registry.yaml"
 PRODUCTS_PATH = REPO_ROOT / "distributions" / "products.yaml"
 MCP_DIR = REPO_ROOT / "mcp" / "registry"
+MCP_TEMPLATES_DIR = REPO_ROOT / "mcp" / "templates"
+MCP_SCHEMA_PATH = REPO_ROOT / "schemas" / "mcp-provider.schema.yaml"
+MCP_V_PATH = REPO_ROOT / "modules" / "agent_toolkit_core" / "mcp.v"
+
+CREATIVE_MCP_APPS = ("kdenlive", "blender", "gimp", "inkscape", "krita", "obs", "reaper")
 
 CREATIVE_SKILLS = [
     "creative/audio-production",
@@ -214,6 +222,69 @@ def test_mcp_entries_have_pinned_provenance_and_safety() -> None:
     obs = yaml.safe_load((MCP_DIR / "obs.yaml").read_text())
     assert obs["approval"]["default"] == "explicit"
     assert obs["security"]["network_hosts"] == ["127.0.0.1"]
+
+
+def test_creative_mcp_registry_entries_validate_against_schema() -> None:
+    schema = yaml.safe_load(MCP_SCHEMA_PATH.read_text(encoding="utf-8"))
+    for mcp_id in (*CREATIVE_MCP_APPS, "comfyui"):
+        data = yaml.safe_load((MCP_DIR / f"{mcp_id}.yaml").read_text(encoding="utf-8"))
+        jsonschema.validate(instance=data, schema=schema)
+
+
+def test_creative_mcp_templates_complete_valid_and_pinned() -> None:
+    mcp_v_text = MCP_V_PATH.read_text(encoding="utf-8")
+    pinned_shas = dict(re.findall(r"'([a-z0-9-]+)':\s*'([0-9a-f]{64})'", mcp_v_text))
+
+    for mcp_id in CREATIVE_MCP_APPS:
+        tdir = MCP_TEMPLATES_DIR / mcp_id
+        cfg_path = tdir / "config.template.json"
+        readme_path = tdir / "README.md"
+        assert cfg_path.is_file(), f"missing {cfg_path}"
+        assert readme_path.is_file(), f"missing {readme_path}"
+
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        assert cfg["name"] == mcp_id
+        cmd = cfg["command"]
+        assert isinstance(cmd, str) and cmd
+        assert " " not in cmd and "\t" not in cmd and ".." not in cmd
+        assert "/" not in cmd or cmd.startswith("./")
+        assert isinstance(cfg["args"], list) and all(isinstance(a, str) for a in cfg["args"])
+        assert isinstance(cfg["env"], dict)
+        assert "PLUGIN_ROOT" not in cfg["env"] and "PLUGIN_DATA" not in cfg["env"]
+
+        reg = yaml.safe_load((MCP_DIR / f"{mcp_id}.yaml").read_text(encoding="utf-8"))
+        for env_name in reg["auth"].get("env") or []:
+            val = cfg["env"].get(env_name, "")
+            assert re.fullmatch(r"\$\{[A-Z][A-Z0-9_]*\}", val), (mcp_id, env_name, val)
+
+        sha = hashlib.sha256(cfg_path.read_bytes()).hexdigest()
+        assert pinned_shas.get(mcp_id) == sha, f"mcp_pinned_shas mismatch for {mcp_id}"
+
+        readme = readme_path.read_text(encoding="utf-8")
+        policy_shas = re.findall(r"\b[0-9a-f]{40}\b", reg["implementation"]["version_policy"])
+        assert policy_shas and policy_shas[0] in readme, f"{mcp_id} README missing pinned SHA"
+        assert "## Uninstall" in readme, f"{mcp_id} README missing Uninstall section"
+
+
+def test_creative_docs_document_all_templates_without_overclaiming() -> None:
+    readme = (REPO_ROOT / "docs" / "creative-studio" / "README.md").read_text(encoding="utf-8")
+    compat = (REPO_ROOT / "docs" / "creative-studio" / "COMPATIBILITY.md").read_text(
+        encoding="utf-8"
+    )
+    for mcp_id in CREATIVE_MCP_APPS:
+        assert f"mcp/templates/{mcp_id}/" in compat, mcp_id
+        assert mcp_id in readme, mcp_id
+
+    for line in compat.splitlines():
+        for experimental_app in (
+            "Blender Lab MCP",
+            "GIMP MCP",
+            "KritaPilot",
+            "OBS MCP",
+            "REAPER MCP",
+        ):
+            if line.startswith(f"| {experimental_app}"):
+                assert "experimental" in line and "ready-verified" not in line, line
 
 
 def test_skill_files_exist_for_every_registered_creative_skill() -> None:
