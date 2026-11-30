@@ -16,6 +16,9 @@ import x.json2
 // vocabulary; `pi` is loop-only (no swarm backend yet).
 pub const loop_llm_runners = ['claude', 'opencode', 'codex', 'cursor', 'copilot', 'muse', 'pi']
 
+// Supported thinking/reasoning effort levels across loop runners.
+pub const loop_effort_levels = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']
+
 // loop_runner_alias maps a Python-era alias name to its canonical runner
 // (RUNNER_ALIASES parity; '' when not an alias). harness/queue aliases are
 // intentionally absent: those runners were retired (harness stays external,
@@ -108,9 +111,27 @@ pub fn auto_select_runner() string {
 // select_loop_runner fully resolves selection: returns (runner, note).
 // note is '' on a clean pick, else the reason skeleton was chosen.
 pub fn select_loop_runner(explicit string) (string, string) {
-	name := resolve_loop_runner(explicit)
+	return select_loop_runner_with_default(explicit, '')
+}
+
+// select_loop_runner_with_default resolves runner precedence:
+// explicit --runner > AGENT_TOOLKIT_LOOP_RUNNER > loop.yaml runner > auto.
+pub fn select_loop_runner_with_default(explicit string, meta_runner string) (string, string) {
+	raw := if explicit.trim_space() != '' {
+		explicit
+	} else if os.getenv('AGENT_TOOLKIT_LOOP_RUNNER').trim_space() != '' {
+		''
+	} else {
+		meta_runner
+	}
+	name := resolve_loop_runner(raw)
 	if name == '' {
-		return 'skeleton', "unknown runner '${explicit.trim_space()}' — failing closed to skeleton (use auto|skeleton|claude|opencode|codex|cursor|copilot|muse|pi)"
+		shown := if raw.trim_space() != '' {
+			raw.trim_space()
+		} else {
+			os.getenv('AGENT_TOOLKIT_LOOP_RUNNER').trim_space()
+		}
+		return 'skeleton', "unknown runner '${shown}' — failing closed to skeleton (use auto|skeleton|claude|opencode|codex|cursor|copilot|muse|pi)"
 	}
 	if name == 'skeleton' {
 		return 'skeleton', ''
@@ -173,16 +194,54 @@ pub fn sh_quote(s string) string {
 // resolve_loop_model returns the explicit --model flag trimmed, else
 // AGENT_TOOLKIT_LOOP_MODEL ('' when neither is set).
 pub fn resolve_loop_model(explicit string) string {
+	return resolve_loop_model_with_default(explicit, '')
+}
+
+// resolve_loop_model_with_default resolves model precedence:
+// explicit --model > AGENT_TOOLKIT_LOOP_MODEL > loop.yaml model > ''.
+pub fn resolve_loop_model_with_default(explicit string, meta_model string) string {
 	if explicit.trim_space() != '' {
 		return explicit.trim_space()
 	}
-	return os.getenv('AGENT_TOOLKIT_LOOP_MODEL').trim_space()
+	env_model := os.getenv('AGENT_TOOLKIT_LOOP_MODEL').trim_space()
+	if env_model != '' {
+		return env_model
+	}
+	return meta_model.trim_space()
+}
+
+// resolve_loop_effort resolves thinking/reasoning effort precedence:
+// explicit --effort > AGENT_TOOLKIT_LOOP_EFFORT > loop.yaml effort > ''.
+// Unknown values return '' (fail-safe omission).
+pub fn resolve_loop_effort(explicit string, meta_effort string) string {
+	mut raw := explicit.trim_space().to_lower()
+	if raw == '' {
+		raw = os.getenv('AGENT_TOOLKIT_LOOP_EFFORT').trim_space().to_lower()
+	}
+	if raw == '' {
+		raw = meta_effort.trim_space().to_lower()
+	}
+	if raw in loop_effort_levels {
+		return raw
+	}
+	return ''
 }
 
 // runner_argv builds the child argv for a runner over prompt text.
 // prompt travels as a single argv element (ARG_MAX-safe for runbooks).
 pub fn runner_argv(name string, prompt string, sysprompt string, model string) []string {
+	return runner_argv_with_effort(name, prompt, sysprompt, model, '')
+}
+
+// runner_argv_with_effort builds the child argv for a runner over prompt text,
+// forwarding supported thinking/reasoning effort flags when effort is set.
+pub fn runner_argv_with_effort(name string, prompt string, sysprompt string, model string, effort string) []string {
 	full := if sysprompt != '' { sysprompt + '\n\n---\n\n' + prompt } else { prompt }
+	eff := if effort.trim_space().to_lower() in loop_effort_levels {
+		effort.trim_space().to_lower()
+	} else {
+		''
+	}
 	return match name {
 		'claude' {
 			mut argv := ['claude', '--print', '--allowedTools', 'Bash(gh *) Bash(git *) Edit Read Write Glob Grep',
@@ -191,14 +250,23 @@ pub fn runner_argv(name string, prompt string, sysprompt string, model string) [
 				argv << '--model'
 				argv << model
 			}
+			if eff != '' {
+				argv << '--effort'
+				argv << eff
+			}
 			argv << prompt
 			argv
 		}
 		'opencode' {
 			mut argv := ['opencode', 'run']
 			if model != '' {
+				effective_model := if eff != '' && !model.contains('#') {
+					'${model}#${eff}'
+				} else {
+					model
+				}
 				argv << '--model'
-				argv << model
+				argv << effective_model
 			}
 			argv << full
 			argv
@@ -208,6 +276,10 @@ pub fn runner_argv(name string, prompt string, sysprompt string, model string) [
 			if model != '' {
 				argv << '--model'
 				argv << model
+			}
+			if eff != '' {
+				argv << '-c'
+				argv << 'model_reasoning_effort=${eff}'
 			}
 			argv << full
 			argv
@@ -237,6 +309,10 @@ pub fn runner_argv(name string, prompt string, sysprompt string, model string) [
 				argv << '--model'
 				argv << model
 			}
+			if eff != '' {
+				argv << '--reasoning-effort'
+				argv << eff
+			}
 			argv
 		}
 		'muse' {
@@ -246,6 +322,10 @@ pub fn runner_argv(name string, prompt string, sysprompt string, model string) [
 			if model != '' {
 				argv << '--model'
 				argv << model
+			}
+			if eff != '' {
+				argv << '--reasoning-effort'
+				argv << eff
 			}
 			argv << prompt
 			argv
@@ -287,6 +367,11 @@ pub:
 // Returns ok=false only on spawn failure; timeouts and non-zero exits are
 // reported in the result (caller records them, run still counts).
 pub fn execute_loop_runner(name string, prompt string, sysprompt string, workdir string, run_dir string, wall_seconds int, gate GatePolicy, model string) RunnerResult {
+	return execute_loop_runner_with_effort(name, prompt, sysprompt, workdir, run_dir, wall_seconds, gate, model, '')
+}
+
+// execute_loop_runner_with_effort executes the loop runner with optional effort forwarding.
+pub fn execute_loop_runner_with_effort(name string, prompt string, sysprompt string, workdir string, run_dir string, wall_seconds int, gate GatePolicy, model string, effort string) RunnerResult {
 	transcript := os.join_path(run_dir, 'transcript.log')
 	// Gate enforcement: per-run gate-bin/gh shim first on PATH, policy via env.
 	mut env_prefix := ''
@@ -299,7 +384,7 @@ pub fn execute_loop_runner(name string, prompt string, sysprompt string, workdir
 			env_prefix = 'ATK_GATE_TIER=' + sh_quote(gate.tier) + ' ATK_GATE_ALLOW=' + sh_quote(gate.allowlist.join(',')) + ' ATK_GATE_DENY=' + sh_quote(gate.deny.join(',')) + ' ATK_GATE_RUNDIR=' + sh_quote(run_dir) + ' ATK_GATE_RUNID=' + sh_quote(gate.run_id) + ' PATH=' + sh_quote(gate_bin + ':' + os.getenv('PATH')) + ' '
 		}
 	}
-	argv := runner_argv(name, prompt, sysprompt, model)
+	argv := runner_argv_with_effort(name, prompt, sysprompt, model, effort)
 	if argv == [] {
 		return RunnerResult{
 			ok:          false
@@ -357,13 +442,17 @@ pub fn execute_loop_runner(name string, prompt string, sysprompt string, workdir
 // the same artifacts skeleton does (plan.md, transcript.log, trace.jsonl,
 // report discipline via prompt, STATE.md). Called from run_loop after the
 // budget gates; gate enforcement around gh calls lands in PR2.
-fn run_loop_llm(ws string, loop_name string, meta LoopMeta, loop_dir string, rid string, run_dir string, runs_today int, escalations []string, wall int, runner_name string, runner_note string, model string) LoopReport {
+fn run_loop_llm(ws string, loop_name string, meta LoopMeta, loop_dir string, rid string, run_dir string, runs_today int, escalations []string, wall int, runner_name string, runner_note string, model string, effort string) LoopReport {
 	mut lines := []string{}
 	if runner_note != '' {
 		lines << '[loop] ${runner_note}'
 	}
 	lines << '[loop] Running ${loop_name} (tier=${meta.tier} cadence=${meta.cadence})'
-	lines << '[loop] LLM runner: ${runner_name} (wall ${wall}s)'
+	if effort != '' {
+		lines << '[loop] LLM runner: ${runner_name} (effort=${effort}, wall ${wall}s)'
+	} else {
+		lines << '[loop] LLM runner: ${runner_name} (wall ${wall}s)'
+	}
 	prompt := loop_run_prompt(loop_dir, meta.request)
 	sysp := loop_runner_sysprompt(loop_name, rid, meta.tier, run_dir, loop_dir, meta.verifier)
 	gate := GatePolicy{
@@ -373,7 +462,7 @@ fn run_loop_llm(ws string, loop_name string, meta LoopMeta, loop_dir string, rid
 		run_dir:   run_dir
 		run_id:    rid
 	}
-	res := execute_loop_runner(runner_name, prompt, sysp, ws, run_dir, wall, gate, model)
+	res := execute_loop_runner_with_effort(runner_name, prompt, sysp, ws, run_dir, wall, gate, model, effort)
 	if !res.ok {
 		return LoopReport{
 			ok:      false

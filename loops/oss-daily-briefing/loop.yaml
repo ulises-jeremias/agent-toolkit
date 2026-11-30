@@ -7,6 +7,7 @@ description: "Daily read-only briefing across OSS ecosystem repos (L1)"
 tier: L1
 cadence: 1d
 resumable: true
+effort: low
 
 goal: |
   Produce a concise daily briefing covering all active OSS repos.

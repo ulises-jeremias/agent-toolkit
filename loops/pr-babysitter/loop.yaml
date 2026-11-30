@@ -35,6 +35,7 @@ budget:
 
 verifier: agent-toolkit-code-reviewer
 
+effort: medium
 request: |
   You are the PR babysitter for this repository.
   1. List all open PRs (gh pr list).

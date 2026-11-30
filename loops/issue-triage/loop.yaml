@@ -29,6 +29,7 @@ budget:
 
 verifier: null
 
+effort: low
 request: |
   You are the issue triage loop for this repository.
   1. List open issues with no labels (gh issue list --label "").

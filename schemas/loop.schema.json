@@ -114,6 +114,35 @@
       "description": "Whether the loop writes STATE.md checkpoints so it can resume from the last processed item after interruption",
       "default": false
     },
+    "runner": {
+      "type": "string",
+      "description": "Optional default LLM runner backend (overridden by --runner or AGENT_TOOLKIT_LOOP_RUNNER).",
+      "enum": [
+        "auto",
+        "skeleton",
+        "claude",
+        "opencode",
+        "codex",
+        "cursor",
+        "copilot",
+        "muse",
+        "pi",
+        "cursor-agent",
+        "github-copilot",
+        "openai-codex",
+        "muse-code"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional default model identifier passed to the runner (overridden by --model or AGENT_TOOLKIT_LOOP_MODEL)."
+    },
+    "effort": {
+      "type": "string",
+      "description": "Optional default thinking/reasoning effort level (overridden by --effort or AGENT_TOOLKIT_LOOP_EFFORT).",
+      "enum": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+    },
     "attribution": {
       "description": "AI disclosure for outbound gh comments/reviews. Default ON; hard gate prepends a `> 🤖 AI-assisted …` blockquote when missing. Set false to disable.",
       "oneOf": [

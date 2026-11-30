@@ -11,6 +11,8 @@ collaborates_with:
 skills:
   - creative/video-editing
   - creative/video-analysis
+model_tier: creative
+effort: medium
 ---
 
 # Video Editor

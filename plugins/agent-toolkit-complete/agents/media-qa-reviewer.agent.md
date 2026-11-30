@@ -9,6 +9,8 @@ collaborates_with:
   - qa-engineer
 skills:
   - creative/media-qa
+model_tier: creative
+effort: medium
 ---
 
 # Media QA Reviewer

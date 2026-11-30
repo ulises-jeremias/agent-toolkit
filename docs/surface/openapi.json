@@ -403,6 +403,18 @@
                   "model": {
                     "type": "string"
                   },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max"
+                    ]
+                  },
                   "pack": {
                     "type": "string"
                   },

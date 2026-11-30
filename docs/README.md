@@ -38,6 +38,7 @@ Choose the path that matches what you want to do:
 | Preserve former Toolkit People records | [People data compatibility](PEOPLE.md) |
 | Inspect or safely stop an old Swarm v1 run | [Swarm v1 disposition](SWARM_V1_DISPOSITION.md) |
 | Run or schedule recurring workflows | [Loops](LOOPS.md) |
+| Choose model tiers and thinking efforts across tools | [Model Routing](MODEL_ROUTING.md) |
 | Configure MCP providers safely | [MCP](MCP.md) → [Trust boundaries](TRUST_BOUNDARIES.md) |
 | Understand upstream capability updates and human trust review | [Upstream synchronization](UPSTREAM_SYNC.md) → [Trust and provenance](TRUST.md) |
 | Contribute or change the V backend | [Contributing](../CONTRIBUTING.md) → [V development](HOW_TO_DEVELOP_V.md) |

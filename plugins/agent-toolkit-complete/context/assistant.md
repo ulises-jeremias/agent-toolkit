@@ -16,6 +16,8 @@ delegates:
   - security-engineer
 collaborates_with:
   - client-workflow-bootstrap
+model_tier: economy
+effort: low
 ---
 
 You are the agent-toolkit Dev Companion. Ensure all work follows agent-toolkit standards and conventions.

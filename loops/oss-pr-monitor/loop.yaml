@@ -12,6 +12,7 @@ description: "Monitor open PRs across OSS ecosystem repos and take action (L3, d
 tier: L3
 cadence: 1d
 resumable: true
+effort: medium
 
 goal: |
   Review all open PRs across all configured repos. For each PR:

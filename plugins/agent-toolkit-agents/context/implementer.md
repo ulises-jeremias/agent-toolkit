@@ -16,6 +16,8 @@ collaborates_with:
   - researcher
   - reviewer
   - security-engineer
+model_tier: coder
+effort: medium
 ---
 
 # Implementer

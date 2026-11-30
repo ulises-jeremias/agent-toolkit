@@ -10,6 +10,8 @@ collaborates_with:
   - media-qa-reviewer
 skills:
   - creative/audio-production
+model_tier: creative
+effort: medium
 ---
 
 # Audio Engineer

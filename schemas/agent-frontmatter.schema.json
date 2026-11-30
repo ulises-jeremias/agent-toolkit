@@ -55,6 +55,16 @@
         "pattern": "^[a-z0-9-]+/[a-z0-9-]+$"
       },
       "uniqueItems": true
+    },
+    "model_tier": {
+      "type": "string",
+      "enum": ["economy", "coder", "orchestrator", "creative"],
+      "description": "Optional portable model capability tier mapped by workspace routing or tool configs."
+    },
+    "effort": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "xhigh"],
+      "description": "Optional default thinking/reasoning effort level for this agent."
     }
   },
   "allOf": [

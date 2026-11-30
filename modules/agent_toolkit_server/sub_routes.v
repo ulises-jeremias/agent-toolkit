@@ -440,6 +440,7 @@ struct LoopsSubReq {
 	force       bool
 	runner      string
 	model       string
+	effort      string
 	pack        string
 	no_llm      bool
 	dry_run     bool
@@ -462,6 +463,7 @@ pub fn build_loops_options(sub string, body string) !agent_toolkit_core.LoopOpti
 	}
 	check_ident('runner', req.runner)!
 	check_model('model', req.model)!
+	check_enum('effort', req.effort, ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'])!
 	check_path_ref('pack', req.pack)!
 	check_cron('cron', req.cron)!
 	check_enum('platform', req.platform, ['local', 'github-actions'])!
@@ -473,6 +475,7 @@ pub fn build_loops_options(sub string, body string) !agent_toolkit_core.LoopOpti
 		force: req.force
 		runner: req.runner
 		model: req.model
+		effort: req.effort
 		pack: req.pack
 		no_llm: req.no_llm
 		dry_run: req.dry_run

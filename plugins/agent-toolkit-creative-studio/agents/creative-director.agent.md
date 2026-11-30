@@ -12,6 +12,8 @@ skills:
   - creative/creative-studio
   - creative/content-production
   - creative/video-analysis
+model_tier: orchestrator
+effort: high
 ---
 
 # Creative Director
