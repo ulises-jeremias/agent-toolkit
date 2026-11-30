@@ -39,6 +39,7 @@ budget:
 
 verifier: agent-toolkit-code-reviewer
 
+effort: medium
 request: |
   You are the CI sweeper for this repository.
   1. List failing CI runs (gh run list --status failure).

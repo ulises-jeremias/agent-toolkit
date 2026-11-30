@@ -15,6 +15,7 @@ pub:
 	quiet          bool
 	runner         string
 	model          string
+	effort         string
 	pack           string
 	no_llm         bool
 	dry_run        bool
@@ -41,6 +42,9 @@ pub mut:
 	goal                 string
 	request              string
 	verifier             string
+	runner               string
+	model                string
+	effort               string
 	max_tokens           int
 	max_runs_per_day     int
 	max_wall_seconds     int
@@ -131,7 +135,7 @@ pub fn loop_help_text() string {
 
 Usage:
     agent-toolkit loop init <pattern> [--name NAME]
-    agent-toolkit loop run <loop> [--force] [--runner NAME] [--model MODEL] [--no-llm] [--quiet] [--pack PATH]
+    agent-toolkit loop run <loop> [--force] [--runner NAME] [--model MODEL] [--effort LEVEL] [--no-llm] [--quiet] [--pack PATH]
     agent-toolkit loop list
     agent-toolkit loop status [loop]
     agent-toolkit loop audit [loop]
@@ -147,7 +151,8 @@ loop run options:
     --pack PATH   Apply loop overrides from pack YAML
     --workspace PATH  Workspace root override
     --runner NAME auto|skeleton|claude|opencode|codex|cursor|copilot|muse|pi (LLM runners need the CLI on PATH; cursor probes cursor-agent→agent→cursor; cursor-agent, github-copilot, openai-codex, muse-code are aliases; unknown or missing runners fail closed to skeleton; AGENT_TOOLKIT_LOOP_RUNNER also works)
-    --model MODEL model passed to the runner (AGENT_TOOLKIT_LOOP_MODEL also works)
+    --model MODEL model passed to the runner (AGENT_TOOLKIT_LOOP_MODEL also works; overrides loop.yaml model)
+    --effort LEVEL thinking/reasoning effort: none|minimal|low|medium|high|xhigh|max (AGENT_TOOLKIT_LOOP_EFFORT also works; overrides loop.yaml effort)
     --no-llm      Alias for --runner skeleton (no network)
     --platform PLATFORM  Schedule platform: local (default, systemd/launchd) | github-actions
     --json        Structured CommandResult JSON
@@ -444,16 +449,18 @@ fn loop_run(ws string, opts LoopOptions) LoopReport {
 	use_skeleton := opts.no_llm || opts.runner in ['skeleton', ''] || opts.runner == 'auto'
 	mut lines := []string{}
 	// LLM runner selection: explicit --runner, else AGENT_TOOLKIT_LOOP_RUNNER,
-	// else auto-probe. Unknown/missing runners fail closed to skeleton.
+	// else loop.yaml runner, else auto-probe. Unknown/missing runners fail closed to skeleton.
 	mut runner_name := 'skeleton'
 	mut runner_note := ''
 	if !opts.no_llm {
-		sel, note := select_loop_runner(opts.runner)
+		sel, note := select_loop_runner_with_default(opts.runner, meta.runner)
 		runner_name = sel
 		runner_note = note
 	}
 	if runner_name != 'skeleton' {
-		return run_loop_llm(ws, loop_name, meta, loop_dir, rid, run_dir, runs_today, escalations, wall, runner_name, runner_note, resolve_loop_model(opts.model))
+		effective_model := resolve_loop_model_with_default(opts.model, meta.model)
+		effective_effort := resolve_loop_effort(opts.effort, meta.effort)
+		return run_loop_llm(ws, loop_name, meta, loop_dir, rid, run_dir, runs_today, escalations, wall, runner_name, runner_note, effective_model, effective_effort)
 	}
 	lines << '[loop] Running ${loop_name} (tier=${meta.tier} cadence=${meta.cadence})'
 	lines << '[loop] ADR-020 process-per-run; skeleton fail-closed without ProcessService stdin'
@@ -2137,6 +2144,21 @@ pub fn parse_loop_meta_text(text string, default_name string) LoopMeta {
 			m.request = rest.trim('|').trim_space()
 		} else if t.starts_with('verifier:') {
 			m.verifier = t.all_after('verifier:').trim_space().trim('"').trim("'")
+		} else if t.starts_with('runner:') {
+			v := t.all_after('runner:').trim_space().trim('"').trim("'")
+			if v !in ['', 'null', '~'] {
+				m.runner = v
+			}
+		} else if t.starts_with('model:') {
+			v := t.all_after('model:').trim_space().trim('"').trim("'")
+			if v !in ['', 'null', '~'] {
+				m.model = v
+			}
+		} else if t.starts_with('effort:') {
+			v := t.all_after('effort:').trim_space().trim('"').trim("'")
+			if v !in ['', 'null', '~'] {
+				m.effort = v
+			}
 		}
 	}
 	if in_block != '' {

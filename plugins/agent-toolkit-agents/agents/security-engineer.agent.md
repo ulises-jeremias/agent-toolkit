@@ -14,6 +14,8 @@ collaborates_with:
   - platform-engineer
   - qa-engineer
   - reviewer
+model_tier: orchestrator
+effort: high
 ---
 
 # Security Engineer

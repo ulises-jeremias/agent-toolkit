@@ -573,6 +573,60 @@ fn test_auto_select_prefers_first_available() {
 	})
 }
 
+fn test_loop_meta_parses_runner_model_and_effort_and_ignores_null() {
+	sample := 'name: demo\ntier: L2\ncadence: 1d\nrunner: opencode\nmodel: opencode-go/gpt-6-luna\neffort: medium\ngoal: demo\nrequest: |\n  hello\n'
+	meta := parse_loop_meta_text(sample, 'demo')
+	assert meta.runner == 'opencode'
+	assert meta.model == 'opencode-go/gpt-6-luna'
+	assert meta.effort == 'medium'
+
+	with_null := 'name: demo2\ntier: L1\nrunner: null\nmodel: ~\neffort: null\ngoal: x\nrequest: y\n'
+	meta2 := parse_loop_meta_text(with_null, 'demo2')
+	assert meta2.runner == ''
+	assert meta2.model == ''
+	assert meta2.effort == ''
+}
+
+fn test_loop_effort_and_model_precedence_and_runner_argv() {
+	with_clean_runner_env(fn () {
+		os.unsetenv('AGENT_TOOLKIT_LOOP_EFFORT')
+		os.unsetenv('AGENT_TOOLKIT_LOOP_MODEL')
+		// loop.yaml default applies when CLI and env are empty
+		assert resolve_loop_model_with_default('', 'opencode-go/gpt-6-luna') == 'opencode-go/gpt-6-luna'
+		assert resolve_loop_effort('', 'low') == 'low'
+		// env overrides loop.yaml
+		os.setenv('AGENT_TOOLKIT_LOOP_MODEL', 'claude-sonnet-5-5', true)
+		os.setenv('AGENT_TOOLKIT_LOOP_EFFORT', 'medium', true)
+		assert resolve_loop_model_with_default('', 'opencode-go/gpt-6-luna') == 'claude-sonnet-5-5'
+		assert resolve_loop_effort('', 'low') == 'medium'
+		// CLI flag overrides env and loop.yaml
+		assert resolve_loop_model_with_default('gpt-6.2-sol', 'opencode-go/gpt-6-luna') == 'gpt-6.2-sol'
+		assert resolve_loop_effort('high', 'low') == 'high'
+		// unknown effort fails safe to ''
+		os.unsetenv('AGENT_TOOLKIT_LOOP_EFFORT')
+		os.unsetenv('AGENT_TOOLKIT_LOOP_MODEL')
+		assert resolve_loop_effort('bogus', '') == ''
+
+		// runner_argv_with_effort per runner
+		assert runner_argv_with_effort('claude', 'do things', 'sys here', 'sonnet', 'medium') == ['claude',
+			'--print', '--allowedTools', 'Bash(gh *) Bash(git *) Edit Read Write Glob Grep',
+			'--append-system-prompt', 'sys here', '--model', 'sonnet', '--effort', 'medium', 'do things']
+		assert runner_argv_with_effort('codex', 'do things', '', 'gpt-6-luna', 'low') == ['codex',
+			'exec', '--model', 'gpt-6-luna', '-c', 'model_reasoning_effort=low', 'do things']
+		assert runner_argv_with_effort('opencode', 'do things', '', 'opencode-go/gpt-6-luna', 'medium') == [
+			'opencode', 'run', '--model', 'opencode-go/gpt-6-luna#medium', 'do things']
+		// do not double-append variant when model already specifies #variant
+		assert runner_argv_with_effort('opencode', 'do things', '', 'nvidia/z-ai/glm-5.3-flash#low', 'high') == [
+			'opencode', 'run', '--model', 'nvidia/z-ai/glm-5.3-flash#low', 'do things']
+		assert runner_argv_with_effort('copilot', 'do things', '', 'gpt-6-luna', 'medium') == ['copilot',
+			'-p', 'do things', '-s', '--no-ask-user', '--allow-all', '--model', 'gpt-6-luna',
+			'--reasoning-effort', 'medium']
+		assert runner_argv_with_effort('muse', 'do things', '', 'muse-spark-1.3', 'high') == ['muse',
+			'exec', '--approval-mode', 'never', '--model', 'muse-spark-1.3', '--reasoning-effort',
+			'high', 'do things']
+	})
+}
+
 fn test_execute_copilot_fake_e2e() {
 	$if windows {
 		return

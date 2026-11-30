@@ -10,6 +10,8 @@ collaborates_with:
   - media-qa-reviewer
 skills:
   - creative/motion-graphics
+model_tier: creative
+effort: medium
 ---
 
 # Motion Designer

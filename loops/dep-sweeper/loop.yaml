@@ -33,6 +33,7 @@ budget:
 
 verifier: agent-toolkit-code-reviewer
 
+effort: medium
 request: |
   You are the dependency sweeper for this repository.
   1. Detect available patch updates (use ecosystem-specific tools: npm outdated, pip list --outdated, etc.)

@@ -1,77 +1,74 @@
 ---
 name: llm-cost-advisor
-description: WHAT — Recommend the most cost-effective LLM provider for a given task type. Shows estimated
-  cost per run across available providers and integrates with devcompanion llm-status to show what is
-  actually available.
+description: WHAT - Recommend the most cost-effective LLM tier, provider, and thinking effort for a task type. Pairs available subscriptions and local models with agent-toolkit devcompanion llm-status.
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
-  version: '1.0'
+  version: '2.0'
   tags:
   - llm
   - cost
   - provider
   - optimization
+  - routing
 ---
 # LLM Cost Advisor (WHAT)
 
-Recommend the right provider for the task at hand — balancing quality, cost, and privacy.
+Recommend the right model tier, provider, and thinking effort for the task at hand, balancing quality, subscription quota preservation, and privacy.
 
 ## When to use
 
-- User asks "which model should I use for X?"
-- Before scheduling expensive loops (pr-babysitter, ci-sweeper)
-- When dev-companion jobs are unexpectedly expensive
-- When choosing between local and cloud providers for sensitive work
+- User asks "which model or thinking effort should I use for X?"
+- Before scheduling recurring loops (`oss-daily-briefing`, `pr-babysitter`, `ci-sweeper`)
+- When frontier subscription quota is draining too quickly on routine coding
+- When choosing between local or free models and paid subscriptions for sensitive or high-volume work
 
 ## Out of scope
 
-- Does NOT configure providers — that's done via env vars and `loadenv`
-- Does NOT run LLM calls — it advises, the runner executes
+- Does NOT configure credentials or API keys (managed via local tool auth and env files)
+- Does NOT run LLM calls directly (it advises; the runner executes)
 
 ## Workflow
 
-**Step 1 — Check available providers:**
+**Step 1: Check available providers and active LLM policy:**
 
 ```bash
-devcompanion llm-status
+agent-toolkit devcompanion llm-status
 ```
 
-**Step 2 — Classify the task:**
+**Step 2: Classify the task into a portable tier and thinking effort:**
 
-| Task type | Recommended tier | Why |
-|-----------|-----------------|-----|
-| Interactive code review, planning, debugging | Claude Sonnet / GPT-4o | Reasoning quality matters |
-| Batch labeling, summarization, triage | Claude Haiku / GPT-4o-mini | High volume, lower stakes |
-| Private/sensitive codebase work | Ollama or OpenCode | Stays local, zero cost |
-| Loop L1 (observation only) | Haiku / GPT-4o-mini | Low stakes, runs daily |
-| Loop L2 (PR creation) | Sonnet | Creates external artifacts |
-| Loop L3 (unattended) | Sonnet + verifier | Autonomous — quality critical |
+| Task type | Tier | Thinking effort | Recommended options | Why |
+|-----------|------|-----------------|---------------------|-----|
+| Docs lookup, log parsing, labeling, L1 loops | `economy` | `low` | `nvidia/z-ai/glm-5.3-flash`, `claude-haiku-5.5`, `gpt-5.6-luna`, `gemini-3.8-flash`, `muse-ember-1.0` | High volume, low stakes, preserves frontier quota |
+| Daily coding, bug fixes, tests, refactoring, L2/L3 loops | `coder` | `medium` | `claude-sonnet-5.5`, `gpt-6-luna`, `opencode-go/gpt-6-luna`, `opencode-go/kimi-k3.1-pro`, `gemini-4-hydrogen`, `muse-spark-1.3` | Strong coding throughput without spending orchestrator quota |
+| Architecture, planning, security review, hard debugging, cross-vendor final review | `orchestrator` | `high` (`xhigh` only on escalation) | `claude-opus-5.5`, `gemini-4-neon`, `gpt-6.2-sol`, `gpt-6.1-terra`, `muse-wonder-full-1.0` | High-stakes reasoning where mistakes compound |
+| Visual QA, multimodal inspection, UI/UX flows | `creative` | `medium` | `gemini-4-hydrogen`, `gemini-4-neon`, `claude-sonnet-5.5`, plus local GPU tools | Multimodal accuracy without frontier waste |
+| Confidential or air-gapped repositories | `private` | `medium` | Local Ollama (`qwen3:8b` or larger) or client-approved provider only | Zero third-party data egress |
 
-**Step 3 — Show cost estimate:**
+**Step 3: Apply cross-vendor review and quota rules:**
 
-| Provider | Model | Est. per run | Monthly (1/day) | Monthly (96/day) |
-|----------|-------|-------------|-----------------|-----------------|
-| Anthropic | claude-3-5-sonnet | ~$0.05 | ~$1.50 | ~$144 |
-| Anthropic | claude-3-haiku | ~$0.005 | ~$0.15 | ~$14.40 |
-| OpenAI | gpt-4o | ~$0.04 | ~$1.20 | ~$115 |
-| OpenAI | gpt-4o-mini | ~$0.003 | ~$0.09 | ~$8.64 |
-| Ollama | (local) | $0 | $0 | $0 |
-| OpenCode | (local) | $0 | $0 | $0 |
+- Never spend `claude-opus-5.5`, `gemini-4-neon`, or `gpt-6.2-sol` on routine code generation or L1 observation sweeps.
+- Pair `coder` authors with an independent cross-vendor `orchestrator` reviewer (for example, Claude author -> Codex or Gemini reviewer; Codex or OpenCode Go author -> Claude or Gemini reviewer).
+- Prefer free or subscription-pooled runners (`nvidia/*`, `opencode-go/*`, `muse-spark-1.3`) for scheduled background loops.
+- Reference `docs/MODEL_ROUTING.md` for full per-CLI effort flags (`--effort`, `-c model_reasoning_effort=...`, `#variant`, `--reasoning-effort`).
 
-*Estimates based on ~2K input + ~1K output tokens per typical run.*
+**Step 4: Recommend with concrete commands:**
 
-**Step 4 — Recommend with reasoning:**
+Example:
 
-Give a clear recommendation: "For daily CNA issue triage (L1, observation only), use
-claude-3-haiku — ~$0.15/month vs $1.50/month for Sonnet, with no quality difference
-for labeling and summarization tasks."
+```bash
+# L1 observation loop (low effort, free/economy model)
+agent-toolkit loop run oss-daily-briefing --runner opencode --model nvidia/z-ai/glm-5.3-flash --effort low
+
+# L3 autonomous maintenance loop (medium effort, pooled coder model)
+agent-toolkit loop run oss-pr-monitor --runner opencode --model opencode-go/gpt-6-luna --effort medium
+```
 
 ## Budget gate reminder
 
-If the user is setting up loops, remind them to add `limits.max_cost_usd` to their job
-definitions to enable the runner's hard budget enforcement:
+For scheduled loops and background jobs, keep hard limits enabled in `loop.yaml` (`budget.max_tokens`, `budget.max_runs_per_day`, `budget.max_wall_seconds`) and job specs:
 
 ```json
 "limits": {
@@ -82,6 +79,7 @@ definitions to enable the runner's hard budget enforcement:
 
 ## Anti-patterns
 
-- Do not recommend cloud providers for repos marked confidential — suggest Ollama/OpenCode
-- Do not recommend Haiku for L3 unattended loops — quality failures cascade
-- Do not skip the `llm-status` check — recommend only available providers
+- Do not recommend cloud providers outside the allowlist for confidential client repos
+- Do not spend top orchestrator models at `high` or `xhigh` effort on routine code edits or L1 loops
+- Do not use `economy` / `low` models for unattended L3 merges without an independent verifier
+- Do not skip `agent-toolkit devcompanion llm-status` before recommending a provider

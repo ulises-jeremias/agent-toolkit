@@ -485,7 +485,7 @@ skills:
   - id: ops/llm-cost-advisor
     name: llm-cost-advisor
     domain: ops
-    description: 'WHAT — Recommend the most cost-effective LLM provider for a given task type. Shows estimated cost per run across available providers and integrates with devcompanion llm-status to show what is actua'
+    description: 'WHAT - Recommend the most cost-effective LLM tier, provider, and thinking effort for a task type. Pairs available subscriptions and local models with agent-toolkit devcompanion llm-status.'
     stability: stable
   - id: ops/swarm
     name: swarm

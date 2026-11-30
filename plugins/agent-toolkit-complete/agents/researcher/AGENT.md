@@ -11,6 +11,8 @@ collaborates_with:
   - implementer
   - planner
   - qa-engineer
+model_tier: economy
+effort: low
 ---
 
 # Researcher

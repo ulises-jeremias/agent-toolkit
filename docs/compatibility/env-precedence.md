@@ -34,7 +34,9 @@ Resource *path* resolution (which data root wins) is ADR-015; this document cove
 | `ATK_EXPECTED_BACKEND_MAJOR` | *(Historical)* Pin the Desktop backend major | Retired Electron supervisor (removed with `apps/desktop/`) | Historical only; not used by current portable CLI |
 | `AGENT_TOOLKIT_OFFLINE` | Disable network data refresh/download | install, update, `_paths`, data sync | Truthy: `1` / `true` / `yes` (case-insensitive) |
 | `AGENT_TOOLKIT_INSTALL_SOURCE` | Force install channel/source | installer sources | Empty = auto |
-| `AGENT_TOOLKIT_LOOP_RUNNER` | Default loop runner when `--runner` omitted | `loop` | e.g. `claude` |
+| `AGENT_TOOLKIT_LOOP_RUNNER` | Default loop runner when `--runner` omitted | `loop` | e.g. `claude`, `opencode`, `codex` |
+| `AGENT_TOOLKIT_LOOP_MODEL` | Default loop model when `--model` omitted | `loop` | Overrides `loop.yaml` `model` |
+| `AGENT_TOOLKIT_LOOP_EFFORT` | Default loop thinking effort when `--effort` omitted | `loop` | `none\|minimal\|low\|medium\|high\|xhigh\|max`; overrides `loop.yaml` `effort` |
 | `AGENT_TOOLKIT_SWARM_RUN_ID` | Active swarm run id | swarm CLI / tmux env | Flag `--run-id` wins |
 | `AGENT_TOOLKIT_SWARM_RUN_DIR` | Active swarm run directory | swarm CLI / tmux env | |
 | `AGENT_TOOLKIT_SWARM_REPO` | Swarm target repo path | swarm CLI / tmux env | |

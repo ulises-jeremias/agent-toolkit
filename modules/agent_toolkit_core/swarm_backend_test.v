@@ -43,3 +43,19 @@ fn test_claude_swarm_runner_uses_native_approval_not_permission_bypass() {
 	assert prompt_command.contains('--append-system-prompt-file ' + shell_quote('/tmp/swarm prompt.md'))
 	assert prompt_command.contains('"\$(cat ' + shell_quote('/tmp/swarm prompt.md') + ')"')
 }
+
+fn test_swarm_model_profiles_cover_tiers_and_runners_without_retired_models() {
+	profiles := swarm_model_profiles()
+	for tier in ['economy', 'balanced', 'quality', 'private'] {
+		assert tier in profiles, 'missing profile tier: ${tier}'
+		for runner in ['opencode', 'claude', 'codex', 'cursor', 'copilot', 'muse'] {
+			model := profiles[tier][runner] or { '' }
+			assert model.len > 0, 'empty model for ${tier}/${runner}'
+			assert model !in ['o3-mini', 'o4-mini', 'gpt-4o', 'gpt-4o-mini', 'composer-1', 'composer-2']
+		}
+	}
+	assert profiles['economy']['opencode'] == 'nvidia/z-ai/glm-5.3-flash'
+	assert profiles['balanced']['codex'] == 'gpt-6-luna'
+	assert profiles['quality']['codex'] == 'gpt-6.2-sol'
+	assert profiles['balanced']['claude'] == 'sonnet'
+}

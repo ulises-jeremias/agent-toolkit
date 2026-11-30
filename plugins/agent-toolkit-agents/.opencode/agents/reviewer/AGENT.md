@@ -13,6 +13,8 @@ collaborates_with:
   - qa-engineer
   - researcher
   - security-engineer
+model_tier: coder
+effort: medium
 ---
 
 # Reviewer

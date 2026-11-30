@@ -15,6 +15,8 @@ collaborates_with:
   - implementer
   - qa-engineer
   - researcher
+model_tier: coder
+effort: medium
 ---
 
 # Designer

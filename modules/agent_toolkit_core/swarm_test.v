@@ -339,24 +339,24 @@ fn test_swarm_role_execution_uses_person_preferences_and_validated_overrides() {
 	base := os.join_path(os.temp_dir(), 'at-swarm-role-execution-${os.getpid()}')
 	os.mkdir_all(os.join_path(base, '.git')) or { panic(err) }
 	defer { os.rmdir_all(base) or {} }
-	save_person(base, '{"spec":"agent-toolkit/person@1","id":"lina","name":"Lina","role":"reviewer","goal":"Review changes","archived":false,"preferred_provider":"opencode","preferred_model":"sonnet"}', true) or { panic(err) }
+	save_person(base, '{"spec":"agent-toolkit/person@1","id":"lina","name":"Lina","role":"reviewer","goal":"Review changes","archived":false,"preferred_provider":"opencode","preferred_model":"opencode-go/gpt-6-luna"}', true) or { panic(err) }
 	person_default := resolve_swarm_role_execution(base, 'team', {'reviewer': 'lina'}, {}, {}, 'claude', 'quality') or {
 		panic(err)
 	}
 	assert person_default['reviewer'].runner == 'opencode'
-	assert person_default['reviewer'].model == 'sonnet'
+	assert person_default['reviewer'].model == 'opencode-go/gpt-6-luna'
 	assert person_default['planner'].runner == 'claude'
 	assert person_default['planner'].model == 'opus'
 	overridden := resolve_swarm_role_execution(base, 'team', {'reviewer': 'lina'}, {'reviewer': 'codex'}, {}, 'claude', 'quality') or {
 		panic(err)
 	}
 	assert overridden['reviewer'].runner == 'codex'
-	assert overridden['reviewer'].model == 'o4-mini'
-	selected_model := resolve_swarm_role_execution(base, 'team', {'reviewer': 'lina'}, {'reviewer': 'codex'}, {'reviewer': 'o3-mini'}, 'claude', 'quality') or {
+	assert overridden['reviewer'].model == 'gpt-6.2-sol'
+	selected_model := resolve_swarm_role_execution(base, 'team', {'reviewer': 'lina'}, {'reviewer': 'codex'}, {'reviewer': 'gpt-5.6-luna'}, 'claude', 'quality') or {
 		panic(err)
 	}
-	assert selected_model['reviewer'].model == 'o3-mini'
-	if _ := resolve_swarm_role_execution(base, 'team', {'reviewer': 'lina'}, {}, {'reviewer': 'o3-mini'}, 'claude', 'quality') {
+	assert selected_model['reviewer'].model == 'gpt-5.6-luna'
+	if _ := resolve_swarm_role_execution(base, 'team', {'reviewer': 'lina'}, {}, {'reviewer': 'gpt-5.6-luna'}, 'claude', 'quality') {
 		assert false, 'model for a different runner was accepted'
 	} else {
 		assert err.msg().contains('not available')
@@ -372,7 +372,7 @@ fn test_swarm_start_preview_reports_resolved_role_execution() {
 	base := os.join_path(os.temp_dir(), 'at-swarm-role-preview-${os.getpid()}')
 	os.mkdir_all(os.join_path(base, '.git')) or { panic(err) }
 	defer { os.rmdir_all(base) or {} }
-	save_person(base, '{"spec":"agent-toolkit/person@1","id":"lina","name":"Lina","role":"reviewer","goal":"Review changes","archived":false,"preferred_provider":"opencode","preferred_model":"sonnet"}', true) or { panic(err) }
+	save_person(base, '{"spec":"agent-toolkit/person@1","id":"lina","name":"Lina","role":"reviewer","goal":"Review changes","archived":false,"preferred_provider":"opencode","preferred_model":"opencode-go/gpt-6-luna"}', true) or { panic(err) }
 	preview := swarm_start(base, SwarmOptions{
 		workspace_path: base
 		recipe: 'team'
@@ -381,11 +381,11 @@ fn test_swarm_start_preview_reports_resolved_role_execution() {
 		task: 'inspect role configuration'
 		person_bindings: {'reviewer': 'lina'}
 		role_runners: {'planner': 'codex'}
-		role_models: {'planner': 'o3-mini'}
+		role_models: {'planner': 'gpt-5.6-luna'}
 	})
 	assert preview.ok, preview.message
-	assert preview.data['role_execution'].contains('"reviewer":{"runner":"opencode","model":"sonnet"}')
-	assert preview.data['role_execution'].contains('"planner":{"runner":"codex","model":"o3-mini"}')
+	assert preview.data['role_execution'].contains('"reviewer":{"runner":"opencode","model":"opencode-go/gpt-6-luna"}')
+	assert preview.data['role_execution'].contains('"planner":{"runner":"codex","model":"gpt-5.6-luna"}')
 	assert !os.is_dir(os.join_path(base, '.agent-toolkit', 'swarm', 'runs'))
 }
 

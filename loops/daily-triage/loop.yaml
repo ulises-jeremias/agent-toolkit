@@ -35,6 +35,7 @@ budget:
 
 verifier: null
 
+effort: low
 request: |
   You are running the daily-triage loop for this repository.
   1. List all open issues created in the last 24 hours (use gh cli).

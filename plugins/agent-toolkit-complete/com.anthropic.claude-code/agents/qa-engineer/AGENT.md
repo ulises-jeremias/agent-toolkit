@@ -13,6 +13,8 @@ collaborates_with:
   - platform-engineer
   - reviewer
   - security-engineer
+model_tier: coder
+effort: medium
 ---
 
 # QA Engineer

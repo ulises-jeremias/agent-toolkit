@@ -570,6 +570,11 @@ fn loop_flags() []cli.Flag {
 		},
 		cli.Flag{
 			flag: .string
+			name: 'effort'
+			description: 'Thinking/reasoning effort level (none|minimal|low|medium|high|xhigh|max)'
+		},
+		cli.Flag{
+			flag: .string
 			name: 'pack'
 			description: 'Pack name'
 		},

@@ -123,28 +123,28 @@ pub fn runner_available(name string) bool {
 pub fn swarm_model_profiles() map[string]map[string]string {
 	return {
 		'economy':  {
-			'opencode': 'haiku'
+			'opencode': 'nvidia/z-ai/glm-5.3-flash'
 			'claude':   'haiku'
-			'codex':    'o3-mini'
-			'cursor':   'composer-1'
-			'copilot':  'gpt-4o-mini'
-			'muse':     'auto'
+			'codex':    'gpt-5.6-luna'
+			'cursor':   'auto'
+			'copilot':  'claude-haiku-5.5'
+			'muse':     'muse-ember-1.0'
 		}
 		'balanced': {
-			'opencode': 'sonnet'
+			'opencode': 'opencode-go/gpt-6-luna'
 			'claude':   'sonnet'
-			'codex':    'o3'
-			'cursor':   'composer-2'
-			'copilot':  'gpt-4o'
-			'muse':     'auto'
+			'codex':    'gpt-6-luna'
+			'cursor':   'auto'
+			'copilot':  'gpt-6-luna'
+			'muse':     'muse-spark-1.3'
 		}
 		'quality':  {
-			'opencode': 'opus'
+			'opencode': 'google/gemini-4-neon'
 			'claude':   'opus'
-			'codex':    'o4-mini'
-			'cursor':   'composer-2'
-			'copilot':  'gpt-4o'
-			'muse':     'auto'
+			'codex':    'gpt-6.2-sol'
+			'cursor':   'auto'
+			'copilot':  'claude-sonnet-5.5'
+			'muse':     'muse-wonder-full-1.0'
 		}
 		'private':  {
 			'opencode': 'local'

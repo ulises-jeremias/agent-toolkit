@@ -10,6 +10,8 @@ collaborates_with:
   - motion-designer
 skills:
   - creative/image-editing
+model_tier: creative
+effort: medium
 ---
 
 # Visual Designer

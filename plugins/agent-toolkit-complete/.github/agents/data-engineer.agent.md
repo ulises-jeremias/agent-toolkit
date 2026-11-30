@@ -11,6 +11,8 @@ collaborates_with:
   - qa-engineer
   - researcher
   - reviewer
+model_tier: coder
+effort: medium
 ---
 
 # Data Engineer

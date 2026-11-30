@@ -30,6 +30,7 @@ budget:
 
 verifier: null
 
+effort: low
 request: |
   You are the changelog drafter for this repository.
   1. Find the latest git tag (git describe --tags --abbrev=0).

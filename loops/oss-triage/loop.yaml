@@ -8,6 +8,7 @@ description: "Triage issues across OSS ecosystem repos (L1, daily)"
 tier: L1
 cadence: 1d
 resumable: true
+effort: low
 
 goal: |
   Scan open issues across all configured repos for items needing attention.
