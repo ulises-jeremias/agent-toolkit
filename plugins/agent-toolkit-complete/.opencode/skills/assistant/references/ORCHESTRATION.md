@@ -107,6 +107,18 @@ Reserved for anti-slop, static analysis, and deep review. Skills in this section
 
 ---
 
+## Architecture (architect agent)
+
+| Domain | Skills | When to route |
+|--------|--------|---------------|
+| What to draw at each level | **c4-model** | Context / Container / Component / Code decisions before rendering |
+| Rendered diagram artifact | **architecture-diagram** | Environment explainers, deployment / access-flow diagrams, handovers; interactive (default) or poster mode |
+| Text diagram in the repo | **mermaid** | README / PR / ADR diagrams that live next to the code |
+
+Typical chain: `c4-model` (scope) → `architecture-diagram` (shareable page) or `mermaid` (in-repo text). `architecture-diagram` can also emit Mermaid from the same model.
+
+---
+
 ## Tooling (HOW)
 
 | Domain | Skills | When to route |

@@ -177,9 +177,10 @@ skills:
     still required
 - id: architecture/architecture-diagram
   domain: architecture
-  purpose: WHAT — Create polished dark-themed architecture diagrams as self-contained HTML+SVG files (inline
-    SVG, CSS styling, PNG/PDF export toolbar). Use when the user asks for system, infrastructure, cloud,
-    security, or network topology diagrams rendered as a shareable visual artifact rather than code.
+  purpose: WHAT — Create architecture diagrams of real systems as one self-contained HTML page. Interactive
+    mode builds a Lucidchart-style explainer from a JSON model (containers, brand icons, selectable numbered
+    flows, hover cards, inventory, gaps) validated by scripts/build.py; poster mode keeps the static dark
+    HTML+SVG template with PNG/PDF export. Also exports Mermaid, D2, draw.io, SVG or PNG.
   origin: first-party
   holistic_owner: architect
   role: creation
@@ -191,7 +192,10 @@ skills:
   - draw architecture diagram
   - create system diagram
   - infrastructure diagram
+  - deployment diagram
+  - what is deployed where
   - network topology diagram
+  - access flow diagram
   - cloud architecture diagram
   overlap:
   - tooling/mermaid
@@ -199,16 +203,18 @@ skills:
   complementary:
   - architecture/c4-model
   - tooling/mermaid
+  - cloud/cloud-design-patterns
   prerequisites:
   - architecture/c4-model
   follow_ups: []
   secondary_owners:
   - designer
+  - platform-engineer
   specialist_agents:
   - architect
   specialist_justified: false
-  contraindications: Use for shareable rendered artifact (HTML+SVG); use mermaid for lightweight text
-    diagrams in repo
+  contraindications: Use for a shareable rendered artifact built from the real source of truth (IaC, GitOps,
+    manifests); use mermaid for lightweight text diagrams in the repo; not for UI mockups or Figma work
 - id: architecture/c4-model
   domain: architecture
   purpose: WHAT — C4 model methodology (Context, Container, Component, Code) guidance — what to draw at

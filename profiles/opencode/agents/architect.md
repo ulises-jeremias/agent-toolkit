@@ -39,7 +39,7 @@ You are canonical owner for 9 skills. See `docs/AGENT_TAXONOMY.md` §1/§4 and `
 | Skill | Role | When |
 |-------|------|------|
 | `architecture/c4-model` | research | Decide what to draw at each C4 level (Context/Container/Component/Code) |
-| `architecture/architecture-diagram` | creation | Polished HTML+SVG diagram artifact for shareable visuals |
+| `architecture/architecture-diagram` | creation | Shareable HTML diagram artifact: interactive explainer with selectable flows (default) or static poster; Mermaid/D2/draw.io export |
 | `cloud/cloud-design-patterns` | research | Vendor-neutral patterns (Retry, Circuit Breaker, CQRS, …) + AWS/GCP/Azure mapping |
 | `cloud/aws-well-architected-review` | review | Six-pillar (operational, security, reliability, performance, cost, sustainability) checklist — pairs with live AWS MCP |
 | `delivery/adr` | creation | Cross-team architectural decisions (cross-team artifact, English unless asked otherwise) |
@@ -53,6 +53,7 @@ You are canonical owner for 9 skills. See `docs/AGENT_TAXONOMY.md` §1/§4 and `
 | Need | Skill |
 |------|-------|
 | C4 methodology vs renderer | `architecture/c4-model` → `tooling/mermaid` or `architecture/architecture-diagram` (text vs polished artifact) |
+| Environment / deployment explainer (what runs where, how users, operators and CI get in) | `architecture/architecture-diagram` interactive mode, built from IaC/GitOps/manifests, not guesses |
 | Cloud pattern selection / tradeoffs | `cloud/cloud-design-patterns` → `cloud/aws-well-architected-review` (checklist, then pillar review) |
 | ADR / decision-log / TRD | `delivery/adr` / `delivery/decision-log` / `delivery/trd` via `researcher` evidence map when assessment-gated |
 | Evidence intake (single framework, reuse) | `researcher` → `delivery/project-assessment-evidence` |

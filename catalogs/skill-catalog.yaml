@@ -30,7 +30,7 @@ skills:
   - id: architecture/architecture-diagram
     name: architecture-diagram
     domain: architecture
-    description: 'WHAT — Create polished dark-themed architecture diagrams as self-contained HTML+SVG files (inline SVG, CSS styling, PNG/PDF export toolbar). Use when the user asks for system, infrastructure, cloud,'
+    description: 'WHAT — Create architecture diagrams of real systems as one self-contained HTML page. Default mode is an interactive, Lucidchart-style explainer built from a JSON model: nested containers (cloud, clu'
     stability: stable
   - id: architecture/c4-model
     name: c4-model
