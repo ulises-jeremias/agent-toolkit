@@ -73,7 +73,7 @@ Skills live under `skills/<domain>/<name>/`. There are **15 domains** (118 skill
 | `loops` | 1 | `loop-runner` |
 | `agentic-security` | 4 | `threat-modeling`, `mcp-audit` |
 | `cloud` | 2 | `cloud-design-patterns` |
-| `architecture` | 1 | `c4-model` |
+| `architecture` | 2 | `c4-model`, `architecture-diagram` |
 | `accessibility` | 1 | `review` |
 | `quality` | 10 | `arena`, `megalinter`, `codeql`, `unslop`, `blast-radius`, `deslop`, `deep-review` |
 | `creative` | 8 | `creative-studio`, `video-editing`, `video-analysis`, `motion-graphics`, `image-editing`, `audio-production`, `content-production`, `media-qa` |

@@ -79,6 +79,7 @@ You are **holistic** — you coordinate platform concerns and delegate deep CI-e
 | Loops / swarms / health / cost | `loops/loop-runner`, `ops/swarm*`, `ops/triage` (+ `references/WORKSTATION_OPS.md` inline, archived `tech-assistant`), `ops/llm-cost-advisor` |
 | Agent CLI ergonomics | `tooling/cli-for-agents` + `tooling/herdr` |
 | Incident draft/RCA | `delivery/incident` |
+| Deployment / environment diagram for a handover or on-call | `architecture/architecture-diagram` via `architect` |
 | Multi-repo clone/index | `core/project` |
 | Output gate | `core/output-handshake` |
 

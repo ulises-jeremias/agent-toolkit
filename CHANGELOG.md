@@ -28,6 +28,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   review with candidate-bound receipts (`fixture` vs `hermetic` vs `real`); and
   conflict-first PR babysitting and shipping.
 
+### Changed
+
+- `architecture/architecture-diagram` 2.0.0: the default mode is now an
+  interactive, Lucidchart-style environment explainer built from a JSON model.
+  `scripts/build.py` (standard library only) validates ids, overlaps, text
+  overflow and edge routing, inlines pinned Simple Icons with a monogram
+  fallback, and writes one DOM-safe HTML page with selectable numbered flows,
+  hover cards, an inventory, a gaps list and light/dark themes;
+  `scripts/render.sh` screenshots every flow. The previous dark HTML+SVG
+  template stays available as poster mode (`assets/poster-template.html`,
+  `references/poster-mode.md`). New references cover the model schema, layout
+  and routing rules, and Mermaid/D2/draw.io/SVG/PNG exports. Routed from
+  `architect`, `platform-engineer` and the assistant orchestration table.
+
 ## [1.51.1] — 2026-11-26
 
 ### Fixed

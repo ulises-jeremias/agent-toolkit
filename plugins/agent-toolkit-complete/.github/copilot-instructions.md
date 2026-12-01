@@ -1,6 +1,6 @@
 # Agent Toolkit Complete
 
-Full stable skill catalog coverage for consumers who want everything (#50)
+Full stable skill catalog coverage for consumers who want everything (
 
 ## Available skills
 
