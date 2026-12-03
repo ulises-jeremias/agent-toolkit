@@ -51,20 +51,9 @@ Use `doctor --json` only when:
 
 ## Profile and check groups
 
-The doctor's behavior is controlled by `~/.config//profile.env`. Checks can be selectively enabled/disabled via environment variables:
-
-| Variable | Default | Effect |
-|----------|---------|--------|
-| `DOTS_WORKSTATION_DOCTOR_GROUP_CORE` | `true` | Core tools: `git`, `curl`, `wget`, `jq`, `rg`, `fd`, `zsh`, `gh` |
-| `DOTS_WORKSTATION_DOCTOR_GROUP_NODE` | `true` | Node.js: `fnm`, `node` |
-| `DOTS_WORKSTATION_DOCTOR_GROUP_PYTHON` | `true` | Python: `uv`, `python3` |
-| `DOTS_WORKSTATION_DOCTOR_GROUP_DOCKER` | `true` | Docker: `docker` |
-| `DOTS_WORKSTATION_DOCTOR_GROUP_AI` | `true` | LLM API key presence flags (ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY) |
-| `DOTS_WORKSTATION_DOCTOR_GROUP_SKILLS_PRODUCTIVITY` | `false` | Optional productivity tool group |
-| `DOTS_WORKSTATION_DOCTOR_SKILL_JIRA` | `false` | JIRA skill integration check |
-| `DOTS_WORKSTATION_DOCTOR_SKILL_CONFLUENCE` | `false` | Confluence skill integration check |
-
-> **Note:** Profile variables are read from `~/.config//profile.env`. If the file is missing, defaults apply.
+Run `agent-toolkit doctor` (and `agent-toolkit doctor --provenance`) to verify
+installed tool profiles, CLI binaries (`herdr`, `tmux`, `uv`, `gh`), and MCP
+templates on the current machine.
 
 ## Directory checks
 

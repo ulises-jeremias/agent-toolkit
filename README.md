@@ -447,7 +447,7 @@ Browse packs: [`packs/`](packs/)
 
 | Layer | Repo | Role |
 | ------- | ------ | ------ |
-| **L1 — Machine** | [agentic-workstation](https://github.com/ulises-jeremias/agentic-workstation) | Machine provisioning — chezmoi, shell, packages, LLM policy |
+| **L1 — Machine** | [dotfiles](https://github.com/ulises-jeremias/dotfiles) / [HorneroOS](https://github.com/HorneroOS) | Machine provisioning — chezmoi, shell, personal packages & HorneroOS |
 | **L1.5 — Toolkit** | **agent-toolkit** (this repo) | Portable skills, agents, MCP templates, workflow recipes, provenance, compatibility, and CLI |
 | **L3 — Workspace** | [agentic-harness](https://github.com/ulises-jeremias/agentic-harness) | AI workspace scaffold for multi-repo orchestration |
 | **Project Overlay** | per-repo | Per-project `AGENTS.md`, `.cursor/rules/`, local `loops/` — highest precedence |
