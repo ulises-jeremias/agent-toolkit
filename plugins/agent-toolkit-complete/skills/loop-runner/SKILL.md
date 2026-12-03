@@ -60,13 +60,12 @@ When `agent-toolkit loop run` dispatches a loop, it tries runners in this order:
 
 | Priority | Runner | How to enable |
 |----------|--------|---------------|
-| 1 | **runner** | `export HARNESS_RUNNER_DIR="$HOME/.local/share/agentic-workstation/dev-companion/runner"` |
-| 2 | **`claude --print`** (Claude Code CLI) | `claude` in PATH — zero setup for Claude Code users |
+| 1 | **`claude --print`** (Claude Code CLI) | `claude` in PATH — zero setup for Claude Code users |
+| 2 | Custom runner (`HARNESS_RUNNER_DIR`) | Set `HARNESS_RUNNER_DIR` to a local runner directory if configured |
 | 3 | Skeleton plan | Always available |
 
-For full multi-provider support (Anthropic, OpenAI, Ollama, OpenCode), set
-`HARNESS_RUNNER_DIR` to point at the runner. Claude Code
-users can skip this — `claude --print` is used automatically.
+Claude Code users get `claude --print` automatically. Set `HARNESS_RUNNER_DIR`
+only if you operate a custom multi-provider runner.
 
 ## References
 

@@ -223,7 +223,7 @@ Agent Toolkit must remain usable on its own. `agentic-workstation`, `agentic-har
 
 Cross-repo references:
 
-- [agentic-workstation AGENTS.md](https://github.com/ulises-jeremias/agentic-workstation/blob/main/AGENTS.md)
+- [dotfiles AGENTS.md](https://github.com/ulises-jeremias/dotfiles/blob/main/AGENTS.md)
 - [agentic-harness AGENTS.md](https://github.com/ulises-jeremias/agentic-harness/blob/main/AGENTS.md)
 
 ## Completion rule

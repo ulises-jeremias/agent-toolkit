@@ -56,8 +56,8 @@ Packs bundle client/project context:
 
 ```bash
 agent-toolkit workspace load packs/my-client.yaml  # sets env, LLM policy, registry
-# Verify LLM policy before queuing devcompanion jobs (esp. for client engagements)
-dots-devcompanion llm-status  # or agent-toolkit devcompanion status
+# Verify devcompanion queue/status before queuing jobs (esp. for client engagements)
+agent-toolkit devcompanion status
 ```
 
 ### 3. Knowledge lifecycle
