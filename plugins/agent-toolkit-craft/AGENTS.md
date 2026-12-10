@@ -8,6 +8,7 @@ Writing quality and change-safety toolkit: cut AI tells (unslop), remove code sl
 - **deslop**: quality/deslop
 - **blast-radius**: quality/blast-radius
 - **arena**: quality/arena
+- **evals**: quality/evals
 
 ## Scope
 

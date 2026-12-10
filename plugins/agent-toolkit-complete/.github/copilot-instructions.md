@@ -102,6 +102,7 @@ Full stable skill catalog coverage for consumers who want everything (
 - **deslop**: quality/deslop
 - **blast-radius**: quality/blast-radius
 - **arena**: quality/arena
+- **evals**: quality/evals
 - **deep-review**: quality/deep-review
 - **chrome-devtools**: tooling/chrome-devtools
 - **playwright-cli**: tooling/playwright-cli

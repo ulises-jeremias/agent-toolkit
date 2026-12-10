@@ -120,6 +120,7 @@ products:
         - quality/deslop
         - quality/blast-radius
         - quality/arena
+        - quality/evals
       agents: []
       hooks: []
       mcp: []
@@ -234,6 +235,7 @@ products:
         - quality/deslop
         - quality/blast-radius
         - quality/arena
+        - quality/evals
         - quality/deep-review
         - tooling/chrome-devtools
         - tooling/playwright-cli

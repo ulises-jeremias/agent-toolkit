@@ -1,7 +1,7 @@
 {
   "name": "@agent-toolkit/agent-toolkit-complete",
   "version": "1.51.1",
-  "description": "Full stable skill catalog coverage for consumers who want everything (#50)",
+  "description": "Full stable skill catalog coverage for consumers who want everything (",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -114,6 +114,7 @@
       "skills/deslop/SKILL.md",
       "skills/blast-radius/SKILL.md",
       "skills/arena/SKILL.md",
+      "skills/evals/SKILL.md",
       "skills/deep-review/SKILL.md",
       "skills/chrome-devtools/SKILL.md",
       "skills/playwright-cli/SKILL.md",

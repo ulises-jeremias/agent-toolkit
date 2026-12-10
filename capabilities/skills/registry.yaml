@@ -3,7 +3,7 @@
 # Do not hand-edit counts; validate with: python3 scripts/validate-skill-capability.py --check
 # Schema: schemas/skill-capability-registry.schema.json
 version: 1
-count: 118
+count: 119
 generated: true
 skills:
 - id: accessibility/review
@@ -590,6 +590,7 @@ skills:
   - quality/deep-review
   - quality/blast-radius
   - quality/arena
+  - quality/evals
   - quality/deslop
   - quality/unslop
   - forge/pr-ship
@@ -2803,6 +2804,47 @@ skills:
   - code-reviewer
   specialist_justified: true
   contraindications: Multi-model candidate bakeoffs and blinded cross-vendor judging only — never self-judge
+- id: quality/evals
+  domain: quality
+  purpose: Design, author, run, and grade AI agent evaluations using declarative eval suites, pass@k and pass^k reliability metrics, three-layer graders (code, trajectory, cross-vendor judge), and skill trigger-routing tests.
+  origin: first-party
+  holistic_owner: qa-engineer
+  role: validation
+  context_cost: medium
+  network_required: false
+  mcp_required: []
+  requires:
+  - python3
+  triggers:
+  - evals
+  - agent eval
+  - create eval suite
+  - evaluation-driven development
+  - pass@k
+  - pass^k
+  - trajectory grading
+  - skill trigger eval
+  - regression eval
+  - capability eval
+  overlap:
+  - quality/arena
+  complementary:
+  - quality/arena
+  - quality/deep-review
+  - quality/blast-radius
+  - ops/llm-cost-advisor
+  - core/work
+  prerequisites: []
+  follow_ups:
+  - quality/arena
+  secondary_owners:
+  - reviewer
+  - architect
+  - implementer
+  specialist_agents:
+  - code-reviewer
+  specialist_justified: false
+  contraindications: Evaluation design, trajectory/trigger grading, and pass@k/pass^k scoring only; use quality/arena for live multi-model candidate bakeoffs
     when a second model family is available or report fixture passes as live proof
 - id: quality/blast-radius
   domain: quality

@@ -1,0 +1,100 @@
+schema_version: agent-toolkit/eval-suite@1
+suite_id: agent-toolkit-skill-triggers
+name: Agent Toolkit Skill Trigger Routing Suite
+description: Verifies progressive-disclosure routing precision and recall across core, quality, forge, security, and ops skills without trigger confusion.
+suite_type: trigger
+trials: 1
+evidence_mode: hermetic
+thresholds:
+  precision_min: 0.95
+  recall_min: 0.90
+  f1_min: 0.92
+tags:
+  - skills
+  - progressive-disclosure
+  - regression
+cases:
+  - id: trigger-quality-evals
+    prompt: Design a regression eval suite with pass@k, pass^k, and trajectory grading for our coding agent.
+    expected_skills:
+      - quality/evals
+    forbidden_skills:
+      - quality/unslop
+    top_k: 3
+  - id: trigger-quality-arena
+    prompt: Run a cross-vendor bakeoff in isolated git worktrees and compare model solutions with blinded review.
+    expected_skills:
+      - quality/arena
+    forbidden_skills:
+      - forge/fix-merge-conflicts
+    top_k: 3
+  - id: trigger-quality-unslop
+    prompt: Cut AI tells and unslop this README prose before publishing.
+    expected_skills:
+      - quality/unslop
+    forbidden_skills:
+      - quality/codeql
+    top_k: 3
+  - id: trigger-quality-deslop
+    prompt: Remove AI-generated code slop and clean up redundant defensive wrappers in this branch.
+    expected_skills:
+      - quality/deslop
+    forbidden_skills:
+      - quality/megalinter-setup
+    top_k: 3
+  - id: trigger-quality-deep-review
+    prompt: Perform an evidence-based deep code review with severity and confidence findings across security and maintainability.
+    expected_skills:
+      - quality/deep-review
+    forbidden_skills:
+      - quality/unslop
+    top_k: 3
+  - id: trigger-forge-merge-conflicts
+    prompt: Resolve git merge conflicts non-interactively and validate the build.
+    expected_skills:
+      - forge/fix-merge-conflicts
+    forbidden_skills:
+      - quality/arena
+    top_k: 3
+  - id: trigger-forge-pr-ship
+    prompt: Run the final pre-merge ship checklist, review gate, and merge this pull request safely.
+    expected_skills:
+      - forge/pr-ship
+    forbidden_skills:
+      - quality/codeql
+    top_k: 3
+  - id: trigger-agentic-security-threat-modeling
+    prompt: Run a STRIDE and agentic threat modeling exercise with trust boundaries and risk-ranked mitigations.
+    expected_skills:
+      - agentic-security/threat-modeling
+    forbidden_skills:
+      - quality/unslop
+    top_k: 3
+  - id: trigger-agentic-security-mcp-audit
+    prompt: Run an MCP security audit on our server config for secret exposure, unpinned versions, and tool poisoning.
+    expected_skills:
+      - agentic-security/mcp-audit
+    forbidden_skills:
+      - forge/fix-merge-conflicts
+    top_k: 3
+  - id: trigger-ops-triage
+    prompt: Run workstation health triage and agent-toolkit doctor diagnostics to fix broken local tooling.
+    expected_skills:
+      - ops/triage
+    forbidden_skills:
+      - agentic-security/threat-modeling
+    top_k: 3
+  - id: trigger-ops-llm-cost-advisor
+    prompt: Recommend the most cost-effective LLM model tier and thinking effort for this task.
+    expected_skills:
+      - ops/llm-cost-advisor
+    forbidden_skills:
+      - forge/fix-merge-conflicts
+    top_k: 3
+  - id: trigger-loops-loop-runner
+    prompt: Initialize, run, and audit a scheduled loop engineering workflow with loop-runner.
+    expected_skills:
+      - loops/loop-runner
+    forbidden_skills:
+      - quality/unslop
+    top_k: 3

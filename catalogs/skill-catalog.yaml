@@ -1,6 +1,6 @@
 version: 1
 generated: true
-count: 118
+count: 119
 skills:
   - id: accessibility/review
     name: review
@@ -531,6 +531,11 @@ skills:
     name: deslop
     domain: quality
     description: Remove AI-generated code slop and clean up code style
+    stability: stable
+  - id: quality/evals
+    name: evals
+    domain: quality
+    description: 'Design, author, run, and grade AI agent evaluations using declarative eval suites, pass@k and pass^k reliability metrics, three-layer graders (code, trajectory, cross-vendor judge), and skill trigger-'
     stability: stable
   - id: quality/megalinter
     name: megalinter
