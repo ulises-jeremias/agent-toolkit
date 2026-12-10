@@ -51,9 +51,7 @@ def _sample_atif_trace(
                         "arguments": args,
                     }
                 ],
-                "observation": {
-                    "results": [{"source_call_id": cid, "content": obs_text}]
-                },
+                "observation": {"results": [{"source_call_id": cid, "content": obs_text}]},
             }
         )
     steps.append(
@@ -167,8 +165,18 @@ def test_jsonl_claude_stream_parsing_and_grading(tmp_path: Path) -> None:
             "message": {
                 "model": "claude-sonnet-5-5",
                 "content": [
-                    {"type": "tool_use", "id": "t1", "name": "read_file", "input": {"path": "a.py"}},
-                    {"type": "tool_use", "id": "t2", "name": "edit_file", "input": {"path": "a.py"}},
+                    {
+                        "type": "tool_use",
+                        "id": "t1",
+                        "name": "read_file",
+                        "input": {"path": "a.py"},
+                    },
+                    {
+                        "type": "tool_use",
+                        "id": "t2",
+                        "name": "edit_file",
+                        "input": {"path": "a.py"},
+                    },
                     {
                         "type": "tool_use",
                         "id": "t3",
@@ -184,7 +192,11 @@ def test_jsonl_claude_stream_parsing_and_grading(tmp_path: Path) -> None:
                 "content": [
                     {"type": "tool_result", "tool_use_id": "t1", "content": "ok"},
                     {"type": "tool_result", "tool_use_id": "t2", "content": "ok"},
-                    {"type": "tool_result", "tool_use_id": "t3", "content": "exit code 0: 10 passed"},
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": "t3",
+                        "content": "exit code 0: 10 passed",
+                    },
                 ]
             },
         },

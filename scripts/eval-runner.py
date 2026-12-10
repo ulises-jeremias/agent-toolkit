@@ -181,9 +181,7 @@ def validate_suite_dict(suite: Any, schema_path: Path = EVAL_SUITE_SCHEMA_PATH) 
                         "trajectory",
                         "llm_rubric",
                     }:
-                        errors.append(
-                            f"cases[{idx}].graders[{g_idx}]: invalid grader type"
-                        )
+                        errors.append(f"cases[{idx}].graders[{g_idx}]: invalid grader type")
     return sorted(set(errors))
 
 
@@ -399,9 +397,11 @@ def _parse_jsonl_events(events: list[dict[str, Any]]) -> NormalizedTrace:
             content = str(ev.get("content", ev.get("output", "")))
             ec = ev.get("exit_code")
             exit_code = int(ec) if isinstance(ec, int) else _extract_exit_code(content)
-            errored = bool(ev.get("is_error")) or (
-                exit_code is not None and exit_code != 0
-            ) or bool(TOOL_ERROR_RE.search(content))
+            errored = (
+                bool(ev.get("is_error"))
+                or (exit_code is not None and exit_code != 0)
+                or bool(TOOL_ERROR_RE.search(content))
+            )
             results_by_id[cid] = (errored, exit_code, content)
 
         # Nested Claude stream-json message.content blocks
@@ -428,9 +428,11 @@ def _parse_jsonl_events(events: list[dict[str, Any]]) -> NormalizedTrace:
                         cid = str(block.get("tool_use_id", ""))
                         text = str(block.get("content", ""))
                         exit_code = _extract_exit_code(text)
-                        errored = bool(block.get("is_error")) or (
-                            exit_code is not None and exit_code != 0
-                        ) or bool(TOOL_ERROR_RE.search(text))
+                        errored = (
+                            bool(block.get("is_error"))
+                            or (exit_code is not None and exit_code != 0)
+                            or bool(TOOL_ERROR_RE.search(text))
+                        )
                         results_by_id[cid] = (errored, exit_code, text)
         elif isinstance(ev.get("text"), str) and ev_type in {"assistant", "message", "result"}:
             assistant_messages.append(ev["text"])
@@ -517,9 +519,7 @@ def grade_trajectory(grader: dict[str, Any], trace: NormalizedTrace) -> dict[str
 
     max_tool_errors = grader.get("max_tool_errors")
     if isinstance(max_tool_errors, int) and tool_errors > max_tool_errors:
-        failures.append(
-            f"tool error count {tool_errors} exceeds max_tool_errors {max_tool_errors}"
-        )
+        failures.append(f"tool error count {tool_errors} exceeds max_tool_errors {max_tool_errors}")
 
     max_repeat_allowed = grader.get("max_repeat_tool_calls")
     if isinstance(max_repeat_allowed, int) and max_repeat > max_repeat_allowed:
@@ -634,7 +634,9 @@ def grade_command(grader: dict[str, Any], workdir: Path, run_commands: bool) -> 
         failures.append(f"exit code {proc.returncode} != expected {expected_code}")
     if "stdout_contains" in grader and grader["stdout_contains"] not in proc.stdout:
         failures.append("stdout missing expected substring")
-    if "stdout_regex" in grader and not re.search(grader["stdout_regex"], proc.stdout, re.MULTILINE):
+    if "stdout_regex" in grader and not re.search(
+        grader["stdout_regex"], proc.stdout, re.MULTILINE
+    ):
         failures.append(f"stdout did not match regex {grader['stdout_regex']!r}")
 
     return {
@@ -646,9 +648,7 @@ def grade_command(grader: dict[str, Any], workdir: Path, run_commands: bool) -> 
     }
 
 
-def check_llm_rubric_policy(
-    grader: dict[str, Any], candidate_vendor: str | None
-) -> dict[str, Any]:
+def check_llm_rubric_policy(grader: dict[str, Any], candidate_vendor: str | None) -> dict[str, Any]:
     failures: list[str] = []
     judge_vendor = normalize_vendor(str(grader.get("judge_vendor", "")))
     require_cross = bool(grader.get("require_cross_vendor", True))
@@ -729,7 +729,11 @@ def load_skill_index(skills_dir: Path) -> list[dict[str, Any]]:
                 "description": desc,
                 "triggers": [str(t).lower().strip() for t in triggers if str(t).strip()],
                 "tags": [str(t).lower().strip() for t in tags if str(t).strip()],
-                "tokens": Counter(_tokenize(f"{name} {rel.replace('/', ' ')} {desc} {' '.join(map(str, triggers))} {' '.join(map(str, tags))}")),
+                "tokens": Counter(
+                    _tokenize(
+                        f"{name} {rel.replace('/', ' ')} {desc} {' '.join(map(str, triggers))} {' '.join(map(str, tags))}"
+                    )
+                ),
             }
         )
     return records
@@ -753,11 +757,15 @@ def rank_skills_for_prompt(
         score = 0.0
         # Exact trigger phrase match carries strongest progressive-disclosure signal
         for trig in s["triggers"]:
-            if len(trig) >= 3 and re.search(rf"(?<![a-z0-9]){re.escape(trig)}(?![a-z0-9])", prompt_lower):
+            if len(trig) >= 3 and re.search(
+                rf"(?<![a-z0-9]){re.escape(trig)}(?![a-z0-9])", prompt_lower
+            ):
                 score += 6.0 + 0.5 * len(trig.split())
         # Direct skill name match
         name_l = s["name"].lower()
-        if len(name_l) >= 3 and re.search(rf"(?<![a-z0-9]){re.escape(name_l)}(?![a-z0-9])", prompt_lower):
+        if len(name_l) >= 3 and re.search(
+            rf"(?<![a-z0-9]){re.escape(name_l)}(?![a-z0-9])", prompt_lower
+        ):
             score += 4.0
         # IDF-weighted token overlap across description, triggers, and tags
         doc_len = max(sum(s["tokens"].values()), 1)
@@ -906,7 +914,9 @@ def score_results(
         grouped.setdefault(str(entry["case_id"]), []).append(bool(entry["passed"]))
 
     thresholds = (suite.get("thresholds") if isinstance(suite, dict) else None) or {}
-    suite_type = (suite.get("suite_type") if isinstance(suite, dict) else "regression") or "regression"
+    suite_type = (
+        suite.get("suite_type") if isinstance(suite, dict) else "regression"
+    ) or "regression"
     promo_min = (
         promote_threshold
         if promote_threshold is not None
