@@ -39,7 +39,11 @@ def test_npm_cli_packages_match_python():
 
 def test_marketplace_metadata_matches_python():
     ver = _python_version()
-    for rel in (".claude-plugin/marketplace.json", ".cursor-plugin/marketplace.json"):
+    for rel in (
+        ".claude-plugin/marketplace.json",
+        ".cursor-plugin/marketplace.json",
+        ".github/plugin/marketplace.json",
+    ):
         data = json.loads((REPO / rel).read_text())
         assert data.get("metadata", {}).get("version") == ver, rel
 

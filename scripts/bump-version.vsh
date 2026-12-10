@@ -136,7 +136,8 @@ fn main() {
 			}
 		}
 	}
-	for mp in ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json'] {
+	for mp in ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json',
+		'.github/plugin/marketplace.json'] {
 		mp_path := join_path(root, mp)
 		if !is_file(mp_path) {
 			continue
