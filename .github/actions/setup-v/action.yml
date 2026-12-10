@@ -166,11 +166,26 @@ runs:
           esac
         fi
         echo "Installing V ${PIN} (${V_ZIP})"
-        curl --retry 3 --retry-all-errors --retry-delay 2 -fsSL -o /tmp/v.zip \
+        V_ZIP_PATH="${RUNNER_TEMP:-/tmp}/v.zip"
+        curl --retry 3 --retry-all-errors --retry-delay 2 -fsSL -o "${V_ZIP_PATH}" \
           "https://github.com/vlang/v/releases/download/${PIN}/${V_ZIP}"
         rm -rf "${HOME}/vlang"
         mkdir -p "${HOME}/vlang"
-        unzip -q /tmp/v.zip -d "${HOME}/vlang"
+        if command -v unzip >/dev/null 2>&1; then
+          unzip -q "${V_ZIP_PATH}" -d "${HOME}/vlang"
+        elif command -v 7z >/dev/null 2>&1; then
+          WIN_ZIP="$(cygpath -w "${V_ZIP_PATH}" 2>/dev/null || printf '%s' "${V_ZIP_PATH}")"
+          WIN_DST="$(cygpath -w "${HOME}/vlang" 2>/dev/null || printf '%s' "${HOME}/vlang")"
+          7z x -y "-o${WIN_DST}" "${WIN_ZIP}" >/dev/null
+        elif command -v pwsh >/dev/null 2>&1; then
+          WIN_ZIP="$(cygpath -w "${V_ZIP_PATH}" 2>/dev/null || printf '%s' "${V_ZIP_PATH}")"
+          WIN_DST="$(cygpath -w "${HOME}/vlang" 2>/dev/null || printf '%s' "${HOME}/vlang")"
+          pwsh -NoProfile -Command \
+            "Expand-Archive -LiteralPath '${WIN_ZIP}' -DestinationPath '${WIN_DST}' -Force"
+        else
+          echo "No zip extraction tool found (unzip, 7z, pwsh)" >&2
+          exit 1
+        fi
         VBIN="$(find "${HOME}/vlang" -type f \( -name v -o -name v.exe \) | head -n 1)"
         if [ -z "${VBIN}" ]; then
           echo "Unexpected V zip layout:" >&2
