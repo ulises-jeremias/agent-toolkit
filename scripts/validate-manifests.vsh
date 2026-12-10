@@ -63,6 +63,9 @@ fn main() {
 		errors)
 	println('\n── Cursor ──')
 	validate_marketplace(root, join_path(root, '.cursor-plugin', 'marketplace.json'), 'Cursor', mut errors)
+	println('\n── GitHub Copilot CLI ──')
+	validate_marketplace(root, join_path(root, '.github', 'plugin', 'marketplace.json'), 'GitHub Copilot CLI', mut
+		errors)
 	println('')
 	if errors.len > 0 {
 		println('❌ ${errors.len} error(s) found')
@@ -108,7 +111,13 @@ fn validate_marketplace(root string, marketplace_path string, tool string, mut e
 		'plugins'
 	}
 	plugin_root_path := join_path(root, plugin_root)
-	manifest_key := if tool == 'Claude Code' { '.claude-plugin' } else { '.cursor-plugin' }
+	manifest_key := if tool == 'Claude Code' {
+		'.claude-plugin'
+	} else if tool == 'Cursor' {
+		'.cursor-plugin'
+	} else {
+		''
+	}
 	for plugin in data.plugins {
 		pname := if plugin.name.len > 0 { plugin.name } else { '?' }
 		psource := plugin.source
@@ -117,7 +126,11 @@ fn validate_marketplace(root string, marketplace_path string, tool string, mut e
 		} else {
 			join_path(plugin_root_path, psource.trim_string_left('/'))
 		}
-		plugin_json := join_path(plugin_dir, manifest_key, 'plugin.json')
+		plugin_json := if manifest_key.len > 0 {
+			join_path(plugin_dir, manifest_key, 'plugin.json')
+		} else {
+			join_path(plugin_dir, 'plugin.json')
+		}
 		if !is_file(plugin_json) {
 			msg := "${tool} plugin '${pname}': ${rel_to(root, plugin_json)} not found"
 			errors << msg
