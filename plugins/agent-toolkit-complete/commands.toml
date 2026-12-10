@@ -881,6 +881,15 @@ Follow the `arena` skill instructions for {{args}}.
 """
 
 [[commands]]
+name = "evals"
+description = "quality/evals"
+prompt = """
+Follow the `evals` skill instructions for {{args}}.
+
+@{skills/evals/SKILL.md}
+"""
+
+[[commands]]
 name = "deep_review"
 description = "quality/deep-review"
 prompt = """

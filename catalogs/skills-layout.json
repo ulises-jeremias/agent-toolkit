@@ -134,6 +134,7 @@
       "codeql",
       "deep-review",
       "deslop",
+      "evals",
       "megalinter",
       "megalinter-check",
       "megalinter-fix",
@@ -679,6 +680,11 @@
     {
       "id": "quality/deslop",
       "name": "deslop",
+      "domain": "quality"
+    },
+    {
+      "id": "quality/evals",
+      "name": "evals",
       "domain": "quality"
     },
     {

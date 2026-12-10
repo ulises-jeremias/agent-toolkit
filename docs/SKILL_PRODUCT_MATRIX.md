@@ -2,7 +2,7 @@
 
 > Generated from `distributions/products.yaml` — do not hand-edit. Run `./scripts/generate-skill-matrix.vsh` to regenerate, or `./scripts/generate-skill-matrix.vsh --check` in CI.
 
-_Generated from 6 products × 118 skills × 24 agents._
+_Generated from 6 products × 119 skills × 24 agents._
 
 ## Products and targets
 
@@ -11,8 +11,8 @@ _Generated from 6 products × 118 skills × 24 agents._
 | `agent-toolkit-core` | stable | claude-code, cursor, env, executables, requires, security | 7 | 1 |
 | `agent-toolkit-agents` | stable | claude-code, cursor | 0 | 18 |
 | `agent-toolkit-forge` | stable | claude-code, cursor | 9 | 0 |
-| `agent-toolkit-craft` | stable | claude-code, cursor | 4 | 0 |
-| `agent-toolkit-complete` | experimental | — | 118 | 24 |
+| `agent-toolkit-craft` | stable | claude-code, cursor | 5 | 0 |
+| `agent-toolkit-complete` | experimental | — | 119 | 24 |
 | `agent-toolkit-creative-studio` | experimental | claude-code, cursor, executables, requires, security | 10 | 6 |
 
 ## Skills → Products
@@ -125,6 +125,7 @@ _Generated from 6 products × 118 skills × 24 agents._
 | `quality/codeql` | `agent-toolkit-complete` | — |
 | `quality/deep-review` | `agent-toolkit-complete` | — |
 | `quality/deslop` | `agent-toolkit-complete`, `agent-toolkit-craft` | claude-code, cursor |
+| `quality/evals` | `agent-toolkit-complete`, `agent-toolkit-craft` | claude-code, cursor |
 | `quality/megalinter` | `agent-toolkit-complete` | — |
 | `quality/megalinter-check` | `agent-toolkit-complete` | — |
 | `quality/megalinter-fix` | `agent-toolkit-complete` | — |

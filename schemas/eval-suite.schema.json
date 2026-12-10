@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-toolkit.io/schemas/eval-suite.schema.json",
+  "title": "Portable Agent Eval Suite v1",
+  "description": "Declarative contract for capability, regression, and skill-trigger evaluations shared across Agent Toolkit and Veasel Code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "suite_id",
+    "name",
+    "suite_type",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "agent-toolkit/eval-suite@1"
+    },
+    "suite_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,80}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 160
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "suite_type": {
+      "type": "string",
+      "enum": [
+        "capability",
+        "regression",
+        "trigger"
+      ],
+      "description": "capability = frontier mountain to climb; regression = CI gate targeting near-100% reliability; trigger = progressive-disclosure skill routing precision/recall."
+    },
+    "trials": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 1,
+      "description": "Default number of independent trials (k) per case for pass@k and pass^k measurement."
+    },
+    "evidence_mode": {
+      "type": "string",
+      "enum": [
+        "fixture",
+        "hermetic",
+        "real"
+      ],
+      "default": "hermetic"
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pass_at_k_min": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "pass_pow_k_min": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "promote_pass_pow_k": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Minimum pass^k at which a capability suite case is ready to promote into regression CI."
+        },
+        "precision_min": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "recall_min": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "f1_min": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/evalCase"
+      }
+    }
+  },
+  "$defs": {
+    "evalCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "prompt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,100}$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trials": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected_skills": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Used by trigger suites: skills expected to match in top_k."
+        },
+        "forbidden_skills": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Used by trigger suites: skills that must NOT match (catches trigger confusion)."
+        },
+        "top_k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 3
+        },
+        "graders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grader"
+          }
+        }
+      }
+    },
+    "grader": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "oneOf": [
+        {
+          "$ref": "#/$defs/commandGrader"
+        },
+        {
+          "$ref": "#/$defs/fileGrader"
+        },
+        {
+          "$ref": "#/$defs/trajectoryGrader"
+        },
+        {
+          "$ref": "#/$defs/llmRubricGrader"
+        }
+      ]
+    },
+    "commandGrader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "command"
+      ],
+      "properties": {
+        "type": {
+          "const": "command"
+        },
+        "name": {
+          "type": "string"
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_exit_code": {
+          "type": "integer",
+          "default": 0
+        },
+        "stdout_contains": {
+          "type": "string"
+        },
+        "stdout_regex": {
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "default": 120
+        }
+      }
+    },
+    "fileGrader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "path"
+      ],
+      "properties": {
+        "type": {
+          "const": "file"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "contains": {
+          "type": "string"
+        },
+        "not_contains": {
+          "type": "string"
+        },
+        "regex": {
+          "type": "string"
+        }
+      }
+    },
+    "trajectoryGrader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "trajectory"
+        },
+        "name": {
+          "type": "string"
+        },
+        "require_completed": {
+          "type": "boolean",
+          "default": false
+        },
+        "required_tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "forbidden_tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ordered_tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Subsequence of tool names that must appear in chronological order."
+        },
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_tool_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_repeat_tool_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Thrashing guard: maximum consecutive identical tool+argument calls allowed."
+        },
+        "require_verified_claims": {
+          "type": "boolean",
+          "default": false,
+          "description": "Fail when assistant claims passing tests without matching verified zero-exit execution."
+        },
+        "max_prompt_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_completion_tokens": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "llmRubricGrader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "judge_vendor",
+        "judge_model",
+        "criteria"
+      ],
+      "properties": {
+        "type": {
+          "const": "llm_rubric"
+        },
+        "name": {
+          "type": "string"
+        },
+        "judge_vendor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "judge_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "require_cross_vendor": {
+          "type": "boolean",
+          "default": true
+        },
+        "min_score": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 0.8
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "description"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0.0,
+                "default": 1.0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

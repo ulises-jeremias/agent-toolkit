@@ -1,3 +1,3 @@
 module agent_toolkit_core
 
-const embedded_data_bundle_sha256 = '366881986d468fb7cba3451570356f7cea07ac2ef3a06d951b30bd77f4be2778'
+const embedded_data_bundle_sha256 = '6251c4d905ad0805849c61e6015ff57c35bcf3d5d7b8abe09bb3d5300f36160d'

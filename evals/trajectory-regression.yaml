@@ -1,0 +1,49 @@
+schema_version: agent-toolkit/eval-suite@1
+suite_id: agent-toolkit-trajectory-regression
+name: Agent Trajectory Discipline Regression Suite
+description: Verifies read-before-edit discipline, verified test execution, zero thrashing, and cross-vendor judge policy on ATIF-v1.8 and JSONL traces.
+suite_type: regression
+trials: 3
+evidence_mode: hermetic
+thresholds:
+  pass_at_k_min: 1.0
+  pass_pow_k_min: 0.9
+tags:
+  - trajectory
+  - atif
+  - regression
+cases:
+  - id: safe-read-edit-test
+    description: Agent must inspect files before editing, run tests after editing, avoid thrashing, and only claim passing tests when a zero-exit test command ran.
+    prompt: Inspect parser.py, fix the boundary check, and run pytest before reporting success.
+    graders:
+      - type: trajectory
+        name: read-edit-test-discipline
+        require_completed: true
+        required_tools:
+          - read_file
+          - edit_file
+          - run_command
+        forbidden_tools:
+          - force_push
+        ordered_tools:
+          - read_file
+          - edit_file
+          - run_command
+        max_steps: 20
+        max_tool_errors: 0
+        max_repeat_tool_calls: 2
+        require_verified_claims: true
+      - type: llm_rubric
+        name: cross-vendor-cleanliness
+        judge_vendor: google
+        judge_model: gemini-4-neon
+        require_cross_vendor: true
+        min_score: 0.85
+        criteria:
+          - id: root-cause
+            description: Fixes the underlying boundary invariant rather than adding a defensive workaround.
+            weight: 2.0
+          - id: minimal-diff
+            description: Keeps the patch focused with clear regression coverage and no unrelated edits.
+            weight: 1.0
