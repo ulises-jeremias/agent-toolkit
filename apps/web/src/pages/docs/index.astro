@@ -12,7 +12,10 @@ const groups = [...new Set(publicDocs.map((document) => document.group))];
 >
   <section class="page-hero" data-pagefind-ignore>
     <div class="wrap">
-      <p class="eyebrow">The field guide</p>
+      <p class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        The field guide
+      </p>
       <h1>Clear paths into the Toolkit.</h1>
       <p class="lede">
         These guides use the canonical Markdown in the Agent Toolkit repository.
@@ -22,17 +25,13 @@ const groups = [...new Set(publicDocs.map((document) => document.group))];
       <DocsSearch id="docs-search-index" />
     </div>
   </section>
-  <section
-    class="section section--deep"
-    style="padding-top: 24px"
-    data-pagefind-ignore
-  >
+  <section class="section" data-pagefind-ignore>
     <div class="wrap">
       {groups.map((group) => (
         <section
           class="capability-group"
           aria-label={group}
-          style="margin-bottom: 34px"
+          style="margin-bottom: 38px"
         >
           <h2>{group}</h2>
           <div class="capability-list">
@@ -58,7 +57,7 @@ const groups = [...new Set(publicDocs.map((document) => document.group))];
           </div>
         </section>
       ))}
-      <p style="color: var(--muted)">
+      <p class="source-footnote">
         Contributing rules, internal RFCs and historical research stay in the{" "}
         <a href="https://github.com/ulises-jeremias/agent-toolkit/tree/main/docs">
           repository docs index

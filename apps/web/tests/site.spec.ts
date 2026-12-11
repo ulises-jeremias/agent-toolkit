@@ -43,14 +43,72 @@ async function captureViewport(page: Page, filename: string) {
   await page.screenshot({ path: path.join(captureDir, filename) });
 }
 
-test("home explains the portable toolkit and its product boundaries", async ({
+test("home explains the portable engineering stack, harness strip, bento, and product boundaries", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Good tools make room for good work.",
+    "One portable engineering stack for every AI coding harness.",
   );
+
+  // Copyable install bar tabs and copy state
+  const installBar = page.locator("[data-install-bar]");
+  await expect(installBar).toBeVisible();
+  await expect(installBar.locator("[data-install-code]")).toHaveText(
+    "uvx agent-toolkit-cli",
+  );
+  await installBar.getByRole("tab", { name: "uv tool" }).click();
+  await expect(installBar.locator("[data-install-code]")).toHaveText(
+    "uv tool install agent-toolkit-cli",
+  );
+  await installBar.getByRole("tab", { name: "AUR" }).click();
+  await expect(installBar.locator("[data-install-code]")).toHaveText(
+    "yay -S agent-toolkit-bin",
+  );
+  await installBar
+    .getByRole("button", { name: /copy install command/i })
+    .click();
+  await expect(installBar.locator("[data-install-copy]")).toHaveAttribute(
+    "data-copied",
+    "true",
+  );
+
+  // Multi-harness strip
+  const harnessStrip = page.getByLabel("Supported coding harnesses");
+  for (const harness of [
+    "Claude Code",
+    "OpenAI Codex",
+    "OpenCode",
+    "Cursor",
+    "Muse Code",
+    "GitHub Copilot",
+    "Veasel",
+  ]) {
+    await expect(
+      harnessStrip.getByText(harness, { exact: true }),
+    ).toBeVisible();
+  }
+
+  // Architecture Bento + Capability cards
+  await expect(
+    page.getByRole("heading", {
+      name: /Single Entry Point & Playbook Routing/i,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Native V CLI \+ Portable Primitives/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Built-in Evals/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Autonomous Loops & Model Budgets/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Creative Studio Pipeline/i }),
+  ).toBeVisible();
+
   await expect(
     page.getByRole("heading", { name: "Skills", exact: true }),
   ).toBeVisible();
@@ -63,6 +121,7 @@ test("home explains the portable toolkit and its product boundaries", async ({
   await expect(
     page.getByText(/MCP templates, context packs and repeatable recipes/),
   ).toBeVisible();
+
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://www.agent-toolkit.io/",
@@ -109,7 +168,7 @@ test("home explains the portable toolkit and its product boundaries", async ({
   ).toBeVisible();
   await expect(page.locator(".upstream-flow__grid")).toBeVisible();
   await expect(page.locator(".upstream-flow__node")).toHaveCount(4);
-  await expect(page.getByText("Human trust review")).toBeVisible();
+  await expect(page.getByText(/Human trust review/i)).toBeVisible();
   await expect(
     page.getByText(/Upstream content enters as a pinned, reviewable proposal/i),
   ).toBeVisible();
@@ -117,6 +176,51 @@ test("home explains the portable toolkit and its product boundaries", async ({
     page.getByRole("link", { name: /how upstream sync works/i }),
   ).toBeVisible();
   await capturePage(page, "home-desktop.png");
+});
+
+test("3-mode theme switcher resolves system preference and persists overrides", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme-mode",
+    "system",
+  );
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("button", { name: "System theme" }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  // System reacts to OS preference change
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  // Explicit dark override persists across reload
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme-mode", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("button", { name: "Dark theme" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(
+    await page.evaluate(() => window.localStorage.getItem("atk-theme")),
+  ).toBe("dark");
+
+  await page.reload();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme-mode", "dark");
+  await capturePage(page, "home-dark-desktop.png");
+
+  // Explicit light override
+  await page.getByRole("button", { name: "Light theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme-mode",
+    "light",
+  );
 });
 
 test("product role links remain clear with reduced motion", async ({
@@ -132,7 +236,6 @@ test("product role links remain clear with reduced motion", async ({
   await expect(
     page.getByRole("link", { name: /Veasel Code/i }).first(),
   ).toHaveAttribute("href", "https://www.veasel.dev/downloads/");
-  // Keyboard: primary product links remain reachable.
   await page.locator("body").press("Tab");
   const focusedHref = await page.evaluate(
     () => document.activeElement?.getAttribute("href") ?? "",
@@ -149,7 +252,9 @@ test("portable product navigation works without JavaScript", async ({
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { name: /Good tools make room for good work/ }),
+    page.getByRole("heading", {
+      name: /One portable engineering stack for every AI coding harness/i,
+    }),
   ).toBeVisible();
   await page.getByRole("link", { name: /Browse the library/ }).click();
   await expect(page).toHaveURL(/\/capabilities\/$/);
@@ -184,7 +289,7 @@ test("Vercel serves permanent redirects for legacy Desktop URLs", async () => {
   ) as {
     redirects: { source: string; destination: string; permanent: boolean }[];
   };
-  for (const path of [
+  for (const p of [
     "/world",
     "/people",
     "/swarms",
@@ -195,18 +300,17 @@ test("Vercel serves permanent redirects for legacy Desktop URLs", async () => {
     expect(
       config.redirects.some(
         (redirect) =>
-          redirect.source === path &&
+          redirect.source === p &&
           redirect.destination === "/download/" &&
           redirect.permanent,
       ),
-      path,
+      p,
     ).toBeTruthy();
     expect(
       config.redirects.some(
-        (redirect) =>
-          redirect.source === `${path}/:path*` && redirect.permanent,
+        (redirect) => redirect.source === `${p}/:path*` && redirect.permanent,
       ),
-      `${path} descendants`,
+      `${p} descendants`,
     ).toBeTruthy();
   }
 });
@@ -242,7 +346,7 @@ test("upstream sync guide explains source pins, review, and trust changes", asyn
   ).toHaveAttribute("href", /UPSTREAM\.md/);
 });
 
-test("capabilities are searchable and grouped from canonical catalogs", async ({
+test("capabilities are searchable, filterable by kind, and grouped from canonical catalogs", async ({
   page,
 }) => {
   await page.goto("/capabilities/");
@@ -253,6 +357,17 @@ test("capabilities are searchable and grouped from canonical catalogs", async ({
   const search = page.getByRole("searchbox", { name: /search by name/i });
   const totalEntries = await page.locator(".capability-item:visible").count();
   expect(totalEntries).toBeGreaterThan(0);
+
+  // Filter by Loop kind
+  await page.getByRole("button", { name: /^Loops/i }).click();
+  const loopEntries = await page.locator(".capability-item:visible").count();
+  expect(loopEntries).toBeGreaterThan(0);
+  expect(loopEntries).toBeLessThan(totalEntries);
+  await page.getByRole("button", { name: /^All/i }).click();
+  await expect(page.locator(".capability-item:visible")).toHaveCount(
+    totalEntries,
+  );
+
   await search.fill("mcp-audit");
   await expect(page.locator(".capability-item:visible")).toHaveCount(1);
   await expect(page.locator(".capability-item:visible")).toContainText(
@@ -437,34 +552,43 @@ test("laptop and tablet layouts keep the full homepage within the viewport", asy
   }
 });
 
-test("primary routes and the open mobile menu have no serious accessibility findings", async ({
+test("primary routes and mobile menu pass WCAG 2.2 AA in both Light and Dark modes", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  for (const route of [
+  const routes = [
     "/",
     "/capabilities/",
     "/download/",
     "/docs/",
     "/docs/upstream-sync/",
-  ]) {
-    await page.goto(route);
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(
-      results.violations.filter((violation) =>
-        ["critical", "serious"].includes(violation.impact ?? ""),
-      ),
-      route,
-    ).toEqual([]);
+    "/start/",
+    "/community/",
+    "/changelog/",
+  ];
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  for (const theme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(
+        results.violations.filter((violation) =>
+          ["critical", "serious"].includes(violation.impact ?? ""),
+        ),
+        `${theme}:${route}`,
+      ).toEqual([]);
+    }
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.locator(".mobile-nav summary").click();
   const mobileResults = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(
     mobileResults.violations.filter((violation) =>

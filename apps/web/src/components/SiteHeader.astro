@@ -1,8 +1,11 @@
 ---
+import ThemeSwitcher from "@/components/ThemeSwitcher.astro";
+
 const navigation = [
   { href: "/capabilities/", label: "Explore" },
   { href: "/docs/", label: "Field guide" },
   { href: "/docs/installation/", label: "Install CLI" },
+  { href: "/start/", label: "Quickstart" },
 ];
 const pathname = Astro.url.pathname;
 const currentHref = navigation
@@ -13,9 +16,44 @@ const currentHref = navigation
 <header class="site-header">
   <div class="site-header-inner">
     <a class="brand" href="/" aria-label="Agent Toolkit home">
-      <img src="/favicon.svg" width="40" height="40" alt="" />
-      <span>Agent Toolkit</span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <rect
+            x="1.5"
+            y="1.5"
+            width="21"
+            height="21"
+            rx="5"
+            stroke="currentColor"
+            stroke-width="1.75"
+          ></rect>
+          <path
+            d="M8.5 7.5H6.5V16.5H8.5M15.5 7.5H17.5V16.5H15.5"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="square"
+          ></path>
+          <rect
+            x="10.25"
+            y="10.25"
+            width="3.5"
+            height="3.5"
+            rx="0.75"
+            fill="var(--accent)"
+          ></rect>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span>Agent Toolkit</span>
+      </span>
     </a>
+
     <nav class="desktop-nav" aria-label="Main navigation">
       {navigation.map((item) => (
         <a
@@ -25,27 +63,80 @@ const currentHref = navigation
           {item.label}
         </a>
       ))}
+    </nav>
+
+    <div class="header-utilities">
+      <a
+        class="header-search-trigger"
+        href="/docs/#docs-search-index-input"
+        aria-label="Search documentation"
+        title="Search documentation"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="7" cy="7" r="4.5"></circle>
+          <path d="m10.5 10.5 3.2 3.2"></path>
+        </svg>
+        <span class="header-search-label">Search</span>
+      </a>
+
+      <ThemeSwitcher />
+
+      <a
+        class="header-github"
+        href="https://github.com/ulises-jeremias/agent-toolkit"
+        aria-label="Agent Toolkit on GitHub"
+        title="Agent Toolkit on GitHub"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path>
+        </svg>
+        <span class="header-github-label">GitHub</span>
+      </a>
+
       <a class="nav-download" href="https://www.veasel.dev/downloads/">
         Veasel Code <span aria-hidden="true">↗</span>
       </a>
-    </nav>
-    <details class="mobile-nav">
-      <summary aria-label="Open navigation">
-        <span></span>
-        <span></span>
-        <span></span>
-      </summary>
-      <nav aria-label="Mobile navigation">
-        {navigation.map((item) => (
-          <a
-            href={item.href}
-            aria-current={currentHref === item.href ? "page" : undefined}
-          >
-            {item.label}
+
+      <details class="mobile-nav">
+        <summary aria-label="Open navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </summary>
+        <nav aria-label="Mobile navigation">
+          {navigation.map((item) => (
+            <a
+              href={item.href}
+              aria-current={currentHref === item.href ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+          <a href="/docs/#docs-search-index-input">Search docs</a>
+          <a href="https://github.com/ulises-jeremias/agent-toolkit">
+            GitHub ↗
           </a>
-        ))}
-        <a href="https://www.veasel.dev/downloads/">Get Veasel Code ↗</a>
-      </nav>
-    </details>
+          <a class="mobile-nav-accent" href="https://www.veasel.dev/downloads/">
+            Get Veasel Code ↗
+          </a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>

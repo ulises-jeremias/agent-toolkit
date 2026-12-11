@@ -11,17 +11,32 @@ const statusId = `${id}-status`;
 <search class="docs-search" data-docs-search data-pagefind-ignore>
   <label class="docs-search-label" for={inputId}>
     <span class="docs-search-sign" aria-hidden="true">
-      Library · Search
+      INDEX · PAGEFIND
     </span>
-    Search the documentation
+    <span>Search the documentation</span>
   </label>
   <div class="docs-search-box">
+    <span class="docs-search-icon" aria-hidden="true">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="7" cy="7" r="4.5"></circle>
+        <path d="m10.5 10.5 3.2 3.2"></path>
+      </svg>
+    </span>
     <input
       id={inputId}
       data-docs-search-input
       type="search"
       name="q"
-      placeholder="Try “swarm roles” or “installation”…"
+      placeholder="Try “swarm roles”, “blinded evals”, or “installation”…"
       autocomplete="off"
       aria-describedby={statusId}
       aria-controls={resultsId}

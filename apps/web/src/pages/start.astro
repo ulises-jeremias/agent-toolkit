@@ -8,15 +8,18 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
 >
   <section class="page-hero">
     <div class="wrap">
-      <p class="eyebrow">Portable capability toolkit</p>
+      <p class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        Portable capability toolkit
+      </p>
       <h1>Start with the tools you already use.</h1>
       <p class="lede">
-        Install the Agent Toolkit CLI, inspect which coding tools and targets it
-        supports, then preview the exact changes before applying any
+        Install the native Agent Toolkit CLI, inspect which coding harnesses and
+        targets it detects, then preview exact file changes before applying any
         capabilities.
       </p>
       <div class="button-row">
-        <a class="button button--sun" href="/docs/installation/">
+        <a class="button button--primary" href="/docs/installation/">
           Install the CLI
         </a>
         <a class="button button--outline" href="/docs/compatibility/">
@@ -25,7 +28,7 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
       </div>
     </div>
   </section>
-  <section class="section section--deep">
+  <section class="section">
     <div class="wrap">
       <div class="semantic-list">
         <article class="semantic-item">
@@ -33,33 +36,38 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
           <p>
             <strong>Choose a supported channel</strong>
             <br />
-            Use the native release, PyPI/uv, npm or another documented
-            distribution.
+            Run via uvx, install the PyPI/uv launcher, or install the native V
+            binary via AUR, Homebrew, or GitHub Releases.
           </p>
+          <code>uv tool install agent-toolkit-cli</code>
         </article>
         <article class="semantic-item">
           <span class="term">02 · INSPECT</span>
           <p>
             <strong>Preview target paths</strong>
             <br />
-            Check tool support, provenance, conflicts and files before writing.
+            Check tool support, provenance, conflicts, and exact target paths
+            before anything writes to disk.
           </p>
+          <code>agent-toolkit install --dry-run</code>
         </article>
         <article class="semantic-item">
           <span class="term">03 · APPLY</span>
           <p>
             <strong>Select what you need</strong>
             <br />
-            Install chosen skills, agents or templates while preserving
-            user-owned files.
+            Install chosen skills, agents, or MCP templates while preserving
+            user-owned configuration files.
           </p>
+          <code>agent-toolkit doctor --provenance</code>
         </article>
       </div>
       <div class="migration-note">
-        <strong>Need a graphical coding application?</strong>
+        <strong>Looking for a graphical coding application?</strong>
         <p>
-          Veasel Code provides the supported Desktop and TUI experience with one
-          canonical runtime.
+          Agent Toolkit Desktop is retired. Veasel Code provides the supported
+          Desktop and TUI experience on one canonical runtime, consuming
+          selected portable capabilities from Agent Toolkit.
         </p>
         <a href="https://www.veasel.dev/downloads/">Download Veasel Code ↗</a>
       </div>

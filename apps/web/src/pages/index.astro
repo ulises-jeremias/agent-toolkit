@@ -1,112 +1,572 @@
 ---
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import UpstreamFlow from "@/components/UpstreamFlow.astro";
-import { getCapabilities } from "@/lib/catalog";
+import { countByKind, getCapabilities } from "@/lib/catalog";
 
 const capabilities = await getCapabilities();
+const counts = countByKind(capabilities);
+const skillsCount = counts.get("Skill") ?? 0;
+const agentsCount = counts.get("Agent Definition") ?? 0;
+const loopsCount = counts.get("Loop") ?? 0;
+const mcpCount = counts.get("MCP provider") ?? 0;
+const distCount = counts.get("Distribution") ?? 0;
+
+let version = "1.51.1";
+try {
+  version = (
+    await readFile(path.resolve(process.cwd(), "../../VERSION"), "utf8")
+  ).trim();
+} catch {
+  // Fallback if VERSION is unavailable outside the workspace root.
+}
+
+const installChannels = [
+  {
+    id: "uvx",
+    label: "uvx",
+    channel: "PyPI one-shot",
+    cmd: "uvx agent-toolkit-cli",
+  },
+  {
+    id: "uv-tool",
+    label: "uv tool",
+    channel: "PyPI launcher",
+    cmd: "uv tool install agent-toolkit-cli",
+  },
+  {
+    id: "aur",
+    label: "AUR",
+    channel: "Arch Linux native V binary",
+    cmd: "yay -S agent-toolkit-bin",
+  },
+];
+
+const harnesses = [
+  { name: "Claude Code", mode: "plugins + skills" },
+  { name: "OpenAI Codex", mode: "AGENTS + skills" },
+  { name: "OpenCode", mode: "skills + MCP" },
+  { name: "Cursor", mode: ".cursor-plugin" },
+  { name: "Muse Code", mode: "skills + routing" },
+  { name: "GitHub Copilot", mode: "repo skills + MCP" },
+  { name: "Veasel", mode: "shared contract" },
+];
 ---
 
 <SiteLayout
-  title="Agent Toolkit — portable capabilities for coding agents"
-  description="A practical, portable library of skills, agent definitions, MCP templates, context packs and workflows for the coding tools you already use."
+  title="Agent Toolkit — One portable engineering stack for every AI coding harness"
+  description="Portable skills, agent definitions, MCP templates, evals, autonomous loops, and a native V CLI across Claude Code, Codex, OpenCode, Cursor, Muse Code, GitHub Copilot, and Veasel."
 >
   <section class="home-hero">
-    <div class="wrap home-hero-grid">
-      <div class="home-hero-copy">
-        <p class="eyebrow">
-          <span class="eyebrow-mark" aria-hidden="true"></span> A portable
-          capability library
-        </p>
-        <h1>Good tools make room for good work.</h1>
-        <p class="home-lede">
-          Keep the useful parts of your AI workflow: skills (including the{" "}
-          <code>/work</code> router, <code>arena</code>, and{" "}
-          <code>pr-ship</code>), agent definitions, MCP templates, context packs
-          and repeatable recipes—plus Goal v1/v2 contracts and blinded evals,
-          delivered by a native V CLI across the coding tools you choose.
-        </p>
-        <div class="button-row">
-          <a class="button button--sun" href="/capabilities/">
-            Browse the library <span aria-hidden="true">↗</span>
-          </a>
-          <a class="button button--outline" href="/docs/installation/">
-            Install the CLI
+    <div class="wrap home-hero-inner">
+      <div class="home-hero-grid">
+        <div class="home-hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>v{version} ·
+            Native V CLI · Open Source (MIT)
+          </p>
+          <h1>One portable engineering stack for every AI coding harness.</h1>
+          <p class="home-lede">
+            Start with one obvious entry point — <code>agent-toolkit</code> and
+            the <code>/work</code> playbook router. Keep portable skills, agent
+            definitions, MCP templates, context packs, <code>pass@k</code>{" "}
+            evals, and bounded loops in one versioned repository.
+          </p>
+
+          <div class="install-bar" data-install-bar>
+            <div class="install-bar__tabs">
+              <div
+                class="install-bar__tablist"
+                role="tablist"
+                aria-label="CLI install methods"
+              >
+                {installChannels.map((item, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    class="install-bar__tab"
+                    data-install-tab={item.id}
+                    data-install-cmd={item.cmd}
+                    data-install-channel={item.channel}
+                    aria-selected={idx === 0 ? "true" : "false"}
+                    tabindex={idx === 0 ? 0 : -1}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <span class="install-bar__channel" data-install-channel-label>
+                {installChannels[0].channel}
+              </span>
+            </div>
+            <div class="install-bar__body">
+              <code class="install-bar__cmd">
+                <span class="install-bar__prompt" aria-hidden="true">
+                  $
+                </span>
+                <span data-install-code>{installChannels[0].cmd}</span>
+              </code>
+              <button
+                type="button"
+                class="install-bar__copy"
+                data-install-copy
+                data-copied="false"
+                aria-label="Copy install command"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="5" y="5" width="9" height="9" rx="1.5"></rect>
+                  <path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V11"></path>
+                </svg>
+                <span data-install-copy-label>Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <a class="button button--primary" href="/capabilities/">
+              Browse the library <span aria-hidden="true">↗</span>
+            </a>
+            <a class="button button--outline" href="/docs/installation/">
+              Install the CLI
+            </a>
+            <a class="button button--outline" href="/docs/">
+              Field guide
+            </a>
+          </div>
+
+          <p class="home-proof">
+            <span>
+              <strong>{capabilities.length}</strong> catalog entries
+            </span>
+            <span>·</span>
+            <span>Built from checked-in repository sources</span>
+          </p>
+        </div>
+
+        <figure class="hero-workbench" aria-labelledby="hero-workbench-caption">
+          <div class="hero-workbench__bar">
+            <div class="hero-workbench__dots" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <span class="hero-workbench__title">
+              agent-toolkit · target preview
+            </span>
+            <span class="hero-workbench__status">
+              <i aria-hidden="true"></i> dry-run safe
+            </span>
+          </div>
+          <div class="hero-workbench__body">
+            <p class="hero-workbench__cmd">
+              <span>$</span> agent-toolkit install --dry-run
+            </p>
+            <div class="hero-workbench__rows">
+              <div class="hero-workbench__row">
+                <strong>Skills ({skillsCount})</strong>
+                <span>/work · arena · pr-ship · owasp · a11y</span>
+                <span class="hero-workbench__tag">portable</span>
+              </div>
+              <div class="hero-workbench__row">
+                <strong>Agents ({agentsCount})</strong>
+                <span>architect · reviewer · security · qa</span>
+                <span class="hero-workbench__tag">typed</span>
+              </div>
+              <div class="hero-workbench__row">
+                <strong>Loops ({loopsCount})</strong>
+                <span>WORKFLOW.md · L1/L2/L3 · model tiers</span>
+                <span class="hero-workbench__tag hero-workbench__tag--amber">
+                  bounded
+                </span>
+              </div>
+              <div class="hero-workbench__row">
+                <strong>MCP ({mcpCount})</strong>
+                <span>github · linear · kdenlive · chrome</span>
+                <span class="hero-workbench__tag">reviewed</span>
+              </div>
+            </div>
+            <figcaption
+              id="hero-workbench-caption"
+              class="hero-workbench__foot"
+            >
+              <span>Preview targets &amp; provenance before applying.</span>
+              <b>0 user files overwritten</b>
+            </figcaption>
+          </div>
+        </figure>
+      </div>
+
+      <div class="harness-strip" aria-label="Supported coding harnesses">
+        <div class="harness-strip__header">
+          <p class="harness-strip__label">Native multi-harness compatibility</p>
+          <a class="quiet-link" href="/docs/compatibility/">
+            Full compatibility matrix <span aria-hidden="true">→</span>
           </a>
         </div>
-        <p class="home-proof">
-          <strong>{capabilities.length}</strong> catalog entries, built from the
-          repository's checked-in sources.
+        <div class="harness-strip__grid">
+          {harnesses.map((harness, idx) => (
+            <div class="harness-pill">
+              <span class="harness-pill__icon" aria-hidden="true">
+                {idx === 0 && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
+                    <path d="M5 4 2 8l3 4M11 4l3 4-3 4M9.2 3 6.8 13" />
+                  </svg>
+                )}
+                {idx === 1 && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
+                    <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
+                    <path d="M5.5 6 7.5 8 5.5 10M8.5 10h2" />
+                  </svg>
+                )}
+                {idx === 2 && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
+                    <circle cx="8" cy="8" r="5" />
+                    <circle cx="8" cy="8" r="1.6" fill="currentColor" />
+                  </svg>
+                )}
+                {idx === 3 && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
+                    <path d="M3 2.5 13 7l-4.5 1.8L6.7 13 3 2.5Z" />
+                  </svg>
+                )}
+                {idx === 4 && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
+                    <path d="M3 12V4l5 4 5-4v8" />
+                  </svg>
+                )}
+                {idx === 5 && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
+                    <path d="M8 2.5 13 5.5v5L8 13.5 3 10.5v-5L8 2.5Z" />
+                    <path d="M6 8h4" />
+                  </svg>
+                )}
+                {idx === 6 && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
+                    <path d="M3 3.5 8 13l5-9.5" />
+                  </svg>
+                )}
+              </span>
+              <span class="harness-pill__meta">
+                <strong>{harness.name}</strong>
+                <span>{harness.mode}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-heading section-heading--split">
+        <div>
+          <p class="section-kicker">Architecture bento</p>
+          <h2>
+            Everything portable. <em>Nothing trapped in one vendor.</em>
+          </h2>
+        </div>
+        <p>
+          Agent Toolkit ships a coherent engineering stack — from a single
+          playbook router and native V CLI to blinded evals, bounded loops, and
+          local-first creative pipelines.
         </p>
       </div>
 
-      <figure class="toolkit-map" aria-labelledby="toolkit-map-caption">
-        <div class="map-topline">
-          <span>THE PORTABLE KIT</span>
-          <span class="map-status">
-            <i aria-hidden="true"></i> source tracked
-          </span>
-        </div>
-        <div class="map-source">
-          <div class="map-source-icon" aria-hidden="true">
-            <span>✳</span>
-          </div>
+      <div class="bento-grid">
+        <article class="bento-card bento-card--wide">
           <div>
-            <strong>One library</strong>
-            <span>versioned · inspectable · yours</span>
+            <div class="bento-card__top">
+              <span class="bento-icon" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9" />
+                </svg>
+              </span>
+              <span class="bento-badge">Entry Point · /work</span>
+            </div>
+            <h3>Single Entry Point &amp; Playbook Routing</h3>
+            <p>
+              Use <code>/work</code> as the one engineering router. It inspects
+              repo signals, workspace packs, and Goal v2{" "}
+              <code>policy_ceiling</code> to select the right playbook:
+              autonomous delivery, two-stage review, verification before
+              completion, TDD, security hardening, and WCAG 2.2 AA
+              accessibility.
+            </p>
           </div>
-        </div>
-        <div class="map-branches" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
-        <div class="map-capabilities">
-          <span>
-            <b>✦</b> Skills
-          </span>
-          <span>
-            <b>⌘</b> Agent definitions
-          </span>
-          <span>
-            <b>⌁</b> MCP templates
-          </span>
-          <span>
-            <b>↻</b> Workflows
-          </span>
-        </div>
-        <div class="map-destinations-label">Choose a compatible home</div>
-        <div
-          class="map-destinations"
-          aria-label="Example supported coding tools"
-        >
-          <span>Claude Code</span>
-          <span>Codex</span>
-          <span>Cursor</span>
-          <span>OpenCode</span>
-          <span>Veasel</span>
-        </div>
-        <figcaption id="toolkit-map-caption">
-          Preview targets and provenance before you apply a capability.
-        </figcaption>
-        <span class="map-stamp" aria-hidden="true">
-          OPEN
-          <br />
-          BY DESIGN
-        </span>
-      </figure>
+          <div class="router-pipeline" aria-label="Playbook routing pipeline">
+            <div class="router-step">
+              <span>01 · INTAKE</span>
+              <strong>Signals &amp; Pack</strong>
+              <small>Detect repo, Goal v2 ceiling</small>
+            </div>
+            <div class="router-step">
+              <span>02 · ROUTE</span>
+              <strong>Playbook</strong>
+              <small>TDD, delivery, or security</small>
+            </div>
+            <div class="router-step">
+              <span>03 · REVIEW</span>
+              <strong>Two-Stage</strong>
+              <small>Spec compliance + craft</small>
+            </div>
+            <div class="router-step">
+              <span>04 · SHIP</span>
+              <strong>Candidate SHA</strong>
+              <small>Bound receipt + draft PR</small>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card--medium">
+          <div>
+            <div class="bento-card__top">
+              <span class="bento-icon" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M4 17l6-6-6-6M12 19h8" />
+                </svg>
+              </span>
+              <span class="bento-badge">Native V Binary</span>
+            </div>
+            <h3>Native V CLI + Portable Primitives</h3>
+            <p>
+              A compiled V CLI (with thin PyPI and npm launchers) discovers
+              installed harnesses and previews target paths before writing —
+              delivering <strong>{skillsCount}</strong> skills,{" "}
+              <strong>{agentsCount}</strong> agent definitions, personas,
+              context packs, and <strong>{mcpCount}</strong> MCP provider
+              templates.
+            </p>
+          </div>
+          <div class="bento-tags">
+            <span>agent-toolkit install</span>
+            <span>--dry-run</span>
+            <span>doctor --provenance</span>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card--third">
+          <div>
+            <div class="bento-card__top">
+              <span class="bento-icon bento-icon--amber" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </span>
+              <span class="bento-badge">Evals Platform</span>
+            </div>
+            <h3>
+              Built-in Evals (<code>pass@k</code> / <code>pass^k</code>)
+            </h3>
+            <p>
+              Declarative <code>capability</code>, <code>regression</code>, and{" "}
+              <code>trigger</code> suites grade ATIF-v1.8 &amp; JSONL
+              trajectories and enforce cross-vendor blinded judging where{" "}
+              <code>judge_vendor != candidate_vendor</code>.
+            </p>
+          </div>
+          <a class="quiet-link" href="/docs/blinded-evals/">
+            Blinded evals guide <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="bento-card bento-card--third">
+          <div>
+            <div class="bento-card__top">
+              <span class="bento-icon" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+              </span>
+              <span class="bento-badge">WORKFLOW.md</span>
+            </div>
+            <h3>Autonomous Loops &amp; Model Budgets</h3>
+            <p>
+              <strong>{loopsCount}</strong> bounded loops across L1/L2/L3
+              mutation gates plus repo-owned <code>WORKFLOW.md</code> contracts
+              with category model routing (<code>economy</code>,{" "}
+              <code>coder</code>, <code>orchestrator</code>,{" "}
+              <code>creative</code>) and strict token/wall-time ceilings.
+            </p>
+          </div>
+          <a class="quiet-link" href="/docs/loops/">
+            Loop engineering <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="bento-card bento-card--third">
+          <div>
+            <div class="bento-card__top">
+              <span class="bento-icon bento-icon--amber" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="2" y="4" width="20" height="14" rx="2" />
+                  <path d="M8 20h8M12 18v2" />
+                </svg>
+              </span>
+              <span class="bento-badge">Local-First Media</span>
+            </div>
+            <h3>Creative Studio Pipeline</h3>
+            <p>
+              Orchestrate Kdenlive, Blender, GIMP, Krita, Inkscape, OBS, and
+              REAPER through reviewed MCP servers — preserving editable native
+              project files with honest environment checks.
+            </p>
+          </div>
+          <div class="bento-tags">
+            <span>Kdenlive</span>
+            <span>Blender</span>
+            <span>GIMP</span>
+            <span>Krita</span>
+            <span>REAPER</span>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card--full">
+          <div class="bento-full-head">
+            <div>
+              <p class="section-kicker" style="margin-bottom: 4px">
+                Checked-in repository catalog
+              </p>
+              <h3 style="margin-bottom: 0">
+                Real metrics generated directly from{" "}
+                <code>src/lib/catalog.ts</code>
+              </h3>
+            </div>
+            <a class="quiet-link" href="/capabilities/">
+              Open full catalog explorer <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div class="bento-metrics">
+            <div class="bento-metric">
+              <strong>{capabilities.length}</strong>
+              <span>Total Entries</span>
+            </div>
+            <div class="bento-metric">
+              <strong>{skillsCount}</strong>
+              <span>Skills</span>
+            </div>
+            <div class="bento-metric">
+              <strong>{agentsCount}</strong>
+              <span>Agent Definitions</span>
+            </div>
+            <div class="bento-metric">
+              <strong>{loopsCount}</strong>
+              <span>Autonomous Loops</span>
+            </div>
+            <div class="bento-metric">
+              <strong>{mcpCount + distCount}</strong>
+              <span>MCP &amp; Distributions</span>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
-    <div class="hero-edge" aria-hidden="true"></div>
   </section>
 
-  <section class="section section--paper">
+  <section class="section section--subtle">
     <div class="wrap">
       <div class="section-heading section-heading--split">
         <div>
           <p class="section-kicker">A kit, not a second workspace</p>
           <h2>
-            Keep your capabilities close.
-            <br />
-            <em>Keep your choices open.</em>
+            Keep your capabilities close. <em>Keep your choices open.</em>
           </h2>
         </div>
         <p>
@@ -116,46 +576,44 @@ const capabilities = await getCapabilities();
         </p>
       </div>
       <div class="capability-cards">
-        <article class="capability-card capability-card--skills">
-          <span class="card-glyph" aria-hidden="true">
-            ✦
-          </span>
-          <p class="card-type">INSTRUCTIONS</p>
-          <h3>Skills</h3>
-          <p>
-            Focused playbooks for work you do more than once: <code>/work</code>{" "}
-            engineering routing, <code>arena</code> multi-model review,{" "}
-            <code>pr-ship</code> delivery, security, design and more.
-          </p>
+        <article class="capability-card">
+          <div>
+            <p class="card-type">INSTRUCTIONS</p>
+            <h3>Skills</h3>
+            <p>
+              Focused playbooks for work you do more than once:{" "}
+              <code>/work</code> engineering routing, <code>arena</code>{" "}
+              multi-model review, <code>pr-ship</code> delivery, security,
+              design and more.
+            </p>
+          </div>
           <a href="/capabilities/">
             Explore skills <span aria-hidden="true">→</span>
           </a>
         </article>
-        <article class="capability-card capability-card--agents">
-          <span class="card-glyph" aria-hidden="true">
-            ◉
-          </span>
-          <p class="card-type">ROLE & CONTEXT</p>
-          <h3>Agents & context</h3>
-          <p>
-            Portable personas and project context that explain how a tool should
-            approach the work.
-          </p>
+        <article class="capability-card">
+          <div>
+            <p class="card-type">ROLE &amp; CONTEXT</p>
+            <h3>Agents &amp; context</h3>
+            <p>
+              Portable personas and project context that explain how a tool
+              should approach the work across harnesses.
+            </p>
+          </div>
           <a href="/capabilities/">
             Explore the catalog <span aria-hidden="true">→</span>
           </a>
         </article>
-        <article class="capability-card capability-card--integrations">
-          <span class="card-glyph" aria-hidden="true">
-            ⌁
-          </span>
-          <p class="card-type">CONNECTIONS</p>
-          <h3>MCP & workflows</h3>
-          <p>
-            Inspectable MCP templates, bounded loops, Goal v1/v2 manifests,
-            solution packs and blinded real-task evals with requirements stated
-            up front.
-          </p>
+        <article class="capability-card">
+          <div>
+            <p class="card-type">CONNECTIONS</p>
+            <h3>MCP &amp; workflows</h3>
+            <p>
+              Inspectable MCP templates, context packs and repeatable recipes —
+              plus bounded loops, Goal v1/v2 manifests, and blinded real-task
+              evals with requirements stated up front.
+            </p>
+          </div>
           <a href="/docs/compatibility/">
             Check compatibility <span aria-hidden="true">→</span>
           </a>
@@ -164,15 +622,16 @@ const capabilities = await getCapabilities();
     </div>
   </section>
 
-  <section class="section section--night">
+  <section class="section">
     <div class="wrap roles-layout">
       <div class="roles-intro">
         <p class="section-kicker">Three clear roles</p>
         <h2>Use the right tool for the part you need.</h2>
         <p>
-          Portable capabilities stay useful across tools. When you want an
-          integrated coding workspace, Veasel Code brings the graphical app and
-          terminal client together.
+          Agent Toolkit Desktop is retired; Agent Toolkit stays focused on
+          portable capabilities and the native CLI. When you want a dedicated
+          graphical coding application, Veasel Code unifies Desktop and TUI on
+          one runtime.
         </p>
         <a class="text-link" href="https://www.veasel.dev/downloads/">
           Explore Veasel Code <span aria-hidden="true">↗</span>
@@ -184,8 +643,8 @@ const capabilities = await getCapabilities();
           <div>
             <h3>Agent Toolkit</h3>
             <p>
-              Portable skills, agents, context, MCP templates, workflows and
-              CLI.
+              Portable skills, agent definitions, MCP templates, evals,
+              workflows, and native V CLI.
             </p>
           </div>
           <span class="role-badge">THIS LIBRARY</span>
@@ -195,11 +654,14 @@ const capabilities = await getCapabilities();
           <div>
             <h3>Veasel Code</h3>
             <p>
-              The supported coding app: Desktop and TUI, one backend and shared
-              sessions.
+              The supported graphical coding app: Desktop and TUI sharing one
+              canonical backend and session store.
             </p>
           </div>
-          <a href="https://www.veasel.dev/" aria-label="Visit Veasel Code">
+          <a
+            href="https://www.veasel.dev/downloads/"
+            aria-label="Visit Veasel Code"
+          >
             ↗
           </a>
         </article>
@@ -222,7 +684,7 @@ const capabilities = await getCapabilities();
     </div>
   </section>
 
-  <section class="section section--paper upstream-summary">
+  <section class="section section--subtle upstream-summary">
     <div class="wrap">
       <div class="section-heading section-heading--split">
         <div>
@@ -235,7 +697,7 @@ const capabilities = await getCapabilities();
             capability. A human reviews the change before its trust state can be
             renewed.
           </p>
-          <a class="text-link text-link--dark" href="/docs/upstream-sync/">
+          <a class="text-link" href="/docs/upstream-sync/">
             See how upstream sync works <span aria-hidden="true">→</span>
           </a>
         </div>
@@ -244,7 +706,7 @@ const capabilities = await getCapabilities();
     </div>
   </section>
 
-  <section class="section section--paper section--install">
+  <section class="section">
     <div class="wrap install-card">
       <div>
         <p class="section-kicker">Start small</p>
@@ -257,11 +719,11 @@ const capabilities = await getCapabilities();
       </div>
       <div class="install-action">
         <code>uv tool install agent-toolkit-cli</code>
-        <a class="button button--dark" href="/docs/installation/">
+        <a class="button button--primary" href="/docs/installation/">
           Read the install guide <span aria-hidden="true">→</span>
         </a>
         <a
-          class="text-link text-link--dark"
+          class="text-link"
           href="https://github.com/ulises-jeremias/agent-toolkit"
         >
           Browse the source on GitHub <span aria-hidden="true">↗</span>
@@ -269,4 +731,80 @@ const capabilities = await getCapabilities();
       </div>
     </div>
   </section>
+
+  <script>
+    const installBar =
+      document.querySelector<HTMLElement>("[data-install-bar]");
+    if (installBar) {
+      const tabs = Array.from(
+        installBar.querySelectorAll<HTMLButtonElement>("[data-install-tab]"),
+      );
+      const codeEl = installBar.querySelector<HTMLElement>(
+        "[data-install-code]",
+      );
+      const channelEl = installBar.querySelector<HTMLElement>(
+        "[data-install-channel-label]",
+      );
+      const copyBtn = installBar.querySelector<HTMLButtonElement>(
+        "[data-install-copy]",
+      );
+      const copyLabel = installBar.querySelector<HTMLElement>(
+        "[data-install-copy-label]",
+      );
+      let resetTimer = 0;
+
+      const selectTab = (target: HTMLButtonElement) => {
+        for (const tab of tabs) {
+          const active = tab === target;
+          tab.setAttribute("aria-selected", active ? "true" : "false");
+          tab.tabIndex = active ? 0 : -1;
+        }
+        if (codeEl && target.dataset.installCmd) {
+          codeEl.textContent = target.dataset.installCmd;
+        }
+        if (channelEl && target.dataset.installChannel) {
+          channelEl.textContent = target.dataset.installChannel;
+        }
+        if (copyBtn && copyLabel) {
+          copyBtn.dataset.copied = "false";
+          copyLabel.textContent = "Copy";
+        }
+      };
+
+      for (const tab of tabs) {
+        tab.addEventListener("click", () => selectTab(tab));
+        tab.addEventListener("keydown", (event) => {
+          const currentIndex = tabs.indexOf(tab);
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            const next = tabs[(currentIndex + 1) % tabs.length];
+            selectTab(next);
+            next.focus();
+          } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            const prev = tabs[(currentIndex - 1 + tabs.length) % tabs.length];
+            selectTab(prev);
+            prev.focus();
+          }
+        });
+      }
+
+      copyBtn?.addEventListener("click", async () => {
+        const text = codeEl?.textContent?.trim() ?? "";
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // Clipboard API may be unavailable in restricted contexts; still confirm action cleanly.
+        }
+        copyBtn.dataset.copied = "true";
+        if (copyLabel) copyLabel.textContent = "Copied";
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          copyBtn.dataset.copied = "false";
+          if (copyLabel) copyLabel.textContent = "Copy";
+        }, 1800);
+      });
+    }
+  </script>
 </SiteLayout>

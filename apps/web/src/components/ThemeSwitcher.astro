@@ -1,0 +1,168 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+---
+
+<div
+  class:list={["theme-switcher", className]}
+  role="group"
+  aria-label="Color theme"
+  data-theme-switcher
+>
+  <button
+    type="button"
+    class="theme-switcher__btn"
+    data-theme-option="system"
+    aria-pressed="true"
+    aria-label="System theme"
+    title="System theme"
+  >
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2.5" width="12" height="8.5" rx="1.5"></rect>
+      <path d="M5.5 13.5h5M8 11v2.5"></path>
+    </svg>
+    <span class="theme-switcher__label">System</span>
+  </button>
+  <button
+    type="button"
+    class="theme-switcher__btn"
+    data-theme-option="light"
+    aria-pressed="false"
+    aria-label="Light theme"
+    title="Light theme"
+  >
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="8" r="3"></circle>
+      <path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"></path>
+    </svg>
+    <span class="theme-switcher__label">Light</span>
+  </button>
+  <button
+    type="button"
+    class="theme-switcher__btn"
+    data-theme-option="dark"
+    aria-pressed="false"
+    aria-label="Dark theme"
+    title="Dark theme"
+  >
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.6 5.6 0 1 0 7 7Z"></path>
+    </svg>
+    <span class="theme-switcher__label">Dark</span>
+  </button>
+</div>
+
+<script>
+  import {
+    getThemeColor,
+    parseThemeMode,
+    resolveTheme,
+    THEME_STORAGE_KEY,
+    type ThemeMode,
+  } from "@/lib/theme";
+
+  const mediaQuery =
+    typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-color-scheme: dark)")
+      : null;
+
+  const syncButtons = (activeMode: ThemeMode) => {
+    for (const switcher of document.querySelectorAll<HTMLElement>(
+      "[data-theme-switcher]",
+    )) {
+      for (const button of switcher.querySelectorAll<HTMLButtonElement>(
+        "[data-theme-option]",
+      )) {
+        const option = button.dataset.themeOption;
+        const pressed = option === activeMode;
+        button.setAttribute("aria-pressed", pressed ? "true" : "false");
+        button.classList.toggle("is-active", pressed);
+      }
+    }
+  };
+
+  const applyMode = (mode: ThemeMode, persist: boolean) => {
+    const resolved = resolveTheme(mode, Boolean(mediaQuery?.matches));
+    const root = document.documentElement;
+    root.dataset.theme = resolved;
+    root.dataset.themeMode = mode;
+    root.style.colorScheme = resolved;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", getThemeColor(resolved));
+    if (persist) {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+      } catch {
+        // Ignore storage write errors in private/restricted contexts.
+      }
+    }
+    syncButtons(mode);
+  };
+
+  const initialMode = parseThemeMode(
+    document.documentElement.dataset.themeMode ??
+      (() => {
+        try {
+          return window.localStorage.getItem(THEME_STORAGE_KEY);
+        } catch {
+          return null;
+        }
+      })(),
+  );
+  syncButtons(initialMode);
+
+  for (const switcher of document.querySelectorAll<HTMLElement>(
+    "[data-theme-switcher]",
+  )) {
+    for (const button of switcher.querySelectorAll<HTMLButtonElement>(
+      "[data-theme-option]",
+    )) {
+      button.addEventListener("click", () => {
+        const nextMode = parseThemeMode(button.dataset.themeOption);
+        applyMode(nextMode, true);
+      });
+    }
+  }
+
+  mediaQuery?.addEventListener("change", () => {
+    const currentMode = parseThemeMode(
+      document.documentElement.dataset.themeMode,
+    );
+    if (currentMode === "system") {
+      applyMode("system", false);
+    }
+  });
+</script>
