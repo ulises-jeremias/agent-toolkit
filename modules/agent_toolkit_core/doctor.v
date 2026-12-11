@@ -212,9 +212,9 @@ pub fn run_doctor(opts DoctorOptions) DoctorSnapshot {
 			lines << '── Auto-fix: refreshing profiles (allowlisted) ──'
 			tools := tools_needing_profile_fix(home, profile_checks)
 			upd := run_update(UpdateOptions{
-				tools: tools
-				home_dir: home
-				data_root: opts.data_root
+				tools:             tools
+				home_dir:          home
+				data_root:         opts.data_root
 				skip_data_refresh: opts.skip_data_refresh || offline
 			})
 			fix_applied = true
@@ -247,18 +247,18 @@ pub fn run_doctor(opts DoctorOptions) DoctorSnapshot {
 	lines << ''
 
 	return DoctorSnapshot{
-		engine: 'v'
-		version: ver
-		commit: resolve_commit()
-		platform: platform
-		root: root
-		root_ok: root_ok
-		offline: offline
-		ok: ok
-		message: lines.join('\n')
+		engine:      'v'
+		version:     ver
+		commit:      resolve_commit()
+		platform:    platform
+		root:        root
+		root_ok:     root_ok
+		offline:     offline
+		ok:          ok
+		message:     lines.join('\n')
 		fix_applied: fix_applied
-		fix_action: fix_action
-		checks: checks
+		fix_action:  fix_action
+		checks:      checks
 	}
 }
 
@@ -276,9 +276,9 @@ pub fn doctor_result(snap DoctorSnapshot) CommandResult {
 	}
 	return CommandResult{
 		command: 'doctor'
-		ok: snap.ok
+		ok:      snap.ok
 		message: snap.message
-		data: {
+		data:    {
 			'engine':      snap.engine
 			'version':     snap.version
 			'commit':      snap.commit
@@ -291,7 +291,7 @@ pub fn doctor_result(snap DoctorSnapshot) CommandResult {
 			'warnings':    '${warn_n}'
 			'errors':      '${err_n}'
 		}
-		checks: snap.checks
+		checks:  snap.checks
 	}
 }
 
@@ -743,6 +743,39 @@ fn add_security_target(mut targets []SecurityTarget, mut seen map[string]bool, l
 	}
 }
 
+fn is_ignored_security_file(rel string) bool {
+	low := rel.replace('\\', '/').to_lower()
+	for seg in ['/cache/', '/node_modules/', '/.git/'] {
+		if low.contains(seg) {
+			return true
+		}
+	}
+	if low.starts_with('cache/') || low.starts_with('node_modules/') || low.starts_with('.git/') {
+		return true
+	}
+	name := os.file_name(low)
+	if name in ['package-lock.json', 'bun.lock', 'bun.lockb', 'pnpm-lock.yaml', 'yarn.lock', 'uv.lock',
+		'poetry.lock', 'cargo.lock', 'models_cache.json', 'gh-pr-status-cache.json', 'package.json',
+		'tsconfig.json'] {
+		return true
+	}
+	if name.ends_with('-cache.json') || name.ends_with('_cache.json') || name.starts_with('statsig') {
+		return true
+	}
+	return false
+}
+
+fn is_harness_security_target(name string) bool {
+	low := name.to_lower()
+	if low in ['settings.json', 'settings.local.json', '.claude.json', 'mcp.json', '.mcp.json',
+		'mcp-servers.json', 'opencode.json', 'config.json', 'config.yaml', 'config.yml', 'config.toml',
+		'auth.json', 'credentials.json', '.credentials.json', 'service.json', 'secrets.json',
+		'secrets.yaml', 'secrets.yml', '.netrc', '.env'] {
+		return true
+	}
+	return low.starts_with('.env.') || (low.contains('mcp') && low.ends_with('.json'))
+}
+
 fn scan_security_dir(mut targets []SecurityTarget, mut seen map[string]bool, prefix string, dir string) {
 	if !os.is_dir(dir) {
 		return
@@ -750,13 +783,12 @@ fn scan_security_dir(mut targets []SecurityTarget, mut seen map[string]bool, pre
 	mut entries := os.ls(dir) or { return }
 	entries.sort()
 	for e in entries {
-		if e.ends_with('.json') || e.ends_with('.yaml') || e.ends_with('.yml')
-			|| e.ends_with('.toml') || e == '.env' || e.starts_with('.env.') {
-			p := os.join_path(dir, e)
-			if os.is_file(p) {
-				add_security_target(mut targets, mut seen, '${prefix}/${e}', p)
-			}
+		p := os.join_path(dir, e)
+		label := '${prefix}/${e}'
+		if !os.is_file(p) || is_ignored_security_file(label) || !is_harness_security_target(e) {
+			continue
 		}
+		add_security_target(mut targets, mut seen, label, p)
 	}
 }
 
@@ -784,8 +816,78 @@ fn discover_security_targets(home string, ws string) []SecurityTarget {
 	return targets
 }
 
+fn is_pure_mcp_config_label(label string) bool {
+	name := os.file_name(label.to_lower())
+	return name.contains('mcp') && name.ends_with('.json')
+}
+
+fn is_mcp_capable_config_label(label string) bool {
+	name := os.file_name(label.to_lower())
+	return is_pure_mcp_config_label(label)
+		|| name in ['opencode.json', 'settings.json', 'settings.local.json', '.claude.json',
+			'config.toml', 'config.yaml', 'config.yml', 'config.json']
+}
+
+fn strip_toml_comment(line string) string {
+	mut in_quote := false
+	mut quote_ch := u8(0)
+	mut escaped := false
+	for i, ch in line {
+		if escaped {
+			escaped = false
+			continue
+		}
+		if in_quote {
+			if ch == `\\` && quote_ch == `"` {
+				escaped = true
+			} else if ch == quote_ch {
+				in_quote = false
+			}
+			continue
+		}
+		if ch == `"` || ch == `'` {
+			in_quote = true
+			quote_ch = ch
+		} else if ch == `#` {
+			return line[..i].trim_space()
+		}
+	}
+	return line.trim_space()
+}
+
+fn update_json_brace_depth(line string, start_depth int) int {
+	mut depth := start_depth
+	mut in_str := false
+	mut escaped := false
+	for ch in line {
+		if escaped {
+			escaped = false
+			continue
+		}
+		if in_str {
+			if ch == `\\` {
+				escaped = true
+			} else if ch == `"` {
+				in_str = false
+			}
+			continue
+		}
+		if ch == `"` {
+			in_str = true
+		} else if ch == `{` {
+			depth++
+		} else if ch == `}` && depth > 0 {
+			depth--
+		}
+	}
+	return depth
+}
+
 fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 	mut findings := []DoctorCheck{}
+	if is_ignored_security_file(t.label) {
+		return findings
+	}
 	content := os.read_file(t.path) or { return findings }
 
 	// 1. World-readable credential/auth/env/secret files (Unix)
@@ -803,6 +905,19 @@ fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 	}
 
 	lines := content.split_into_lines()
+	low_label := t.label.to_lower()
+	is_toml := low_label.ends_with('.toml')
+	is_json := low_label.ends_with('.json')
+	pure_mcp := is_pure_mcp_config_label(t.label)
+	mcp_capable := is_mcp_capable_config_label(t.label)
+	mut toml_section := ''
+	mut in_mcp_block := pure_mcp
+	mut brace_depth := 0
+	mut mcp_brace_depth := -1
+	mut mcp_object_opened := false
+	mut mcp_yaml_indent := -1
+	mut mcp_lines := []string{}
+
 	mut reported_secret := false
 	mut reported_npx := false
 	mut reported_http := false
@@ -813,6 +928,35 @@ fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 		line := raw_line.trim_space()
 		if line.len == 0 || line.starts_with('#') || line.starts_with('//') {
 			continue
+		}
+		if is_toml {
+			clean_toml := strip_toml_comment(line)
+			if clean_toml.starts_with('[') && clean_toml.ends_with(']') {
+				toml_section = clean_toml[1..clean_toml.len - 1].trim_space().to_lower()
+				in_mcp_block = toml_section.starts_with('mcp_servers')
+					|| toml_section.starts_with('mcp.') || toml_section == 'mcp'
+			}
+		} else if mcp_capable && !pure_mcp {
+			low_line := line.to_lower()
+			is_mcp_key := low_line.contains('"mcp"') || low_line.contains('"mcpservers"')
+				|| low_line.contains('"mcp_servers"') || low_line.starts_with('mcp:')
+				|| low_line.starts_with('mcpservers:') || low_line.starts_with('mcp_servers:')
+			if is_json {
+				if is_mcp_key {
+					in_mcp_block = true
+					mcp_brace_depth = brace_depth
+					mcp_object_opened = false
+				}
+			} else {
+				indent := raw_line.len - raw_line.trim_left(' \t').len
+				if is_mcp_key {
+					in_mcp_block = true
+					mcp_yaml_indent = indent
+				} else if in_mcp_block && indent <= mcp_yaml_indent && !line.starts_with('-') {
+					in_mcp_block = false
+					mcp_yaml_indent = -1
+				}
+			}
 		}
 		if !reported_secret {
 			if key_hint := detect_plaintext_secret_in_line(line) {
@@ -825,31 +969,36 @@ fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 				reported_secret = true
 			}
 		}
-		if !reported_npx && has_unpinned_npx(line) {
-			findings << DoctorCheck{
-				category: 'security'
-				name:     'unpinned-mcp-npx'
-				status:   'warn'
-				detail:   '${t.label}:${idx + 1}: unpinned `npx -y` MCP invocation — pin an exact @version'
+		line_in_mcp_scope := pure_mcp || (is_toml && in_mcp_block)
+			|| (!is_toml && mcp_capable && (in_mcp_block || line.to_lower().contains('mcp')))
+		if line_in_mcp_scope {
+			mcp_lines << line
+			if !reported_npx && has_unpinned_npx(line) {
+				findings << DoctorCheck{
+					category: 'security'
+					name:     'unpinned-mcp-npx'
+					status:   'warn'
+					detail:   '${t.label}:${idx + 1}: unpinned `npx -y` MCP invocation — pin an exact @version'
+				}
+				reported_npx = true
 			}
-			reported_npx = true
-		}
-		if !reported_http && has_insecure_http_mcp(line) {
-			findings << DoctorCheck{
-				category: 'security'
-				name:     'insecure-mcp-url'
-				status:   'err'
-				detail:   '${t.label}:${idx + 1}: plaintext http:// remote MCP server — require HTTPS or localhost'
+			if !reported_http && has_insecure_http_mcp(line) {
+				findings << DoctorCheck{
+					category: 'security'
+					name:     'insecure-mcp-url'
+					status:   'err'
+					detail:   '${t.label}:${idx + 1}: plaintext http:// remote MCP server — require HTTPS or localhost'
+				}
+				reported_http = true
+			} else if !reported_remote && has_unverified_remote_mcp(line) {
+				findings << DoctorCheck{
+					category: 'security'
+					name:     'unverified-remote-mcp'
+					status:   'warn'
+					detail:   '${t.label}:${idx + 1}: unverified remote MCP endpoint — audit via agentic-security/mcp-audit'
+				}
+				reported_remote = true
 			}
-			reported_http = true
-		} else if !reported_remote && has_unverified_remote_mcp(line) {
-			findings << DoctorCheck{
-				category: 'security'
-				name:     'unverified-remote-mcp'
-				status:   'warn'
-				detail:   '${t.label}:${idx + 1}: unverified remote MCP endpoint — audit via agentic-security/mcp-audit'
-			}
-			reported_remote = true
 		}
 		if !reported_perm {
 			if perm_match := detect_permissive_default(line) {
@@ -862,10 +1011,23 @@ fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 				reported_perm = true
 			}
 		}
+		if is_json {
+			brace_depth = update_json_brace_depth(line, brace_depth)
+			if in_mcp_block && mcp_brace_depth >= 0 {
+				if brace_depth > mcp_brace_depth {
+					mcp_object_opened = true
+				} else if mcp_object_opened && brace_depth <= mcp_brace_depth {
+					in_mcp_block = false
+					mcp_brace_depth = -1
+					mcp_object_opened = false
+				}
+			}
+		}
 	}
 
-	// Handle multi-line JSON array form: `"command": "npx"` + `"args": ["-y", "pkg"]`
-	if !reported_npx && has_unpinned_npx_multiline(content) {
+	// Handle multi-line JSON/TOML array form within MCP scope only: `"command": "npx"` + `"args": ["-y", "pkg"]`
+	if !reported_npx && mcp_capable && mcp_lines.len > 0
+		&& has_unpinned_npx_multiline(mcp_lines.join('\n')) {
 		findings << DoctorCheck{
 			category: 'security'
 			name:     'unpinned-mcp-npx'
@@ -918,7 +1080,8 @@ fn is_placeholder_secret_value(val string) bool {
 		|| low.starts_with('/') || low.starts_with('~') {
 		return true
 	}
-	for marker in ['your_', 'your-', 'placeholder', 'example', 'changeme', 'redacted', 'dummy', 'test-only', 'false', 'true', 'null'] {
+	for marker in ['your_', 'your-', 'placeholder', 'example', 'changeme', 'redacted', 'dummy',
+		'test-only', 'false', 'true', 'null'] {
 		if low.contains(marker) {
 			return true
 		}
@@ -928,9 +1091,9 @@ fn is_placeholder_secret_value(val string) bool {
 
 fn is_secret_key_name(key string) bool {
 	k := key.trim_space().trim('"\'').to_lower()
-	return k in ['api_key', 'apikey', 'anthropic_api_key', 'openai_api_key', 'github_token',
-		'gh_token', 'access_token', 'auth_token', 'oauth_token', 'bearer_token', 'client_secret',
-		'secret_key', 'private_key', 'password', 'passwd', 'token']
+	return k in ['api_key', 'apikey', 'anthropic_api_key', 'openai_api_key', 'github_token', 'gh_token',
+		'access_token', 'auth_token', 'oauth_token', 'bearer_token', 'client_secret', 'secret_key',
+		'private_key', 'password', 'passwd', 'token']
 		|| k.ends_with('_api_key') || k.ends_with('_secret') || k.ends_with('_token')
 		|| k.ends_with('_password')
 }
@@ -959,8 +1122,8 @@ fn inspect_json_any_for_secret(val json2.Any, key_name string) ?string {
 	}
 	if val is string {
 		s := val
-		for p in ['sk-ant-', 'sk-proj-', 'sk-live-', 'ghp_', 'gho_', 'github_pat_', 'glpat-',
-			'xoxb-', 'xoxp-', 'AKIA', 'AIza'] {
+		for p in ['sk-ant-', 'sk-proj-', 'sk-live-', 'ghp_', 'gho_', 'github_pat_', 'glpat-', 'xoxb-',
+			'xoxp-', 'AKIA', 'AIza'] {
 			if s.contains(p) {
 				return 'token prefix ${p}*'
 			}
