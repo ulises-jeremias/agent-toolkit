@@ -16,13 +16,16 @@ const { Content } = await render(changelog);
 >
   <section class="page-hero">
     <div class="wrap">
-      <p class="eyebrow">How the Toolkit grows</p>
-      <h1>Notes from the valley.</h1>
+      <p class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        Release history
+      </p>
+      <h1>Notes from the toolkit.</h1>
       <p class="lede">
         The release history below is rendered directly from the repository's
         canonical changelog.
       </p>
-      <p>
+      <p style="margin-top: 16px">
         <a
           class="quiet-link"
           href="https://github.com/ulises-jeremias/agent-toolkit/blob/main/CHANGELOG.md"
@@ -32,7 +35,7 @@ const { Content } = await render(changelog);
       </p>
     </div>
   </section>
-  <section class="section section--deep" style="padding-top: 12px">
+  <section class="section">
     <article class="wrap prose">
       <Content />
     </article>

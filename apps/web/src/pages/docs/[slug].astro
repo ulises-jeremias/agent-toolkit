@@ -104,7 +104,10 @@ const toc = headings.filter(
           ))}
         </nav>
       </details>
-      <p class="eyebrow">{currentGroup}</p>
+      <p class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        {currentGroup}
+      </p>
       <h1 data-pagefind-meta="title">{document.title}</h1>
       <p class="docs-summary">{document.description}</p>
       <DocsSearch id={`docs-search-${document.slug}`} />

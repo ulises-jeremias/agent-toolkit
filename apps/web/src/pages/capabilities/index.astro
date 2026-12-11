@@ -23,7 +23,10 @@ const kinds: CapabilityEntry["kind"][] = [
 >
   <section class="page-hero">
     <div class="wrap">
-      <p class="eyebrow">The shared Library, from the outside</p>
+      <p class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        The shared Library, from the outside
+      </p>
       <h1>Find the capability that fits this job.</h1>
       <p class="lede">
         This catalog is generated from Agent Toolkit's current capability
@@ -32,7 +35,7 @@ const kinds: CapabilityEntry["kind"][] = [
       </p>
     </div>
   </section>
-  <section class="section section--deep" style="padding-top: 12px">
+  <section class="section">
     <div class="wrap">
       <div class="capability-tools">
         <label class="search-label" for="capability-search">
@@ -40,7 +43,7 @@ const kinds: CapabilityEntry["kind"][] = [
           <input
             id="capability-search"
             type="search"
-            placeholder="Try ‘review’, ‘MCP’ or ‘planning’"
+            placeholder="Try ‘review’, ‘MCP’, ‘evals’ or ‘planning’"
             autocomplete="off"
           />
         </label>
@@ -48,6 +51,32 @@ const kinds: CapabilityEntry["kind"][] = [
           {capabilities.length} entries · refreshed from source at build
         </p>
       </div>
+
+      <div
+        class="capability-filters"
+        role="group"
+        aria-label="Filter by capability kind"
+      >
+        <button
+          type="button"
+          class="capability-filter-btn"
+          data-filter-kind="all"
+          aria-pressed="true"
+        >
+          All ({capabilities.length})
+        </button>
+        {kinds.map((kind) => (
+          <button
+            type="button"
+            class="capability-filter-btn"
+            data-filter-kind={kind}
+            aria-pressed="false"
+          >
+            {kind}s ({counts.get(kind) ?? 0})
+          </button>
+        ))}
+      </div>
+
       <div class="capability-groups" id="capability-groups">
         {kinds.map((kind) => {
           const entries = capabilities.filter((entry) => entry.kind === kind);
@@ -64,15 +93,19 @@ const kinds: CapabilityEntry["kind"][] = [
                 {entries.map((entry) => (
                   <article
                     class="capability-item"
+                    data-kind={entry.kind}
                     data-search={`${entry.id} ${entry.name} ${entry.description} ${entry.detail ?? ""}`.toLowerCase()}
                   >
                     <div>
                       <h3>{entry.name}</h3>
                       <p>{entry.description}</p>
                     </div>
-                    <span class="capability-kind">
-                      {entry.detail || entry.kind}
-                    </span>
+                    <div class="capability-meta-row">
+                      <span class="capability-kind">
+                        {entry.detail || entry.kind}
+                      </span>
+                      <span class="capability-id">{entry.id}</span>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -83,7 +116,7 @@ const kinds: CapabilityEntry["kind"][] = [
       <p class="capability-empty" id="capability-empty" hidden>
         No catalog entries match that search. Try a shorter term.
       </p>
-      <p style="margin-top: 26px; color: var(--muted)">
+      <p class="source-footnote">
         Catalog metadata comes from <code>catalogs/</code>,{" "}
         <code>mcp/registry/</code> and <code>distributions/products.yaml</code>{" "}
         in the{" "}
@@ -105,20 +138,39 @@ const kinds: CapabilityEntry["kind"][] = [
     const entries = Array.from(
       document.querySelectorAll<HTMLElement>(".capability-item"),
     );
+    const filterButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-filter-kind]"),
+    );
+    let activeKind = "all";
 
-    search?.addEventListener("input", () => {
-      const query = search.value.trim().toLocaleLowerCase();
+    const applyFilter = () => {
+      const query = (search?.value ?? "").trim().toLocaleLowerCase();
       let visible = 0;
       for (const entry of entries) {
-        const matches = entry.dataset.search?.includes(query) ?? false;
-        entry.hidden = !matches;
-        if (matches) visible += 1;
+        const matchesKind =
+          activeKind === "all" || entry.dataset.kind === activeKind;
+        const matchesQuery =
+          !query || (entry.dataset.search?.includes(query) ?? false);
+        const show = matchesKind && matchesQuery;
+        entry.hidden = !show;
+        if (show) visible += 1;
       }
       for (const group of groups) {
         group.hidden = !group.querySelector(".capability-item:not([hidden])");
       }
       if (count) count.textContent = `${visible} of ${entries.length} entries`;
       if (empty) empty.hidden = visible > 0;
-    });
+    };
+
+    search?.addEventListener("input", applyFilter);
+    for (const button of filterButtons) {
+      button.addEventListener("click", () => {
+        activeKind = button.dataset.filterKind ?? "all";
+        for (const item of filterButtons) {
+          item.setAttribute("aria-pressed", item === button ? "true" : "false");
+        }
+        applyFilter();
+      });
+    }
   </script>
 </SiteLayout>

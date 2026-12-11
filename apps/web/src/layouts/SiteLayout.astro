@@ -1,5 +1,6 @@
 ---
 import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
@@ -18,7 +19,7 @@ interface Props {
 
 const {
   title = "Agent Toolkit — portable capabilities for coding agents",
-  description = "Portable skills, agents, MCP templates, context packs and workflows for AI coding tools.",
+  description = "One portable engineering stack for every AI coding harness: skills, agent definitions, MCP templates, evals, autonomous loops, and a native V CLI.",
   image = "/site/og-portable.png",
   noIndex = false,
 } = Astro.props;
@@ -43,8 +44,35 @@ const structuredData = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#172820" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafaf8" />
+    <script is:inline>
+      (() => {
+        const KEY = "atk-theme";
+        const COLORS = { dark: "#0b0d12", light: "#fafaf8" };
+        let stored = null;
+        try {
+          stored = window.localStorage.getItem(KEY);
+        } catch {
+          stored = null;
+        }
+        const mode =
+          stored === "light" || stored === "dark" || stored === "system"
+            ? stored
+            : "system";
+        const prefersDark =
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme =
+          mode === "system" ? (prefersDark ? "dark" : "light") : mode;
+        const root = document.documentElement;
+        root.dataset.theme = theme;
+        root.dataset.themeMode = mode;
+        root.style.colorScheme = theme;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", COLORS[theme]);
+      })();
+    </script>
     <meta name="description" content={description} />
     {!noIndex && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -62,7 +90,7 @@ const structuredData = {
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Agent Toolkit — portable skills, agents, MCP templates and workflows for coding tools"
+      content="Agent Toolkit — portable skills, agents, MCP templates, evals and workflows for coding tools"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -70,7 +98,7 @@ const structuredData = {
     <meta name="twitter:image" content={socialImage} />
     <meta
       name="twitter:image:alt"
-      content="Agent Toolkit — portable skills, agents, MCP templates and workflows for coding tools"
+      content="Agent Toolkit — portable skills, agents, MCP templates, evals and workflows for coding tools"
     />
     <script
       type="application/ld+json"

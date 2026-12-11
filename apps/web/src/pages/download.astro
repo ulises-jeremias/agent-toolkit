@@ -8,7 +8,10 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
 >
   <section class="page-hero">
     <div class="wrap">
-      <p class="eyebrow">Product migration</p>
+      <p class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        Product migration
+      </p>
       <h1>Agent Toolkit Desktop is retired.</h1>
       <p class="lede">
         Agent Toolkit continues as a portable CLI and capability ecosystem. For
@@ -16,7 +19,10 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
         backend, use Veasel Code.
       </p>
       <div class="button-row">
-        <a class="button button--sun" href="https://www.veasel.dev/downloads/">
+        <a
+          class="button button--primary"
+          href="https://www.veasel.dev/downloads/"
+        >
           Download Veasel Code{" "}
           <span class="arrow" aria-hidden="true">
             ↗
@@ -28,21 +34,21 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
       </div>
     </div>
   </section>
-  <section class="section section--deep" style="padding-top: 8px">
+  <section class="section">
     <div class="wrap">
       <div class="section-intro">
         <p class="section-kicker">Portable capability toolkit</p>
         <h2>Install the CLI for your coding tools.</h2>
-        <p>
+        <p class="lede" style="margin-bottom: 22px">
           The CLI discovers supported tools and previews target paths before it
           installs capabilities. Review the preview and preserve files you own.
           Exact support depends on each tool and capability.
         </p>
       </div>
       <pre class="cli-command"><code>uv tool install agent-toolkit-cli</code></pre>
-      <p style="color: var(--muted)">
-        Other supported channels and verification steps are in the
-        <a href="/docs/installation/">installation guide</a>. See
+      <p class="source-footnote">
+        Other supported channels and verification steps are in the{" "}
+        <a href="/docs/installation/">installation guide</a>. See{" "}
         <a href="/docs/compatibility/">compatibility</a> for target-specific
         support.
       </p>

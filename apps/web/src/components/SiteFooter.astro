@@ -2,24 +2,86 @@
 ---
 
 <footer class="site-footer">
-  <div class="footer-content wrap">
-    <a class="brand footer-brand" href="/">
-      <img src="/favicon.svg" width="40" height="40" alt="" />
-      <span>Agent Toolkit</span>
-    </a>
-    <p>A portable shelf of capabilities for the coding tools you choose.</p>
-    <nav aria-label="Footer navigation">
-      <a href="/docs/installation/">Install the CLI</a>
-      <a href="/docs/">Documentation</a>
-      <a href="/capabilities/">Capabilities</a>
-      <a href="/docs/upstream-sync/">Upstream sync</a>
-      <a href="/community/">Community</a>
-      <a href="https://www.veasel.dev/downloads/">Veasel Code ↗</a>
-      <a href="/changelog/">Changelog</a>
-      <a href="https://github.com/ulises-jeremias/agent-toolkit">
-        GitHub <span aria-hidden="true">↗</span>
+  <div class="wrap footer-shell">
+    <div class="footer-brand-col">
+      <a class="brand footer-brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <rect
+              x="1.5"
+              y="1.5"
+              width="21"
+              height="21"
+              rx="5"
+              stroke="currentColor"
+              stroke-width="1.75"
+            ></rect>
+            <path
+              d="M8.5 7.5H6.5V16.5H8.5M15.5 7.5H17.5V16.5H15.5"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="square"
+            ></path>
+            <rect
+              x="10.25"
+              y="10.25"
+              width="3.5"
+              height="3.5"
+              rx="0.75"
+              fill="var(--accent)"
+            ></rect>
+          </svg>
+        </span>
+        <span>Agent Toolkit</span>
       </a>
+      <p class="footer-tagline">
+        One portable engineering stack for every AI coding harness — native V
+        CLI, skills, evals, autonomous loops, and MCP templates.
+      </p>
+      <p class="footer-license">
+        Open source under the MIT License · Source tracked in Git.
+      </p>
+    </div>
+
+    <nav class="footer-columns" aria-label="Footer navigation">
+      <div class="footer-col">
+        <h2>Platform</h2>
+        <a href="/capabilities/">Capabilities catalog</a>
+        <a href="/start/">Quickstart</a>
+        <a href="/docs/installation/">Install the CLI</a>
+        <a href="/docs/compatibility/">Harness compatibility</a>
+      </div>
+      <div class="footer-col">
+        <h2>Architecture</h2>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/architecture/">System architecture</a>
+        <a href="/docs/loops/">Loops &amp; WORKFLOW.md</a>
+        <a href="/docs/blinded-evals/">Blinded evals</a>
+      </div>
+      <div class="footer-col">
+        <h2>Provenance &amp; Community</h2>
+        <a href="/docs/upstream-sync/">Upstream sync</a>
+        <a href="/docs/trust/">Trust &amp; security</a>
+        <a href="/community/">Community</a>
+        <a href="/changelog/">Changelog</a>
+      </div>
+      <div class="footer-col">
+        <h2>Ecosystem</h2>
+        <a href="https://www.veasel.dev/downloads/">Veasel Code ↗</a>
+        <a href="/download/">Desktop retirement notes</a>
+        <a href="https://github.com/ulises-jeremias/agent-toolkit">
+          GitHub repository <span aria-hidden="true">↗</span>
+        </a>
+        <a href="https://github.com/veasel-labs/agent-toolkit">
+          Official Veasel catalog ↗
+        </a>
+      </div>
     </nav>
-    <small>Open source under the MIT License.</small>
   </div>
 </footer>
