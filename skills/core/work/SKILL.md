@@ -118,6 +118,15 @@ Apply these rules before marking any task complete:
    - `real`: live execution against the target app, API, or provider session. State the exact environment observed.
    - Any check not executed stays `unverified` or `inconclusive`.
 
+## Cross-family advisor escalation
+
+Keep routine implementation on `coder` or `economy` tiers instead of burning frontier tokens for the full session. Escalate to a distinct-vendor `orchestrator` advisor (`agent-toolkit loop run <name> --advisor-gate <gate>` backed by `resolve_advisor_route` in `model_routing.v`) only at three checkpoints:
+- `architecture`: cross-module boundaries, schema changes, or contract splits before writing code.
+- `stuck`: two failed fix attempts or unresolved root causes.
+- `security`: auth, secrets, permission defaults, or external input handling.
+
+Never escalate to the same vendor family that generated the failing attempt. Keep `--effort high` on the advisor consultation (`--model-tier orchestrator --effort high` when invoking a loop directly) and return execution to `coder` once unblocked. If no distinct vendor is available, record the single-vendor limit explicitly and run a clean-context review pass before continuing.
+
 ## Persistent checklist continuity
 
 Conversation memory does not survive context compaction or multi-session handoffs. Maintain an explicit persisted task checklist on disk (`boulder-state` pattern) so resumed sessions never re-dispatch completed steps or lose open blockers:

@@ -86,3 +86,104 @@ fn test_doctor_skips_provenance_without_flag() {
 	snap := run_doctor_readonly()
 	assert !snap.checks.any(it.category == 'provenance')
 }
+
+fn test_doctor_security_detects_secrets_npx_permissions_and_mode() {
+	base := os.join_path(os.temp_dir(), 'at-doc-sec-${os.getpid()}')
+	home := os.join_path(base, 'home')
+	ws := os.join_path(base, 'ws')
+	os.mkdir_all(os.join_path(home, '.claude')) or { assert false, err.msg() }
+	os.mkdir_all(os.join_path(home, '.codex')) or { assert false, err.msg() }
+	os.mkdir_all(os.join_path(home, '.config', 'opencode')) or { assert false, err.msg() }
+	os.mkdir_all(os.join_path(ws, '.veasel')) or { assert false, err.msg() }
+	defer {
+		os.rmdir_all(base) or {}
+	}
+
+	// Plaintext secret + permissive Bash(*) in .claude/settings.json
+	claude_cfg := '{"permissions":{"allow":["Bash(*)"]},"env":{"ANTHROPIC_API_KEY":"sk-ant-api03-secretvalue12345"}}'
+	os.write_file(os.join_path(home, '.claude', 'settings.json'), claude_cfg) or {
+		assert false, err.msg()
+		return
+	}
+	// World-readable credential file in .codex/auth.json
+	codex_auth := os.join_path(home, '.codex', 'auth.json')
+	os.write_file(codex_auth, '{"OPENAI_API_KEY":"sk-proj-abc1234567890"}') or {
+		assert false, err.msg()
+		return
+	}
+	os.chmod(codex_auth, 0o644) or { assert false, err.msg() }
+
+	// Unpinned npx -y + unverified remote MCP in opencode.json
+	oc_cfg := '{"mcp":{"fs":{"command":"npx","args":["-y","@modelcontextprotocol/server-filesystem"]},"remote":{"url":"https://mcp.example.com/sse"}}}'
+	os.write_file(os.join_path(home, '.config', 'opencode', 'opencode.json'), oc_cfg) or {
+		assert false, err.msg()
+		return
+	}
+
+	// Overly permissive allowAll + shell(*) in workspace .veasel/config.yaml
+	os.write_file(os.join_path(ws, '.veasel', 'config.yaml'), 'allowAll: true\ntools:\n  - shell(*)\n') or {
+		assert false, err.msg()
+		return
+	}
+
+	snap := run_doctor(DoctorOptions{
+		security: true
+		home_dir: home
+		data_root: base
+		workspace_path: ws
+		skip_data_refresh: true
+	})
+	assert !snap.ok
+	assert snap.message.contains('Security')
+	assert snap.checks.any(it.category == 'security' && it.name == 'plaintext-secret' && it.status == 'err')
+	assert snap.checks.any(it.category == 'security' && it.name == 'unpinned-mcp-npx' && it.status == 'warn')
+	assert snap.checks.any(it.category == 'security' && it.name == 'unverified-remote-mcp' && it.status == 'warn')
+	assert snap.checks.any(it.category == 'security' && it.name == 'permissive-default' && it.status == 'err')
+	if os.user_os() != 'windows' {
+		assert snap.checks.any(it.category == 'security' && it.name == 'file-permissions' && it.status == 'err')
+	}
+	// Secret literal must never appear in report text
+	assert !snap.message.contains('sk-ant-api03-secretvalue12345')
+	assert !snap.message.contains('sk-proj-abc1234567890')
+}
+
+fn test_doctor_security_passes_clean_pinned_configs() {
+	base := os.join_path(os.temp_dir(), 'at-doc-sec-ok-${os.getpid()}')
+	home := os.join_path(base, 'home')
+	os.mkdir_all(os.join_path(home, '.claude')) or { assert false, err.msg() }
+	os.mkdir_all(os.join_path(home, '.codex')) or { assert false, err.msg() }
+	defer {
+		os.rmdir_all(base) or {}
+	}
+	os.write_file(os.join_path(home, '.claude', 'settings.json'), '{"env":{"ANTHROPIC_API_KEY":"$ANTHROPIC_API_KEY"},"mcpServers":{"fs":{"command":"npx -y @modelcontextprotocol/server-filesystem@0.6.2"}}}') or {
+		assert false, err.msg()
+		return
+	}
+	auth_path := os.join_path(home, '.codex', 'auth.json')
+	os.write_file(auth_path, '{"OPENAI_API_KEY":"\${OPENAI_API_KEY}"}') or {
+		assert false, err.msg()
+		return
+	}
+	os.chmod(auth_path, 0o600) or { assert false, err.msg() }
+
+	checks := collect_security_checks(home, '')
+	assert checks.len > 0
+	assert checks.all(it.status == 'ok')
+}
+
+fn test_doctor_security_detects_nested_minified_json_secret() {
+	base := os.join_path(os.temp_dir(), 'at-doc-nested-${os.getpid()}')
+	home := os.join_path(base, 'home')
+	os.mkdir_all(os.join_path(home, '.claude')) or { assert false, err.msg() }
+	defer {
+		os.rmdir_all(base) or {}
+	}
+	os.write_file(os.join_path(home, '.claude', 'settings.json'), '{"env":{"SERVICE_API_KEY":"prod_secret_token_987654"}}') or {
+		assert false, err.msg()
+		return
+	}
+	checks := collect_security_checks(home, '')
+	assert checks.any(it.category == 'security' && it.name == 'plaintext-secret' && it.status == 'err'
+		&& it.detail.contains('service_api_key'))
+	assert !checks.any(it.detail.contains('prod_secret_token_987654'))
+}

@@ -1,14 +1,17 @@
 module agent_toolkit_core
 
 import os
+import x.json2
 
 // DoctorOptions configures doctor (default read-only; --fix is opt-in).
 pub struct DoctorOptions {
 pub:
 	fix               bool
-	provenance        bool // --provenance: extra lock reporting (Python flag parity)
+	provenance        bool   // --provenance: extra lock reporting (Python flag parity)
+	security          bool   // --security: detailed static harness/MCP/credential security audit
 	home_dir          string // empty → os.home_dir()
 	data_root         string // empty → resolve via update/find_toolkit_root
+	workspace_path    string // empty → active workspace / cwd when home_dir is unset
 	skip_data_refresh bool
 }
 
@@ -74,6 +77,23 @@ pub fn run_doctor(opts DoctorOptions) DoctorSnapshot {
 	checks << collect_matrix_checks(root)
 	checks << collect_context_cost_checks(root)
 	checks << collect_audit_checks(root)
+	sec_ws := resolve_doctor_security_workspace(opts)
+	sec_checks := collect_security_checks(home, sec_ws)
+	if opts.security {
+		checks << sec_checks
+	} else {
+		mut sec_issues := 0
+		for c in sec_checks {
+			if c.status != 'ok' {
+				sec_issues++
+			}
+		}
+		if sec_issues > 0 {
+			checks << DoctorCheck{'security', 'harness-security', 'warn', '${sec_issues} potential issue(s) — run `agent-toolkit doctor --security` for details'}
+		} else if sec_checks.len > 0 {
+			checks << sec_checks[0]
+		}
+	}
 	if opts.provenance {
 		checks << collect_provenance_checks(root)
 	}
@@ -171,6 +191,14 @@ pub fn run_doctor(opts DoctorOptions) DoctorSnapshot {
 		lines << ''
 		lines << '── Provenance ──'
 		for c in prov_checks {
+			lines << doctor_format_check(c)
+		}
+	}
+	sec_out := checks.filter(it.category == 'security')
+	if sec_out.len > 0 {
+		lines << ''
+		lines << '── Security ──'
+		for c in sec_out {
 			lines << doctor_format_check(c)
 		}
 	}
@@ -655,4 +683,413 @@ fn doctor_is_offline() bool {
 fn doctor_lookup_root() string {
 	root := find_toolkit_root() or { return '' }
 	return root.path
+}
+
+fn resolve_doctor_security_workspace(opts DoctorOptions) string {
+	if opts.workspace_path.len > 0 {
+		return opts.workspace_path
+	}
+	if opts.home_dir.len > 0 {
+		return ''
+	}
+	if w := find_workspace_root('') {
+		return w
+	}
+	cwd := os.getwd()
+	if os.is_dir(os.join_path(cwd, '.veasel')) || os.is_file(os.join_path(cwd, '.mcp.json')) {
+		return cwd
+	}
+	return ''
+}
+
+struct SecurityTarget {
+	label string
+	path  string
+}
+
+// collect_security_checks performs deterministic static checks across local
+// harness configs (.claude, .codex, .config/opencode, .veasel, .cursor, .mcp.json):
+// 1. Plaintext secrets/tokens
+// 2. Unpinned `npx -y` or unverified remote MCP servers
+// 3. Overly permissive `shell(*)` / `Bash(*)` / `allowAll` / `danger-full-access` defaults
+// 4. World-readable credential files (Unix mode & 0o004)
+pub fn collect_security_checks(home string, ws string) []DoctorCheck {
+	targets := discover_security_targets(home, ws)
+	if targets.len == 0 {
+		return [DoctorCheck{'security', 'harness-configs', 'ok', 'no local harness configs found to scan'}]
+	}
+	mut out := []DoctorCheck{}
+	for t in targets {
+		out << inspect_security_target(t)
+	}
+	if out.len == 0 {
+		return [DoctorCheck{'security', 'harness-configs', 'ok', '${targets.len} harness config/credential path(s) clean'}]
+	}
+	return out
+}
+
+fn add_security_target(mut targets []SecurityTarget, mut seen map[string]bool, label string, p string) {
+	if p.len == 0 || !os.is_file(p) {
+		return
+	}
+	abs := os.real_path(p)
+	if abs in seen {
+		return
+	}
+	seen[abs] = true
+	targets << SecurityTarget{
+		label: label
+		path:  p
+	}
+}
+
+fn scan_security_dir(mut targets []SecurityTarget, mut seen map[string]bool, prefix string, dir string) {
+	if !os.is_dir(dir) {
+		return
+	}
+	mut entries := os.ls(dir) or { return }
+	entries.sort()
+	for e in entries {
+		if e.ends_with('.json') || e.ends_with('.yaml') || e.ends_with('.yml')
+			|| e.ends_with('.toml') || e == '.env' || e.starts_with('.env.') {
+			p := os.join_path(dir, e)
+			if os.is_file(p) {
+				add_security_target(mut targets, mut seen, '${prefix}/${e}', p)
+			}
+		}
+	}
+}
+
+fn discover_security_targets(home string, ws string) []SecurityTarget {
+	mut targets := []SecurityTarget{}
+	mut seen := map[string]bool{}
+	if home.len > 0 {
+		add_security_target(mut targets, mut seen, '~/.claude.json', os.join_path(home, '.claude.json'))
+		add_security_target(mut targets, mut seen, '~/.mcp.json', os.join_path(home, '.mcp.json'))
+		add_security_target(mut targets, mut seen, '~/.netrc', os.join_path(home, '.netrc'))
+		scan_security_dir(mut targets, mut seen, '~/.claude', os.join_path(home, '.claude'))
+		scan_security_dir(mut targets, mut seen, '~/.codex', os.join_path(home, '.codex'))
+		scan_security_dir(mut targets, mut seen, '~/.config/opencode', os.join_path(home, '.config', 'opencode'))
+		scan_security_dir(mut targets, mut seen, '~/.veasel', os.join_path(home, '.veasel'))
+		add_security_target(mut targets, mut seen, '~/.cursor/mcp.json', os.join_path(home, '.cursor', 'mcp.json'))
+	}
+	if ws.len > 0 {
+		add_security_target(mut targets, mut seen, '.mcp.json', os.join_path(ws, '.mcp.json'))
+		add_security_target(mut targets, mut seen, '.env', os.join_path(ws, '.env'))
+		scan_security_dir(mut targets, mut seen, '.claude', os.join_path(ws, '.claude'))
+		scan_security_dir(mut targets, mut seen, '.codex', os.join_path(ws, '.codex'))
+		scan_security_dir(mut targets, mut seen, '.config/opencode', os.join_path(ws, '.config', 'opencode'))
+		scan_security_dir(mut targets, mut seen, '.veasel', os.join_path(ws, '.veasel'))
+	}
+	return targets
+}
+
+fn inspect_security_target(t SecurityTarget) []DoctorCheck {
+	mut findings := []DoctorCheck{}
+	content := os.read_file(t.path) or { return findings }
+
+	// 1. World-readable credential/auth/env/secret files (Unix)
+	if os.user_os() != 'windows' && is_credential_filename(t.label, content) {
+		mode := os.inode(t.path).bitmask()
+		if (mode & 0o004) != 0 {
+			perm := octal_perm_str(mode)
+			findings << DoctorCheck{
+				category: 'security'
+				name:     'file-permissions'
+				status:   'err'
+				detail:   '${t.label} is world-readable (mode ${perm}); run `chmod 600` to protect credentials'
+			}
+		}
+	}
+
+	lines := content.split_into_lines()
+	mut reported_secret := false
+	mut reported_npx := false
+	mut reported_http := false
+	mut reported_remote := false
+	mut reported_perm := false
+
+	for idx, raw_line in lines {
+		line := raw_line.trim_space()
+		if line.len == 0 || line.starts_with('#') || line.starts_with('//') {
+			continue
+		}
+		if !reported_secret {
+			if key_hint := detect_plaintext_secret_in_line(line) {
+				findings << DoctorCheck{
+					category: 'security'
+					name:     'plaintext-secret'
+					status:   'err'
+					detail:   '${t.label}:${idx + 1}: plaintext credential (${key_hint}) — move to environment variable or secret manager'
+				}
+				reported_secret = true
+			}
+		}
+		if !reported_npx && has_unpinned_npx(line) {
+			findings << DoctorCheck{
+				category: 'security'
+				name:     'unpinned-mcp-npx'
+				status:   'warn'
+				detail:   '${t.label}:${idx + 1}: unpinned `npx -y` MCP invocation — pin an exact @version'
+			}
+			reported_npx = true
+		}
+		if !reported_http && has_insecure_http_mcp(line) {
+			findings << DoctorCheck{
+				category: 'security'
+				name:     'insecure-mcp-url'
+				status:   'err'
+				detail:   '${t.label}:${idx + 1}: plaintext http:// remote MCP server — require HTTPS or localhost'
+			}
+			reported_http = true
+		} else if !reported_remote && has_unverified_remote_mcp(line) {
+			findings << DoctorCheck{
+				category: 'security'
+				name:     'unverified-remote-mcp'
+				status:   'warn'
+				detail:   '${t.label}:${idx + 1}: unverified remote MCP endpoint — audit via agentic-security/mcp-audit'
+			}
+			reported_remote = true
+		}
+		if !reported_perm {
+			if perm_match := detect_permissive_default(line) {
+				findings << DoctorCheck{
+					category: 'security'
+					name:     'permissive-default'
+					status:   'err'
+					detail:   '${t.label}:${idx + 1}: overly permissive execution default (${perm_match}) — scope allowlist or require confirmation'
+				}
+				reported_perm = true
+			}
+		}
+	}
+
+	// Handle multi-line JSON array form: `"command": "npx"` + `"args": ["-y", "pkg"]`
+	if !reported_npx && has_unpinned_npx_multiline(content) {
+		findings << DoctorCheck{
+			category: 'security'
+			name:     'unpinned-mcp-npx'
+			status:   'warn'
+			detail:   '${t.label}: unpinned `npx -y` MCP server args — pin an exact @version'
+		}
+	}
+	// Handle nested/minified JSON secrets regardless of formatting (`{"env":{"SERVICE_API_KEY":"..."}}`)
+	if !reported_secret && t.label.to_lower().ends_with('.json') {
+		if key_hint := detect_plaintext_secret_in_json(content) {
+			findings << DoctorCheck{
+				category: 'security'
+				name:     'plaintext-secret'
+				status:   'err'
+				detail:   '${t.label}: plaintext JSON credential (${key_hint}) — move to environment variable or secret manager'
+			}
+		}
+	}
+	return findings
+}
+
+fn octal_perm_str(mode u32) string {
+	p := mode & 0o777
+	d1 := (p >> 6) & 7
+	d2 := (p >> 3) & 7
+	d3 := p & 7
+	return '${d1}${d2}${d3}'
+}
+
+fn is_credential_filename(label string, content string) bool {
+	low := label.to_lower()
+	if low.ends_with('.env') || low.contains('/.env.') || low.contains('auth.json')
+		|| low.contains('credential') || low.contains('secret') || low.ends_with('.netrc') {
+		return true
+	}
+	if low.ends_with('.claude.json') && (content.contains('oauth') || content.contains('Token')) {
+		return true
+	}
+	return false
+}
+
+fn is_placeholder_secret_value(val string) bool {
+	v := val.trim_space().trim('"\',')
+	if v.len < 12 {
+		return true
+	}
+	low := v.to_lower()
+	if v.starts_with('$') || v.starts_with('{') || v.starts_with('<') || low.starts_with('env:')
+		|| low.starts_with('op://') || low.starts_with('http://') || low.starts_with('https://')
+		|| low.starts_with('/') || low.starts_with('~') {
+		return true
+	}
+	for marker in ['your_', 'your-', 'placeholder', 'example', 'changeme', 'redacted', 'dummy', 'test-only', 'false', 'true', 'null'] {
+		if low.contains(marker) {
+			return true
+		}
+	}
+	return false
+}
+
+fn is_secret_key_name(key string) bool {
+	k := key.trim_space().trim('"\'').to_lower()
+	return k in ['api_key', 'apikey', 'anthropic_api_key', 'openai_api_key', 'github_token',
+		'gh_token', 'access_token', 'auth_token', 'oauth_token', 'bearer_token', 'client_secret',
+		'secret_key', 'private_key', 'password', 'passwd', 'token']
+		|| k.ends_with('_api_key') || k.ends_with('_secret') || k.ends_with('_token')
+		|| k.ends_with('_password')
+}
+
+fn detect_plaintext_secret_in_json(content string) ?string {
+	decoded := json2.decode[json2.Any](content) or { return none }
+	return inspect_json_any_for_secret(decoded, '')
+}
+
+fn inspect_json_any_for_secret(val json2.Any, key_name string) ?string {
+	if val is map[string]json2.Any {
+		for k, v in val {
+			if found := inspect_json_any_for_secret(v, k) {
+				return found
+			}
+		}
+		return none
+	}
+	if val is []json2.Any {
+		for item in val {
+			if found := inspect_json_any_for_secret(item, key_name) {
+				return found
+			}
+		}
+		return none
+	}
+	if val is string {
+		s := val
+		for p in ['sk-ant-', 'sk-proj-', 'sk-live-', 'ghp_', 'gho_', 'github_pat_', 'glpat-',
+			'xoxb-', 'xoxp-', 'AKIA', 'AIza'] {
+			if s.contains(p) {
+				return 'token prefix ${p}*'
+			}
+		}
+		if key_name.len > 0 && is_secret_key_name(key_name) && !is_placeholder_secret_value(s) {
+			return key_name.to_lower()
+		}
+	}
+	return none
+}
+
+fn detect_plaintext_secret_in_line(line string) ?string {
+	prefixes := ['sk-ant-', 'sk-proj-', 'sk-live-', 'ghp_', 'gho_', 'github_pat_', 'glpat-', 'xoxb-',
+		'xoxp-', 'AKIA', 'AIza']
+	for p in prefixes {
+		if line.contains(p) {
+			return 'token prefix ${p}*'
+		}
+	}
+	// JSON/YAML/TOML/ENV key-value literal check
+	mut sep_idx := -1
+	if idx := line.index(':') {
+		sep_idx = idx
+	} else if idx := line.index('=') {
+		sep_idx = idx
+	}
+	if sep_idx <= 0 {
+		return none
+	}
+	key_raw := line[..sep_idx].trim_space().trim('"\'').to_lower()
+	val_raw := line[sep_idx + 1..].trim_space().trim(',')
+	if !is_secret_key_name(key_raw) {
+		return none
+	}
+	if is_placeholder_secret_value(val_raw) {
+		return none
+	}
+	return key_raw
+}
+
+fn has_unpinned_npx(line string) bool {
+	if !line.contains('npx') || (!line.contains(' -y') && !line.contains('"-y"')
+		&& !line.contains("'-y'") && !line.contains('--yes')) {
+		return false
+	}
+	return !line_has_pinned_npm_pkg(line)
+}
+
+fn has_unpinned_npx_multiline(content string) bool {
+	if !content.contains('"npx"') && !content.contains("'npx'") && !content.contains('npx') {
+		return false
+	}
+	low := content.to_lower()
+	if !low.contains('"-y"') && !low.contains("'-y'") && !low.contains('"--yes"') {
+		return false
+	}
+	// Look for args arrays containing npx or -y without @<digit> pin nearby
+	for line in content.split_into_lines() {
+		if (line.contains('"-y"') || line.contains("'-y'") || line.contains('"--yes"'))
+			&& !line.contains('npx') {
+			return !line_has_pinned_npm_pkg(content)
+		}
+	}
+	return false
+}
+
+fn line_has_pinned_npm_pkg(text string) bool {
+	// Checks for @<digit> version pin after a package name (e.g. pkg@1.2.3 or @scope/pkg@1.2.3)
+	for i, ch in text {
+		if ch == `@` && i + 1 < text.len && text[i + 1] >= `0` && text[i + 1] <= `9` {
+			return true
+		}
+	}
+	return false
+}
+
+fn is_local_or_schema_url(line string) bool {
+	low := line.to_lower()
+	if low.contains('schema.org') || low.contains('$schema') || low.contains('localhost')
+		|| low.contains('127.0.0.1') || low.contains('[::1]') {
+		return true
+	}
+	return false
+}
+
+fn has_insecure_http_mcp(line string) bool {
+	low := line.to_lower()
+	if !low.contains('http://') || is_local_or_schema_url(line) {
+		return false
+	}
+	return low.contains('url') || low.contains('mcp') || low.contains('sse') || low.contains('server')
+}
+
+fn has_unverified_remote_mcp(line string) bool {
+	low := line.to_lower()
+	if !low.contains('https://') || is_local_or_schema_url(line) {
+		return false
+	}
+	if !(low.contains('url') || low.contains('sse') || low.contains('serverurl')
+		|| low.contains('remote') || low.contains('endpoint')) {
+		return false
+	}
+	// Consider pinned sha256/integrity/verified annotations as verified
+	return !low.contains('sha256:') && !low.contains('verified')
+}
+
+fn detect_permissive_default(line string) ?string {
+	low := line.to_lower()
+	if low.contains('shell(*)') {
+		return 'shell(*)'
+	}
+	if low.contains('bash(*)') {
+		return 'Bash(*)'
+	}
+	if low.contains('dangerously-skip-permissions') || low.contains('bypasspermissions') {
+		return 'bypassPermissions'
+	}
+	if low.contains('danger-full-access') {
+		return 'danger-full-access'
+	}
+	if (low.contains('"allowall"') || low.contains('allowall:') || low.contains('allow_all'))
+		&& low.contains('true') {
+		return 'allowAll: true'
+	}
+	if low.contains('approval_policy') && low.contains('never') {
+		return 'approval_policy=never'
+	}
+	if (low.contains('"ask"') || low.starts_with('ask:')) && low.contains('never') {
+		return 'ask: never'
+	}
+	return none
 }

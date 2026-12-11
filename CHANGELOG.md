@@ -12,6 +12,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `doctor --security` (and integrated default checks) in `modules/agent_toolkit_core/doctor.v`
+  to detect plaintext secrets, unpinned `npx -y` / unverified remote MCP servers, overly
+  permissive `shell(*)` / `Bash(*)` / `allowAll` defaults, and world-readable credential files.
+- Add cross-family `Advisor` checkpoint escalation (`resolve_advisor_tier`,
+  `resolve_advisor_route`, `model_vendor_family`) in `modules/agent_toolkit_core/model_routing.v`
+  and document checkpoint rules in `core/work`.
+- Add `delivery/openspec` for brownfield delta specifications (`ADDED`/`MODIFIED`/`REMOVED`)
+  and read-only `/analyze` spec-vs-code drift checks.
+- Add `<private>` block and plaintext secret redaction (`sanitize_memory_content`) plus 3-layer
+  progressive retrieval (`index` -> `timeline` -> `full` via `--compact`, `--layer`, `--limit`,
+  and `memory timeline`) in `modules/agent_toolkit_core/memory.v`.
+- Add path-scoped steering support (`paths:`, `fileMatch:`, `alwaysApply:`, and
+  `.veasel/rules/*.md` matching) in `modules/agent_toolkit_core/skills.v`, `loader.v`, and
+  `schemas/skill-md-frontmatter.schema.json`.
 - Add programmatic category-to-model tier routing (`economy`, `coder`,
   `orchestrator`, `creative`) in `modules/agent_toolkit_core/model_routing.v`,
   honoring `--model-tier`, `AGENT_TOOLKIT_MODEL_TIER`, `config/model-routing.yaml`,

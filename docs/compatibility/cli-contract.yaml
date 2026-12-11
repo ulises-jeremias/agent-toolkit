@@ -105,7 +105,7 @@ commands:
     stdout: human report / JSON
     stderr: errors
     exit_codes: {success: 0, usage: 2}
-    flags: ["--json", "--fix", "--provenance"]
+    flags: ["--json", "--fix", "--provenance", "--security", "--workspace"]
     env: ["AGENT_TOOLKIT_ROOT", "AI_WORKSPACE", "AGENT_TOOLKIT_OFFLINE"]
     effects: {filesystem: "read; optional-fix-writes", network: optional, processes: none}
     platform_notes: []
@@ -208,7 +208,7 @@ commands:
     stdout: human / JSON
     stderr: errors
     exit_codes: {success: 0, usage: 2}
-    flags: ["--runner", "--model", "--model-tier", "--effort", "--workflow", "init", "run", "status", "audit", "cost", "schedule", "sync", "list", "ls", "templates"]
+    flags: ["--runner", "--model", "--model-tier", "--effort", "--advisor-gate", "--workflow", "init", "run", "status", "audit", "cost", "schedule", "sync", "list", "ls", "templates"]
     env: ["AGENT_TOOLKIT_LOOP_RUNNER", "AGENT_TOOLKIT_LOOP_MODEL", "AGENT_TOOLKIT_MODEL_TIER", "AGENT_TOOLKIT_LOOP_EFFORT", "AGENT_TOOLKIT_WORKSPACE", "HARNESS_DIR", "AGENT_TOOLKIT_ROOT", "AI_WORKSPACE"]
     effects: {filesystem: workspace-writes, network: optional, processes: spawn-runners}
     platform_notes: ["runner availability varies"]
@@ -246,14 +246,14 @@ commands:
     stdout: human / JSON
     stderr: errors
     exit_codes: {success: 0, usage: 2}
-    flags: ["add", "search", "inject", "review", "todo"]
+    flags: ["add", "search", "timeline", "inject", "review", "todo", "--compact", "--layer", "--limit"]
     env: ["AGENT_TOOLKIT_WORKSPACE", "HARNESS_DIR"]
     effects: {filesystem: knowledge-writes, network: none, processes: none}
     platform_notes: []
     tests: ["tests/test_memory.py", "modules/agent_toolkit_core/memory_test.v"]
     migration: {wave: 5, complexity: medium, risk: medium, disposition: rewrite-v}
-    api_subcommands: ["add", "search", "inject", "review", "todo", "help"]
-    api_body: ["workspace:string", "entry_type:string=learning|process|todo", "title:string", "content:string", "query:string", "stale_after:integer", "fix:boolean", "show_done:boolean"]
+    api_subcommands: ["add", "search", "timeline", "inject", "review", "todo", "help"]
+    api_body: ["workspace:string", "entry_type:string=learning|process|todo", "title:string", "content:string", "query:string", "stale_after:integer", "fix:boolean", "show_done:boolean", "compact:boolean", "limit:integer", "layer:string=index|timeline|full"]
 
   - name: project
     aliases: []

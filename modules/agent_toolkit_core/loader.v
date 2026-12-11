@@ -45,6 +45,7 @@ pub:
 	domain      string
 	source_path string
 	resources   []string
+	paths       []string
 }
 
 // LoadedAgent is a persona node from agents/<name>/AGENT.md.
@@ -222,12 +223,14 @@ fn load_skill_ids(skills_root string) map[string]LoadedSkill {
 			continue
 		}
 		id := '${domain}/${name}'
+		raw_skill := os.read_file(p) or { '' }
 		out[id] = LoadedSkill{
 			id: id
 			name: name
 			domain: domain
 			source_path: p
 			resources: skill_distribution_resources(p)
+			paths: parse_steering_paths(raw_skill)
 		}
 	}
 	return out

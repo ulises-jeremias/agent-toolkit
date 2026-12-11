@@ -98,6 +98,7 @@ Generated from `capabilities/skills/registry.yaml`. Counts must match `catalogs/
 | `delivery/incident` | platform-engineer | creation | medium | no |
 | `delivery/management-unit-assessment` | planner | review | medium | no |
 | `delivery/meeting-minutes` | planner | creation | low | no |
+| `delivery/openspec` | architect | creation | low | no |
 | `delivery/planning` | planner | research | low | yes |
 | `delivery/prd` | planner | creation | medium | no |
 | `delivery/project-assessment` | planner | research | medium | yes |

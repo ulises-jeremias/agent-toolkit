@@ -22,6 +22,7 @@ Full stable skill catalog coverage for consumers who want everything (#50)
 - **incident**: delivery/incident
 - **management-unit-assessment**: delivery/management-unit-assessment
 - **meeting-minutes**: delivery/meeting-minutes
+- **openspec**: delivery/openspec
 - **planning**: delivery/planning
 - **prd**: delivery/prd
 - **project-assessment**: delivery/project-assessment
