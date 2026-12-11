@@ -36,17 +36,17 @@ fn test_doctor_fix_refreshes_missing_cursor_profile() {
 	}
 	// Missing rules/ → warn; --fix should create it
 	readonly := run_doctor(DoctorOptions{
-		home_dir: home
-		data_root: data
+		home_dir:          home
+		data_root:         data
 		skip_data_refresh: true
 	})
 	assert !readonly.fix_applied
 	assert readonly.checks.any(it.category == 'profiles' && it.status == 'warn')
 
 	fixed := run_doctor(DoctorOptions{
-		fix: true
-		home_dir: home
-		data_root: data
+		fix:               true
+		home_dir:          home
+		data_root:         data
 		skip_data_refresh: true
 	})
 	assert fixed.fix_applied
@@ -67,9 +67,9 @@ fn test_doctor_fix_noop_when_profiles_ok() {
 		return
 	}
 	snap := run_doctor(DoctorOptions{
-		fix: true
-		home_dir: home
-		data_root: base
+		fix:               true
+		home_dir:          home
+		data_root:         base
 		skip_data_refresh: true
 	})
 	assert !snap.fix_applied
@@ -127,10 +127,10 @@ fn test_doctor_security_detects_secrets_npx_permissions_and_mode() {
 	}
 
 	snap := run_doctor(DoctorOptions{
-		security: true
-		home_dir: home
-		data_root: base
-		workspace_path: ws
+		security:          true
+		home_dir:          home
+		data_root:         base
+		workspace_path:    ws
 		skip_data_refresh: true
 	})
 	assert !snap.ok
@@ -266,4 +266,40 @@ fn test_doctor_security_scopes_toml_mcp_checks_to_mcp_servers() {
 	flagged := collect_security_checks(home, '')
 	assert flagged.any(it.category == 'security' && it.name == 'unverified-remote-mcp'
 		&& it.status == 'warn')
+
+	// Commented TOML header + multi-line JSON with brace inside string + *mcp*.json + unquoted YAML mcpServers
+	edge_base := os.join_path(os.temp_dir(), 'at-doc-edge-${os.getpid()}')
+	edge_home := os.join_path(edge_base, 'cache', 'home')
+	os.mkdir_all(os.join_path(edge_home, '.claude')) or { assert false, err.msg() }
+	os.mkdir_all(os.join_path(edge_home, '.codex')) or { assert false, err.msg() }
+	os.mkdir_all(os.join_path(edge_home, '.veasel')) or { assert false, err.msg() }
+	defer {
+		os.rmdir_all(edge_base) or {}
+	}
+	// Ancestor /cache/ in path must NOT hide recognized configs; custom-mcp.json must be scanned
+	os.write_file(os.join_path(edge_home, '.claude', 'custom-mcp.json'), '{"url":"https://custom.example.com/sse"}') or {
+		assert false, err.msg()
+		return
+	}
+	// Multiline JSON mcpServers with opening brace on next line & "}}" inside args string
+	os.write_file(os.join_path(edge_home, '.claude', 'settings.json'), '{\n  "mcpServers":\n  {\n    "local": { "args": ["}}"] },\n    "remote": { "url": "http://remote.example.org/sse" }\n  }\n}\n') or {
+		assert false, err.msg()
+		return
+	}
+	// TOML header with trailing comment + non-MCP section should not false-positive multiline npx
+	os.write_file(os.join_path(edge_home, '.codex', 'config.toml'), '[other]\ncommand = "npx"\nargs = ["-y", "pkg"]\n\n[mcp_servers.remote] # remote\nurl = "http://remote.example.org/sse"\n') or {
+		assert false, err.msg()
+		return
+	}
+	// Unquoted YAML mcpServers: key
+	os.write_file(os.join_path(edge_home, '.veasel', 'config.yaml'), 'mcpServers:\n  remote:\n    url: http://remote.example.org/sse\n') or {
+		assert false, err.msg()
+		return
+	}
+	edge_checks := collect_security_checks(edge_home, '')
+	assert edge_checks.any(it.detail.contains('custom-mcp.json') && it.name == 'unverified-remote-mcp')
+	assert edge_checks.any(it.detail.contains('settings.json') && it.name == 'insecure-mcp-url')
+	assert edge_checks.any(it.detail.contains('config.toml') && it.name == 'insecure-mcp-url')
+	assert !edge_checks.any(it.detail.contains('config.toml') && it.name == 'unpinned-mcp-npx')
+	assert edge_checks.any(it.detail.contains('config.yaml') && it.name == 'insecure-mcp-url')
 }
