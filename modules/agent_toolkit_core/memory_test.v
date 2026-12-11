@@ -163,3 +163,77 @@ fn test_insert_table_row_heals_blank_line_and_preserves_content() {
 	bare := header
 	assert insert_table_row(bare, 0, header, row) == '${header}\n${row}\n'
 }
+
+fn test_memory_redacts_private_blocks_and_secrets_and_progressive_layers() {
+	base := os.join_path(os.temp_dir(), 'at-mem-priv-${os.getpid()}')
+	defer {
+		os.rmdir_all(base) or {}
+	}
+	init := run_workspace(WorkspaceOptions{
+		subcommand: 'init'
+		dir: base
+	})
+	assert init.ok, init.message
+
+	// <private> block + inline secret token are redacted before persisting
+	add := run_memory(MemoryOptions{
+		subcommand: 'add'
+		entry_type: 'learning'
+		content: 'Staging deploy uses <private>db_pass=hunter2_secret</private> and key sk-ant-api03-livekey12345'
+		workspace_path: base
+	})
+	assert add.ok, add.message
+
+	stored := os.read_file(os.join_path(base, 'knowledge', 'learnings', 'general.md')) or {
+		assert false, err.msg()
+		return
+	}
+	assert !stored.contains('hunter2_secret')
+	assert !stored.contains('sk-ant-api03-livekey12345')
+	assert stored.contains('[REDACTED:private]')
+	assert stored.contains('[REDACTED:secret]')
+
+	// Add a second entry for progressive retrieval checks
+	add2 := run_memory(MemoryOptions{
+		subcommand: 'add'
+		entry_type: 'process'
+		title: 'Deploy Checklist'
+		content: 'Verify staging deploy metrics and rollback plan'
+		workspace_path: base
+	})
+	assert add2.ok, add2.message
+
+	// Layer 1: compact index search
+	idx := run_memory(MemoryOptions{
+		subcommand: 'search'
+		query: 'staging deploy'
+		compact: true
+		limit: 1
+		workspace_path: base
+	})
+	assert idx.ok, idx.message
+	assert idx.data['layer'] == 'index'
+	assert idx.message.contains('Searching (index)')
+
+	// Layer 2: timeline search & timeline subcommand
+	tl := run_memory(MemoryOptions{
+		subcommand: 'timeline'
+		query: 'staging deploy'
+		limit: 5
+		workspace_path: base
+	})
+	assert tl.ok, tl.message
+	assert tl.data['layer'] == 'timeline'
+	assert tl.message.contains('Timeline: staging deploy')
+
+	// Layer 3: full search
+	full := run_memory(MemoryOptions{
+		subcommand: 'search'
+		query: 'staging deploy'
+		layer: 'full'
+		workspace_path: base
+	})
+	assert full.ok, full.message
+	assert full.data['layer'] == 'full'
+	assert full.message.contains('Verify staging deploy metrics')
+}

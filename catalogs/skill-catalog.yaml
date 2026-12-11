@@ -1,6 +1,6 @@
 version: 1
 generated: true
-count: 119
+count: 120
 skills:
   - id: accessibility/review
     name: review
@@ -186,6 +186,11 @@ skills:
     name: meeting-minutes
     domain: delivery
     description: 'WHAT - Create structured meeting minutes from notes or transcripts using meeting templates, with redaction, action items, decisions, and traceability.'
+    stability: stable
+  - id: delivery/openspec
+    name: openspec
+    domain: delivery
+    description: Author brownfield delta specifications (ADDED/MODIFIED/REMOVED requirements with Given/When/Then scenarios) under openspec/changes/ and run read-only /analyze spec-vs-code drift checks before merge or
     stability: stable
   - id: delivery/planning
     name: planning

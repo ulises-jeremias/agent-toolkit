@@ -181,3 +181,37 @@ loops:
 	assert d_coder.model == 'opencode-go/kimi-k3.1-pro'
 	assert d_coder.effort == 'medium'
 }
+
+fn test_resolve_advisor_tier_and_cross_family_escalation() {
+	assert resolve_advisor_tier('economy', 'architecture') == 'orchestrator'
+	assert resolve_advisor_tier('coder', 'stuck') == 'orchestrator'
+	assert resolve_advisor_tier('coder', 'security') == 'orchestrator'
+	assert resolve_advisor_tier('orchestrator', 'architecture') == ''
+	assert resolve_advisor_tier('coder', 'routine') == ''
+
+	meta := LoopMeta{
+		name:       'feature-loop'
+		tier:       'L2'
+		model_tier: 'coder'
+	}
+
+	// OpenAI coder (codex:gpt-6-luna) escalates to distinct vendor (anthropic claude:opus)
+	adv_from_openai := resolve_advisor_route('', 'feature-loop', meta, 'codex', '', '', '', 'architecture')
+	assert adv_from_openai.escalated
+	assert adv_from_openai.base_family == 'openai'
+	assert adv_from_openai.advisor_tier == 'orchestrator'
+	assert adv_from_openai.advisor_family != 'openai'
+	assert adv_from_openai.advisor_family == 'anthropic'
+	assert adv_from_openai.advisor_effort == 'high'
+
+	// Anthropic coder (claude:sonnet) escalates to distinct vendor (google/openai), never anthropic
+	adv_from_anthropic := resolve_advisor_route('', 'feature-loop', meta, 'claude', '', '', '', 'security')
+	assert adv_from_anthropic.escalated
+	assert adv_from_anthropic.base_family == 'anthropic'
+	assert adv_from_anthropic.advisor_family != 'anthropic'
+	assert adv_from_anthropic.advisor_effort == 'high'
+
+	// Orchestrator or non-gate stays non-escalated
+	no_esc := resolve_advisor_route('', 'feature-loop', meta, 'claude', 'orchestrator', '', '', 'architecture')
+	assert !no_esc.escalated
+}

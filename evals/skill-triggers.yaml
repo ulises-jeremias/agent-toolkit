@@ -231,3 +231,10 @@ cases:
     forbidden_skills:
       - data/dbt-validation
     top_k: 3
+  - id: trigger-delivery-openspec
+    prompt: Author a brownfield delta spec under openspec/changes with ADDED/MODIFIED/REMOVED sections and run a read-only /analyze spec-vs-code drift check.
+    expected_skills:
+      - delivery/openspec
+    forbidden_skills:
+      - delivery/prd
+    top_k: 3

@@ -353,3 +353,144 @@ pub fn resolve_loop_model_route(ws string, loop_name string, meta LoopMeta, runn
 		source:     final_source
 	}
 }
+
+pub const advisor_escalation_gates = ['architecture', 'stuck', 'security', 'review', 'irreversible']
+
+pub struct AdvisorRouteDecision {
+pub:
+	base           ModelRouteDecision
+	escalated      bool
+	gate           string
+	base_family    string
+	advisor_tier   string
+	advisor_runner string
+	advisor_model  string
+	advisor_effort string
+	advisor_family string
+	reason         string
+}
+
+// model_vendor_family infers the primary vendor family for cross-family escalation checks.
+pub fn model_vendor_family(runner string, model string) string {
+	m := model.trim_space().to_lower()
+	r := runner.trim_space().to_lower()
+	if m.contains('claude') || m in ['haiku', 'sonnet', 'opus'] || m.starts_with('anthropic/') {
+		return 'anthropic'
+	}
+	if m.contains('gemini') || m.starts_with('google/') {
+		return 'google'
+	}
+	if m.contains('gpt') || m.contains('codex') || m.starts_with('openai/') || m.starts_with('o3')
+		|| m.starts_with('o4') {
+		return 'openai'
+	}
+	if m.contains('glm') || m.contains('z-ai/') {
+		return 'z-ai'
+	}
+	if m.contains('kimi') || m.contains('moonshot') {
+		return 'moonshot'
+	}
+	if m.contains('muse') {
+		return 'muse'
+	}
+	return match r {
+		'claude' { 'anthropic' }
+		'codex' { 'openai' }
+		'muse' { 'muse' }
+		'copilot' { 'openai' }
+		else { '' }
+	}
+}
+
+// resolve_advisor_tier escalates economy/coder checkpoints to 'orchestrator'.
+// Returns '' when already on orchestrator or when the checkpoint is routine.
+pub fn resolve_advisor_tier(base_tier string, gate string) string {
+	g := gate.trim_space().to_lower()
+	if g !in advisor_escalation_gates {
+		return ''
+	}
+	norm := normalize_model_tier(base_tier)
+	if norm in ['economy', 'coder', 'creative', ''] {
+		return 'orchestrator'
+	}
+	return ''
+}
+
+fn split_runner_model_spec(spec string) (string, string) {
+	trimmed := spec.trim_space()
+	idx := trimmed.index(':') or { return '', '' }
+	return trimmed[..idx].trim_space().to_lower(), trimmed[idx + 1..].trim_space()
+}
+
+// resolve_advisor_route keeps baseline work on economy/coder and escalates
+// architecture, stuck, or security checkpoints to a distinct-vendor orchestrator advisor.
+pub fn resolve_advisor_route(ws string, loop_name string, meta LoopMeta, runner_name string, explicit_tier string, explicit_model string, explicit_effort string, gate string) AdvisorRouteDecision {
+	base := resolve_loop_model_route(ws, loop_name, meta, runner_name, explicit_tier, explicit_model, explicit_effort)
+	base_family := model_vendor_family(base.runner, base.model)
+	adv_tier := resolve_advisor_tier(base.model_tier, gate)
+	if adv_tier == '' {
+		reason := if normalize_model_tier(base.model_tier) == 'orchestrator' {
+			'already running at orchestrator tier'
+		} else {
+			'gate does not require advisor escalation'
+		}
+		return AdvisorRouteDecision{
+			base:        base
+			escalated:   false
+			gate:        gate.trim_space().to_lower()
+			base_family: base_family
+			reason:      reason
+		}
+	}
+
+	// Collect candidate orchestrator pairs: workspace YAML orchestrator tier first, then built-ins
+	mut candidates := [][]string{}
+	if routing := load_model_routing_yaml(ws) {
+		if 'orchestrator' in routing.tiers {
+			for spec in routing.tiers['orchestrator'].primary {
+				cr, cm := split_runner_model_spec(spec)
+				if cr.len > 0 && cm.len > 0 {
+					candidates << [cr, cm]
+				}
+			}
+			for spec in routing.tiers['orchestrator'].fallbacks {
+				cr, cm := split_runner_model_spec(spec)
+				if cr.len > 0 && cm.len > 0 {
+					candidates << [cr, cm]
+				}
+			}
+		}
+	}
+	// Built-in cross-vendor orchestrator defaults
+	candidates << ['claude', 'opus']
+	candidates << ['opencode', 'google/gemini-4-neon']
+	candidates << ['codex', 'gpt-6.2-sol']
+	candidates << ['muse', 'muse-wonder-full-1.0']
+
+	mut adv_runner := ''
+	mut adv_model := ''
+	mut adv_family := ''
+	for pair in candidates {
+		cr := pair[0]
+		cm := pair[1]
+		fam := model_vendor_family(cr, cm)
+		if fam != '' && fam != base_family {
+			adv_runner = cr
+			adv_model = cm
+			adv_family = fam
+			break
+		}
+	}
+	return AdvisorRouteDecision{
+		base:           base
+		escalated:      adv_model.len > 0
+		gate:           gate.trim_space().to_lower()
+		base_family:    base_family
+		advisor_tier:   adv_tier
+		advisor_runner: adv_runner
+		advisor_model:  adv_model
+		advisor_effort: default_effort_for_model_tier(adv_tier)
+		advisor_family: adv_family
+		reason:         'checkpoint escalation from ${base_family} ${base.model_tier} to ${adv_family} ${adv_tier}'
+	}
+}

@@ -48,7 +48,7 @@ const sub_route_allowlist = {
 	'plugin':    ['sync', 'check', 'help']
 	'workspace': ['init', 'context', 'sync', 'use-persona', 'handoff', 'history', 'personas', 'load',
 		'profiles', 'validate', 'budget', 'help']
-	'memory':    ['add', 'search', 'inject', 'review', 'todo', 'help']
+	'memory':    ['add', 'search', 'timeline', 'inject', 'review', 'todo', 'help']
 	'project':   ['init', 'clone', 'list', 'add', 'remove', 'scan', 'help']
 	'loops':     ['init', 'status', 'audit', 'cost', 'schedule', 'sync', 'list', 'ls', 'templates',
 		'help']
@@ -385,6 +385,9 @@ struct MemorySubReq {
 	stale_after int
 	fix         bool
 	show_done   bool
+	compact     bool
+	limit       int
+	layer       string
 }
 
 pub fn build_memory_options(sub string, body string) !agent_toolkit_core.MemoryOptions {
@@ -396,6 +399,8 @@ pub fn build_memory_options(sub string, body string) !agent_toolkit_core.MemoryO
 	check_text('content', req.content, max_long_text_field)!
 	check_single_line('query', req.query, 1024)!
 	check_non_negative('stale_after', req.stale_after)!
+	check_non_negative('limit', req.limit)!
+	check_enum('layer', req.layer, ['index', 'timeline', 'full'])!
 	return agent_toolkit_core.MemoryOptions{
 		subcommand: sub
 		workspace_path: ws
@@ -406,6 +411,9 @@ pub fn build_memory_options(sub string, body string) !agent_toolkit_core.MemoryO
 		stale_after: req.stale_after
 		fix: req.fix
 		show_done: req.show_done
+		compact: req.compact
+		limit: req.limit
+		layer: req.layer
 	}
 }
 

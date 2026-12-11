@@ -54,6 +54,24 @@
       "type": "string",
       "description": "Human-readable compatibility note (prerequisites, caveats)."
     },
+    "paths": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      ],
+      "description": "Path-scoped activation globs (Claude Code / Veasel steering pattern)."
+    },
+    "fileMatch": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      ],
+      "description": "Kiro/Cursor-compatible path-scoped fileMatch glob(s)."
+    },
+    "alwaysApply": {
+      "type": "boolean",
+      "description": "Whether a rule/skill applies unconditionally regardless of active paths."
+    },
     "origin": { "$ref": "upstream.schema.json#/$defs/origin" },
     "upstream": { "$ref": "upstream.schema.json#/$defs/source" },
     "sources": {

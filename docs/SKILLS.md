@@ -51,6 +51,8 @@ Required frontmatter fields (validated by `schemas/skill-md-frontmatter.schema.j
 | `requires` | array | No | CLI tools or env vars the skill needs |
 | `produces` | array | No | Artifact types the skill outputs |
 | `compatibility` | string | No | Human-readable notes about caveats or prerequisites |
+| `paths` / `fileMatch` | string \| array | No | Path-scoped activation globs (`.veasel/rules/*.md` and `SKILL.md`) |
+| `alwaysApply` | boolean | No | Apply unconditionally regardless of active file paths |
 
 Tool compatibility is declared via optional `tools` frontmatter and validated by `scripts/validate-skills.vsh`. Legacy `skill.json` manifests were removed in v1.0.4 — see `docs/MIGRATION.md`.
 
@@ -58,12 +60,12 @@ Tool compatibility is declared via optional `tools` frontmatter and validated by
 
 ## Skill Domains
 
-Skills live under `skills/<domain>/<name>/`. There are **15 domains** (119 skills). Membership in marketplace products is a subset — see [`SKILL_PRODUCT_MATRIX.md`](SKILL_PRODUCT_MATRIX.md) and `agent-toolkit inventory`.
+Skills live under `skills/<domain>/<name>/`. There are **15 domains** (120 skills). Membership in marketplace products is a subset — see [`SKILL_PRODUCT_MATRIX.md`](SKILL_PRODUCT_MATRIX.md) and `agent-toolkit inventory`.
 
 | Domain | Count | Examples |
 |--------|------:|----------|
 | `core` | 9 | `work`, `assistant`, `dev-companion`, `workspace`, `project`, `onboarding` |
-| `delivery` | 21 | `adr`, `prd`, `bug`, `planning`, `work-item` |
+| `delivery` | 22 | `adr`, `openspec`, `prd`, `bug`, `planning`, `work-item` |
 | `design` | 12 | `figma-implement-design`, `frontend-design`, `brag`, `brag-slim` |
 | `forge` | 8 | `pr-ship`, `github-cli-workflow`, `gh-fix-ci`, `worktree`, `fix-merge-conflicts` |
 | `integrations` | 5 | `slack-cli`, `linear`, `clickup-cli`, `mcp` |
@@ -192,3 +194,24 @@ This checks:
 - Frontmatter validates against `schemas/skill-md-frontmatter.schema.json`
 - No `skill.json` files are present (deprecated since v1.0.4)
 - No secrets or credential patterns are present in any file
+
+---
+
+## Path-Scoped Steering (`.veasel/rules/*.md`)
+
+Repositories can scope conditional engineering rules to matching file paths using `.veasel/rules/*.md` with YAML frontmatter `paths:` or `fileMatch:` (parsed by `load_workspace_steering_rules` and `match_steering_rules` in `modules/agent_toolkit_core/skills.v`):
+
+```yaml
+---
+description: V module concurrency and memory limits
+paths:
+  - "modules/**/*.v"
+fileMatch: "*.vsh"
+alwaysApply: false
+---
+
+Check pgrep -a -x v before running local V test suites.
+```
+
+- Rules with `alwaysApply: true` (or without `paths`/`fileMatch`) load unconditionally.
+- Rules with `paths:` or `fileMatch:` globs (`*`, `**`, `?`) activate only when target files match.

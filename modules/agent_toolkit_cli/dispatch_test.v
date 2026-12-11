@@ -274,3 +274,18 @@ fn test_parse_loop_options_model_tier_and_workflow() {
 	assert opts_eq.model_tier == 'orchestrator'
 	assert opts_eq.workflow_path == './WORKFLOW.md'
 }
+
+fn test_parse_doctor_and_memory_wave2_options() {
+	doc := parse_doctor_options(['--security', '--workspace', '/tmp/ws'])
+	assert doc.security
+	assert doc.workspace_path == '/tmp/ws'
+
+	mem := parse_memory_options(['search', '--compact', '--limit', '15', '--layer', 'timeline', 'auth']) or {
+		panic(err.msg())
+	}
+	assert mem.subcommand == 'search'
+	assert mem.compact
+	assert mem.limit == 15
+	assert mem.layer == 'timeline'
+	assert mem.query == 'auth'
+}

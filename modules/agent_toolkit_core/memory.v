@@ -15,6 +15,9 @@ pub:
 	stale_after    int
 	fix            bool
 	show_done      bool
+	compact        bool   // --compact: Layer 1 compact index output on search
+	limit          int    // --limit N: cap returned matches/entries
+	layer          string // index | timeline | full
 }
 
 // MemoryReport is the domain result for memory subcommands.
@@ -50,6 +53,7 @@ pub fn run_memory(opts MemoryOptions) MemoryReport {
 	return match sub {
 		'add' { memory_add(ws, knowledge, opts) }
 		'search' { memory_search(knowledge, opts) }
+		'timeline' { memory_timeline(knowledge, opts) }
 		'inject' { memory_inject(knowledge) }
 		'review' { memory_review(ws, knowledge, opts) }
 		'todo' { memory_todo(knowledge, opts) }
@@ -88,12 +92,15 @@ Usage:
 
 Subcommands:
     add --type <type> [--title TITLE] [--workspace PATH] "content"
-                       Add a learning, process, or todo entry
-    search "query"     Case-insensitive search across all knowledge files
+                       Add a learning, process, or todo entry (redacts <private> and secrets)
+    search [--compact] [--layer index|timeline|full] [--limit N] "query"
+                       Progressive 3-layer search (index -> timeline -> full)
+    timeline [query] [--limit N]
+                       Chronological timeline view (Layer 2) of memory entries
     inject             Output full knowledge base for AI session injection
     review [--fix] [--stale-after N]
                        Detect duplicates, stale/orphan refs, and contradictions
-    todo [--done]       List unchecked todos (--done includes completed)
+    todo [--done]      List unchecked todos (--done includes completed)
 
 Types for add:
     learning   Factual session learning (knowledge/learnings/general.md)
@@ -109,7 +116,8 @@ Options:
 
 fn memory_add(ws string, knowledge string, opts MemoryOptions) MemoryReport {
 	typ := opts.entry_type
-	content := opts.content
+	content := sanitize_memory_content(opts.content)
+	clean_title := sanitize_memory_content(opts.title)
 	if typ.len == 0 || content.len == 0 {
 		return MemoryReport{
 			ok: false
@@ -142,11 +150,11 @@ fn memory_add(ws string, knowledge string, opts MemoryOptions) MemoryReport {
 			}
 		}
 		'process' {
-			topic := process_slug(if opts.title.len > 0 { opts.title } else { 'general' })
+			topic := process_slug(if clean_title.len > 0 { clean_title } else { 'general' })
 			path := os.join_path(knowledge, 'processes', '${topic}.md')
 			if !os.is_file(path) {
 				os.mkdir_all(os.dir(path)) or {}
-				heading := if opts.title.len > 0 { opts.title } else { topic }
+				heading := if clean_title.len > 0 { clean_title } else { topic }
 				os.write_file(path, '# Process: ${heading}\n\n<!-- How-to procedures -->\n') or {
 					return memory_write_err(err)
 				}
@@ -212,9 +220,22 @@ fn memory_search(knowledge string, opts MemoryOptions) MemoryReport {
 			message: 'Usage: agent-toolkit memory search "query"'
 		}
 	}
+	mut layer := opts.layer.trim_space().to_lower()
+	if layer.len == 0 {
+		layer = if opts.compact { 'index' } else { 'full' }
+	}
+	if layer !in ['index', 'timeline', 'full'] {
+		return MemoryReport{
+			ok: false
+			message: 'Invalid --layer: ${layer} (expected index, timeline, or full)'
+		}
+	}
+	if layer == 'timeline' {
+		return memory_timeline_impl(knowledge, query, opts.limit, 'search')
+	}
 	mut lines := []string{}
 	lines << ''
-	lines << '=== Searching: ${query} ==='
+	lines << '=== Searching (${layer}): ${query} ==='
 	lines << ''
 	if !os.is_dir(knowledge) {
 		lines << '  (knowledge/ directory not found)'
@@ -224,15 +245,22 @@ fn memory_search(knowledge string, opts MemoryOptions) MemoryReport {
 			message: lines.join('\n')
 			data: {
 				'subcommand': 'search'
+				'layer':      layer
 				'hits':       '0'
 			}
 		}
 	}
 	q := query.to_lower()
 	mut hits := 0
+	mut emitted := 0
+	max_total := if opts.limit > 0 { opts.limit } else { 50 }
 	files := list_md_files(knowledge)
 	for md in files {
-		content := os.read_file(md) or { continue }
+		if layer == 'index' && emitted >= max_total {
+			break
+		}
+		raw_content := os.read_file(md) or { continue }
+		content := sanitize_memory_text(raw_content)
 		file_lines := content.split_into_lines()
 		mut matched := []int{}
 		for i, line in file_lines {
@@ -245,8 +273,20 @@ fn memory_search(knowledge string, opts MemoryOptions) MemoryReport {
 		}
 		hits++
 		rel := pack_rel_path(os.dir(knowledge), md)
+		if layer == 'index' {
+			for lineno in matched {
+				if emitted >= max_total {
+					break
+				}
+				snippet := clip(file_lines[lineno].trim_space(), 80)
+				lines << '  ${rel}:${lineno + 1} | ${snippet}'
+				emitted++
+			}
+			continue
+		}
 		lines << '  ${rel}:'
-		limit := if matched.len < 5 { matched.len } else { 5 }
+		per_file_cap := if opts.limit > 0 { opts.limit } else { 5 }
+		limit := if matched.len < per_file_cap { matched.len } else { per_file_cap }
 		for mi in 0 .. limit {
 			lineno := matched[mi]
 			ctx_start := if lineno > 0 { lineno - 1 } else { 0 }
@@ -256,13 +296,16 @@ fn memory_search(knowledge string, opts MemoryOptions) MemoryReport {
 				lines << '  ${ci + 1}: ${text}'
 			}
 		}
-		if matched.len > 5 {
-			lines << '    ... and ${matched.len - 5} more matches'
+		if matched.len > per_file_cap {
+			lines << '    ... and ${matched.len - per_file_cap} more matches'
 		}
 		lines << ''
 	}
 	if hits == 0 {
 		lines << '  (no results found)'
+	} else if layer == 'index' {
+		lines << ''
+		lines << "  Tip: pass '--layer timeline' or omit '--compact' for surrounding context."
 	}
 	lines << ''
 	return MemoryReport{
@@ -270,9 +313,192 @@ fn memory_search(knowledge string, opts MemoryOptions) MemoryReport {
 		message: lines.join('\n')
 		data: {
 			'subcommand': 'search'
+			'layer':      layer
 			'hits':       '${hits}'
 		}
 	}
+}
+
+fn memory_timeline(knowledge string, opts MemoryOptions) MemoryReport {
+	query := if opts.query.len > 0 { opts.query } else { opts.content }
+	return memory_timeline_impl(knowledge, query, opts.limit, 'timeline')
+}
+
+struct TimelineRow {
+	dated   string
+	path    string
+	line    int
+	summary string
+}
+
+fn memory_timeline_impl(knowledge string, query string, limit int, subcmd string) MemoryReport {
+	mut lines := []string{}
+	lines << ''
+	header := if query.len > 0 { '=== Timeline: ${query} ===' } else { '=== Timeline ===' }
+	lines << header
+	lines << ''
+	if !os.is_dir(knowledge) {
+		lines << '  (knowledge/ directory not found)'
+		lines << ''
+		return MemoryReport{
+			ok: true
+			message: lines.join('\n')
+			data: {
+				'subcommand': subcmd
+				'layer':      'timeline'
+				'hits':       '0'
+			}
+		}
+	}
+	q := query.trim_space().to_lower()
+	mut rows := []TimelineRow{}
+	for md in list_md_files(knowledge) {
+		raw := os.read_file(md) or { continue }
+		clean := sanitize_memory_text(raw)
+		rel := pack_rel_path(os.dir(knowledge), md)
+		mut current_date := '0000-00-00'
+		for i, raw_line in clean.split_into_lines() {
+			trimmed := raw_line.trim_space()
+			if trimmed.len == 0 || trimmed.starts_with('<!--') || trimmed.starts_with('| Date ')
+				|| trimmed.starts_with('|---') {
+				continue
+			}
+			d := extract_row_date(trimmed)
+			if d.len > 0 {
+				current_date = d
+			}
+			if trimmed.starts_with('#') && !trimmed.starts_with('## 20') {
+				continue
+			}
+			if q.len > 0 && !trimmed.to_lower().contains(q) && !rel.to_lower().contains(q) {
+				continue
+			}
+			rows << TimelineRow{
+				dated:   current_date
+				path:    rel
+				line:    i + 1
+				summary: clip(trimmed, 100)
+			}
+		}
+	}
+	rows.sort(a.dated > b.dated)
+	cap := if limit > 0 { limit } else { 20 }
+	show_n := if rows.len < cap { rows.len } else { cap }
+	for i in 0 .. show_n {
+		r := rows[i]
+		lines << '  ${r.dated} | ${r.path}:${r.line} | ${r.summary}'
+	}
+	if show_n == 0 {
+		lines << '  (no timeline entries found)'
+	} else if rows.len > show_n {
+		lines << '  ... and ${rows.len - show_n} more timeline entries'
+	}
+	lines << ''
+	return MemoryReport{
+		ok: true
+		message: lines.join('\n')
+		data: {
+			'subcommand': subcmd
+			'layer':      'timeline'
+			'hits':       '${show_n}'
+		}
+	}
+}
+
+fn extract_row_date(line string) string {
+	// Matches YYYY-MM-DD in table rows, process headers (`## 2026-...`), or todos (`- [ ] 2026-...`)
+	if line.len < 10 {
+		return ''
+	}
+	for i := 0; i + 10 <= line.len; i++ {
+		if line[i].is_digit() && line[i + 1].is_digit() && line[i + 2].is_digit()
+			&& line[i + 3].is_digit() && line[i + 4] == `-` && line[i + 5].is_digit()
+			&& line[i + 6].is_digit() && line[i + 7] == `-` && line[i + 8].is_digit()
+			&& line[i + 9].is_digit() {
+			return line[i..i + 10]
+		}
+	}
+	return ''
+}
+
+// sanitize_memory_content strips <private>...</private> spans and common plaintext
+// token/credential literals before persisting or displaying memory entries.
+pub fn sanitize_memory_content(raw string) string {
+	return sanitize_memory_text(raw).trim_space()
+}
+
+fn sanitize_memory_text(raw string) string {
+	mut text := redact_private_blocks(raw)
+	for prefix in ['sk-ant-', 'sk-proj-', 'sk-live-', 'ghp_', 'gho_', 'github_pat_', 'glpat-',
+		'xoxb-', 'xoxp-', 'AKIA', 'AIza'] {
+		text = redact_token_prefix(text, prefix, '[REDACTED:secret]')
+	}
+	return redact_bearer_tokens(text)
+}
+
+fn redact_private_blocks(raw string) string {
+	mut out := raw
+	for {
+		low := out.to_lower()
+		start := low.index('<private>') or { break }
+		after := start + '<private>'.len
+		rel_end := low[after..].index('</private>') or {
+			// Unclosed <private> redacts to end of string so private text cannot leak.
+			out = out[..start] + '[REDACTED:private]'
+			break
+		}
+		end := after + rel_end + '</private>'.len
+		out = out[..start] + '[REDACTED:private]' + out[end..]
+	}
+	return out
+}
+
+fn is_token_char(c u8) bool {
+	return (c >= `a` && c <= `z`) || (c >= `A` && c <= `Z`) || (c >= `0` && c <= `9`)
+		|| c in [`_`, `-`, `.`]
+}
+
+fn redact_token_prefix(text string, prefix string, replacement string) string {
+	mut out := text
+	mut search_from := 0
+	for {
+		if search_from >= out.len {
+			break
+		}
+		rel := out[search_from..].index(prefix) or { break }
+		idx := search_from + rel
+		mut end := idx + prefix.len
+		for end < out.len && is_token_char(out[end]) {
+			end++
+		}
+		out = out[..idx] + replacement + out[end..]
+		search_from = idx + replacement.len
+	}
+	return out
+}
+
+fn redact_bearer_tokens(text string) string {
+	mut out := text
+	mut search_from := 0
+	for {
+		if search_from >= out.len {
+			break
+		}
+		rel := out[search_from..].to_lower().index('bearer ') or { break }
+		idx := search_from + rel
+		tok_start := idx + 'bearer '.len
+		mut end := tok_start
+		for end < out.len && (is_token_char(out[end]) || out[end] == `+` || out[end] == `/` || out[end] == `=`) {
+			end++
+		}
+		if end - tok_start >= 8 {
+			out = out[..tok_start] + '[REDACTED:secret]' + out[end..]
+			search_from = tok_start + '[REDACTED:secret]'.len
+		} else {
+			search_from = tok_start
+		}
+	}
+	return out
 }
 
 fn memory_inject(knowledge string) MemoryReport {
@@ -348,7 +574,7 @@ fn memory_inject(knowledge string) MemoryReport {
 		lines << '(knowledge base is empty)'
 	}
 	lines << '<!-- end agent-toolkit memory inject -->'
-	msg := lines.join('\n')
+	msg := sanitize_memory_text(lines.join('\n'))
 	// context_budget clip 2000 parity (Python clip budget=2000 tokens ~ 8000 chars; V devcompanion clips 2000 chars)
 	clipped := if msg.len > 2000 { msg[..2000] } else { msg }
 	return MemoryReport{

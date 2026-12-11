@@ -155,6 +155,7 @@ products:
         - delivery/incident
         - delivery/management-unit-assessment
         - delivery/meeting-minutes
+        - delivery/openspec
         - delivery/planning
         - delivery/prd
         - delivery/project-assessment

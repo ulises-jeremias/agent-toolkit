@@ -635,3 +635,244 @@ fn validate_skill_dir_embedded(skill_dir string) (int, int, string) {
 	}
 	return errors, warnings, lines.join('\n')
 }
+
+// SteeringRule represents one path-scoped or global rule (`.veasel/rules/*.md` or SKILL.md).
+pub struct SteeringRule {
+pub:
+	name         string
+	path         string
+	description  string
+	paths        []string
+	always_apply bool
+	body         string
+}
+
+// parse_steering_paths extracts `paths:` and `fileMatch:` globs from YAML frontmatter.
+// Supports single string, inline `[a, b]` list, or indented YAML `- item` sequence.
+pub fn parse_steering_paths(content string) []string {
+	if !content.starts_with('---') {
+		return []string{}
+	}
+	rest := content[3..]
+	end := rest.index('\n---') or { return []string{} }
+	block := rest[..end]
+	lines := block.split_into_lines()
+	mut out := []string{}
+	mut active_list := false
+	for line in lines {
+		stripped := line.trim_space()
+		if stripped.len == 0 || stripped.starts_with('#') {
+			continue
+		}
+		indent := line.len - line.trim_left(' \t').len
+		if active_list && (stripped.starts_with('- ') || (indent > 0 && stripped.starts_with('-'))) {
+			item := stripped.all_after('-').trim_space().trim('"\'')
+			if item.len > 0 && item !in out {
+				out << item
+			}
+			continue
+		}
+		if indent == 0 {
+			active_list = false
+		}
+		if !stripped.contains(':') {
+			continue
+		}
+		key := stripped.all_before(':').trim_space()
+		if key !in ['paths', 'fileMatch', 'file_match'] {
+			continue
+		}
+		val := stripped.all_after(':').trim_space()
+		if val.len == 0 {
+			active_list = true
+			continue
+		}
+		if val.starts_with('[') && val.ends_with(']') {
+			inner := val[1..val.len - 1]
+			for part in inner.split(',') {
+				cleaned := part.trim_space().trim('"\'')
+				if cleaned.len > 0 && cleaned !in out {
+					out << cleaned
+				}
+			}
+		} else {
+			cleaned := val.trim('"\'')
+			if cleaned.len > 0 && cleaned !in out {
+				out << cleaned
+			}
+		}
+	}
+	return out
+}
+
+// parse_steering_rule decodes a `.veasel/rules/*.md` (or SKILL.md) steering file.
+pub fn parse_steering_rule(path string, content string) SteeringRule {
+	paths := parse_steering_paths(content)
+	mut name := os.file_name(path).all_before_last('.md')
+	mut desc := ''
+	mut has_always := false
+	mut always_val := false
+	mut body := content
+	if content.starts_with('---') {
+		rest := content[3..]
+		if end := rest.index('\n---') {
+			if fm := parse_skill_frontmatter(content) {
+				if 'name' in fm && fm['name'].len > 0 {
+					name = fm['name']
+				}
+				desc = fm['description'] or { '' }
+				if 'alwaysApply' in fm {
+					has_always = true
+					always_val = fm['alwaysApply'].to_lower() in ['true', 'yes', '1']
+				} else if 'always_apply' in fm {
+					has_always = true
+					always_val = fm['always_apply'].to_lower() in ['true', 'yes', '1']
+				}
+			}
+			body = rest[end + 4..].trim_left('\r\n')
+		}
+	}
+	always_apply := if has_always { always_val } else { paths.len == 0 }
+	return SteeringRule{
+		name:         name
+		path:         path
+		description:  desc
+		paths:        paths
+		always_apply: always_apply
+		body:         body
+	}
+}
+
+// load_workspace_steering_rules loads `.veasel/rules/*.md` from `ws` in sorted order.
+pub fn load_workspace_steering_rules(ws string) []SteeringRule {
+	rules_dir := os.join_path(ws, '.veasel', 'rules')
+	if !os.is_dir(rules_dir) {
+		return []SteeringRule{}
+	}
+	mut files := collect_named_suffix(rules_dir, '.md')
+	files.sort()
+	mut rules := []SteeringRule{}
+	for p in files {
+		text := os.read_file(p) or { continue }
+		rules << parse_steering_rule(p, text)
+	}
+	return rules
+}
+
+fn collect_named_suffix(dir string, suffix string) []string {
+	mut out := []string{}
+	mut entries := os.ls(dir) or { return out }
+	entries.sort()
+	for e in entries {
+		p := os.join_path(dir, e)
+		if os.is_dir(p) {
+			out << collect_named_suffix(p, suffix)
+		} else if os.is_file(p) && e.ends_with(suffix) {
+			out << p
+		}
+	}
+	return out
+}
+
+// match_steering_rules returns global (`always_apply`) rules plus any rule whose
+// `paths:` / `fileMatch:` globs match at least one path in `target_paths`.
+pub fn match_steering_rules(rules []SteeringRule, target_paths []string) []SteeringRule {
+	mut matched := []SteeringRule{}
+	for r in rules {
+		if r.always_apply {
+			matched << r
+			continue
+		}
+		mut hit := false
+		for tp in target_paths {
+			for pat in r.paths {
+				if match_steering_glob(pat, tp) {
+					hit = true
+					break
+				}
+			}
+			if hit {
+				break
+			}
+		}
+		if hit {
+			matched << r
+		}
+	}
+	return matched
+}
+
+// match_steering_glob matches POSIX-style globs (`**`, `*`, `?`) against `file_path`.
+pub fn match_steering_glob(pattern string, file_path string) bool {
+	norm_pat := normalize_glob_path(pattern)
+	norm_path := normalize_glob_path(file_path)
+	if norm_pat.len == 0 || norm_path.len == 0 {
+		return false
+	}
+	pat_segs := norm_pat.split('/')
+	path_segs := norm_path.split('/')
+	return match_glob_segments(pat_segs, 0, path_segs, 0)
+}
+
+fn normalize_glob_path(p string) string {
+	mut s := p.trim_space().replace('\\', '/')
+	for s.starts_with('./') {
+		s = s[2..]
+	}
+	return s.trim('/')
+}
+
+fn match_glob_segments(pat []string, pi int, path []string, si int) bool {
+	if pi == pat.len && si == path.len {
+		return true
+	}
+	if pi == pat.len {
+		return false
+	}
+	if pat[pi] == '**' {
+		// '**' matches zero or more path segments
+		for k := si; k <= path.len; k++ {
+			if match_glob_segments(pat, pi + 1, path, k) {
+				return true
+			}
+		}
+		return false
+	}
+	if si == path.len {
+		return false
+	}
+	if !match_single_segment(pat[pi], path[si]) {
+		return false
+	}
+	return match_glob_segments(pat, pi + 1, path, si + 1)
+}
+
+fn match_single_segment(pat string, text string) bool {
+	if pat == '*' {
+		return true
+	}
+	mut p := 0
+	mut t := 0
+	mut star_p := -1
+	mut star_t := 0
+	for t < text.len {
+		if p < pat.len && (pat[p] == `?` || pat[p] == text[t]) {
+			p++
+			t++
+		} else if p < pat.len && pat[p] == `*` {
+			star_p = p
+			star_t = t
+			p++
+		} else if star_p != -1 {
+			p = star_p + 1
+			star_t++
+			t = star_t
+		} else {
+			return false
+		}
+	}
+	for p < pat.len && pat[p] == `*` {
+		p++
+	}
+	return p == pat.len
+}

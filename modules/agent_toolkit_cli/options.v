@@ -86,17 +86,31 @@ pub fn parse_gui_options(args []string) GuiOptions {
 fn parse_doctor_options(args []string) agent_toolkit_core.DoctorOptions {
 	mut fix := false
 	mut provenance := false
-	for a in args {
+	mut security := false
+	mut workspace_path := ''
+	mut i := 0
+	for i < args.len {
+		a := args[i]
 		if a == '--fix' {
 			fix = true
-		}
-		if a == '--provenance' {
+		} else if a == '--provenance' {
 			provenance = true
+		} else if a == '--security' {
+			security = true
+		} else if a == '--workspace' && i + 1 < args.len {
+			workspace_path = args[i + 1]
+			i += 2
+			continue
+		} else if a.starts_with('--workspace=') {
+			workspace_path = a.all_after('=')
 		}
+		i++
 	}
 	return agent_toolkit_core.DoctorOptions{
 		fix: fix
 		provenance: provenance
+		security: security
+		workspace_path: workspace_path
 	}
 }
 
@@ -1525,6 +1539,9 @@ fn parse_memory_options(args []string) !agent_toolkit_core.MemoryOptions {
 	mut fix := false
 	mut stale_after := 0
 	mut done := false
+	mut compact := false
+	mut limit := 0
+	mut layer := ''
 	mut rest := []string{}
 	mut i := 0
 	for i < args.len {
@@ -1543,7 +1560,12 @@ fn parse_memory_options(args []string) !agent_toolkit_core.MemoryOptions {
 			i++
 			continue
 		}
-		if a in ['--type', '--title', '--workspace', '--stale-after'] {
+		if a == '--compact' {
+			compact = true
+			i++
+			continue
+		}
+		if a in ['--type', '--title', '--workspace', '--stale-after', '--limit', '--layer'] {
 			if i + 1 >= args.len {
 				return error('${a} requires an argument')
 			}
@@ -1560,6 +1582,12 @@ fn parse_memory_options(args []string) !agent_toolkit_core.MemoryOptions {
 				}
 				'--stale-after' {
 					stale_after = val.int()
+				}
+				'--limit' {
+					limit = val.int()
+				}
+				'--layer' {
+					layer = val
 				}
 				else {}
 			}
@@ -1586,6 +1614,16 @@ fn parse_memory_options(args []string) !agent_toolkit_core.MemoryOptions {
 			i++
 			continue
 		}
+		if a.starts_with('--limit=') {
+			limit = a.all_after('=').int()
+			i++
+			continue
+		}
+		if a.starts_with('--layer=') {
+			layer = a.all_after('=')
+			i++
+			continue
+		}
 		if a.starts_with('-') {
 			i++
 			continue
@@ -1608,6 +1646,9 @@ fn parse_memory_options(args []string) !agent_toolkit_core.MemoryOptions {
 		fix: fix
 		stale_after: stale_after
 		show_done: done
+		compact: compact
+		limit: limit
+		layer: layer
 	}
 }
 

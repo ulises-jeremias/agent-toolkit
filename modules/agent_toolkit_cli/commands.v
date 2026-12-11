@@ -208,6 +208,16 @@ fn doctor_command() cli.Command {
 				name: 'provenance'
 				description: 'Report capabilities/upstream.lock presence'
 			},
+			cli.Flag{
+				flag: .bool
+				name: 'security'
+				description: 'Audit harness/MCP configs for secrets, unpinned npx, permissions, and file modes'
+			},
+			cli.Flag{
+				flag: .string
+				name: 'workspace'
+				description: 'Workspace path for project-local security checks'
+			},
 		]
 	}
 }
@@ -708,8 +718,14 @@ fn memory_command() cli.Command {
 			},
 			cli.Command{
 				name: 'search'
-				description: 'Search knowledge files'
+				description: 'Search knowledge files (progressive index/timeline/full)'
 				usage: '<query>'
+				execute: atk_exec
+			},
+			cli.Command{
+				name: 'timeline'
+				description: 'Show chronological timeline of knowledge entries'
+				usage: '[query]'
 				execute: atk_exec
 			},
 			cli.Command{
@@ -758,6 +774,21 @@ fn memory_command() cli.Command {
 				flag: .int
 				name: 'stale-after'
 				description: 'Stale threshold (days)'
+			},
+			cli.Flag{
+				flag: .bool
+				name: 'compact'
+				description: 'Layer 1 compact index output on memory search'
+			},
+			cli.Flag{
+				flag: .int
+				name: 'limit'
+				description: 'Maximum results to return'
+			},
+			cli.Flag{
+				flag: .string
+				name: 'layer'
+				description: 'Progressive retrieval layer (index|timeline|full)'
 			},
 		]
 	}

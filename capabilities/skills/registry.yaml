@@ -3,7 +3,7 @@
 # Do not hand-edit counts; validate with: python3 scripts/validate-skill-capability.py --check
 # Schema: schemas/skill-capability-registry.schema.json
 version: 1
-count: 119
+count: 120
 generated: true
 skills:
 - id: accessibility/review
@@ -1206,6 +1206,40 @@ skills:
   specialist_agents: []
   specialist_justified: false
   contraindications: Redact sensitive data before sharing; capture action items/decisions with owners
+- id: delivery/openspec
+  domain: delivery
+  purpose: Author brownfield delta specifications (ADDED/MODIFIED/REMOVED requirements with Given/When/Then scenarios) under openspec/changes/ and run read-only /analyze spec-vs-code drift checks before merge or archive.
+  origin: first-party
+  holistic_owner: architect
+  role: creation
+  context_cost: low
+  network_required: false
+  mcp_required: []
+  requires: []
+  triggers:
+  - openspec
+  - brownfield delta spec
+  - ADDED MODIFIED REMOVED spec
+  - /analyze spec drift
+  - spec-vs-code drift check
+  overlap:
+  - delivery/trd
+  - delivery/planning
+  complementary:
+  - core/work
+  - delivery/adr
+  - quality/deep-review
+  prerequisites: []
+  follow_ups:
+  - quality/deep-review
+  secondary_owners:
+  - planner
+  - reviewer
+  specialist_agents:
+  - architect
+  - planner
+  specialist_justified: false
+  contraindications: Use for brownfield delta specs and spec-vs-code drift analysis; do not replace business PRDs or let /analyze silently rewrite code.
 - id: delivery/planning
   domain: delivery
   purpose: WHAT - Planning, estimation, task breakdown, and iteration capacity fallback based on Best

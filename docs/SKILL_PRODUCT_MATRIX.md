@@ -2,7 +2,7 @@
 
 > Generated from `distributions/products.yaml` — do not hand-edit. Run `./scripts/generate-skill-matrix.vsh` to regenerate, or `./scripts/generate-skill-matrix.vsh --check` in CI.
 
-_Generated from 6 products × 119 skills × 24 agents._
+_Generated from 6 products × 120 skills × 24 agents._
 
 ## Products and targets
 
@@ -12,7 +12,7 @@ _Generated from 6 products × 119 skills × 24 agents._
 | `agent-toolkit-agents` | stable | claude-code, cursor | 0 | 18 |
 | `agent-toolkit-forge` | stable | claude-code, cursor | 9 | 0 |
 | `agent-toolkit-craft` | stable | claude-code, cursor | 5 | 0 |
-| `agent-toolkit-complete` | experimental | — | 119 | 24 |
+| `agent-toolkit-complete` | experimental | — | 120 | 24 |
 | `agent-toolkit-creative-studio` | experimental | claude-code, cursor, executables, requires, security | 10 | 6 |
 
 ## Skills → Products
@@ -56,6 +56,7 @@ _Generated from 6 products × 119 skills × 24 agents._
 | `delivery/incident` | `agent-toolkit-complete` | — |
 | `delivery/management-unit-assessment` | `agent-toolkit-complete` | — |
 | `delivery/meeting-minutes` | `agent-toolkit-complete` | — |
+| `delivery/openspec` | `agent-toolkit-complete` | — |
 | `delivery/planning` | `agent-toolkit-complete` | — |
 | `delivery/prd` | `agent-toolkit-complete` | — |
 | `delivery/project-assessment` | `agent-toolkit-complete` | — |

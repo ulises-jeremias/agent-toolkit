@@ -161,6 +161,15 @@ Follow the `meeting-minutes` skill instructions for {{args}}.
 """
 
 [[commands]]
+name = "openspec"
+description = "delivery/openspec"
+prompt = """
+Follow the `openspec` skill instructions for {{args}}.
+
+@{skills/openspec/SKILL.md}
+"""
+
+[[commands]]
 name = "planning"
 description = "delivery/planning"
 prompt = """

@@ -15,7 +15,7 @@ _Generated from docs/compatibility/cli-contract.yaml — do not hand-edit._
 |---|---|---|---|
 | `completion` | Emit bash/zsh/fish/PowerShell completion scripts | `bash` `zsh` `fish` `powershell` | `read:*` |
 | `diff` | Show changes vs installed plugin bundles | `--target` `--product` | `read:*` |
-| `doctor` | Check toolkit data and tool availability | `--json` `--fix` `--provenance` | `read:*` |
+| `doctor` | Check toolkit data and tool availability | `--json` `--fix` `--provenance` `--security` `--workspace` | `read:*` |
 | `install` | Install profiles for detected or selected AI tools | `--tools` `--dry-run` `--force` `--offline` `--json` | `write:fs` |
 | `mcp` | MCP provider setup, health, doctor, uninstall | `setup` `list` `doctor` `uninstall` | `write:mcp` |
 | `plugin` | Plugin bundle sync and check | `sync` `check` | `write:plugins` |
@@ -33,7 +33,7 @@ _Generated from docs/compatibility/cli-contract.yaml — do not hand-edit._
 | `inventory` | List skills, agents, and products | `--json` | `read:*` |
 | `loop` | Loop engineering (init, run, status, audit, cost, schedule, sync, list, templates) | `--runner` `--model` `--model-tier` `--effort` `--workflow` `init` `run` `status` `audit` `cost` `schedule` `sync` `list` `ls` `templates` | `write:loops` |
 | `matrix` | Platform capability matrix | `--json` | `read:*` |
-| `memory` | Knowledge base (add, search, inject, review, todo) | `add` `search` `inject` `review` `todo` | `write:memory` |
+| `memory` | Knowledge base (add, search, inject, review, todo) | `add` `search` `timeline` `inject` `review` `todo` `--compact` `--layer` `--limit` | `write:memory` |
 | `project` | Project index and scaffolding (init, clone, list, add, remove, scan) | `init` `clone` `list` `add` `remove` `scan` `OWNER/REPO` | `write:projects` |
 | `serve` | Run the programmatic API server (headless runtime surface over core) | `--host` `--port` `--allow-remote` `--auth-token` `--no-browser` | `read:*` |
 | `swarm` | Swarm v1 history inspection and recovery; new starts are disabled | `recipes` `recipe` `backends` `doctor` `runners` `models` `list` `ls` `status` `approve` `reject` `cancel` `prune` `plan` `activate` `deactivate` `promote` `pause` `resume` `stop` `cleanup` `watch` `report` `artifacts` `handoffs` `logs` `approvals` `handoff` `task` `attach` `--recipe` `--backend` `--runner` `--model-profile` `--run-id` `--workspace` `--json` `--dry-run` `--attach` `--no-attach` `--type` `--from` `--to` `--commit` `--branch` `--priority` `--artifact` `--blocking` `--act` `--max-hops` `--older-than` `--force` | `write:swarm` |

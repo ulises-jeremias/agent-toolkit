@@ -584,6 +584,7 @@
               "enum": [
                 "add",
                 "search",
+                "timeline",
                 "inject",
                 "review",
                 "todo",
@@ -628,6 +629,20 @@
                   },
                   "show_done": {
                     "type": "boolean"
+                  },
+                  "compact": {
+                    "type": "boolean"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "layer": {
+                    "type": "string",
+                    "enum": [
+                      "index",
+                      "timeline",
+                      "full"
+                    ]
                   }
                 }
               }
