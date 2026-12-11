@@ -37,7 +37,7 @@ Always cite which file a rule or convention comes from.
 
 ## agent-toolkit standards
 - Shell scripts: `set -euo pipefail`, idempotent, OS detection before package manager calls
-- chezmoi repos: `Internal chezmoi commands use the `dots-` prefix (agentic-workstation convention)
+- chezmoi repos: `Internal chezmoi commands use the `dots-` prefix (ulises-jeremias/dotfiles convention)`
 - Documentation: update when behavior changes
 - Secrets: never commit — use `.env.example` for templates
 - English: all documentation, commit messages, and ticket descriptions

@@ -403,6 +403,15 @@
                   "model": {
                     "type": "string"
                   },
+                  "model_tier": {
+                    "type": "string",
+                    "enum": [
+                      "economy",
+                      "coder",
+                      "orchestrator",
+                      "creative"
+                    ]
+                  },
                   "effort": {
                     "type": "string",
                     "enum": [
@@ -416,6 +425,9 @@
                     ]
                   },
                   "pack": {
+                    "type": "string"
+                  },
+                  "workflow_path": {
                     "type": "string"
                   },
                   "no_llm": {

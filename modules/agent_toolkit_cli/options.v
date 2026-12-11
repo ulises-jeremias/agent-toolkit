@@ -754,8 +754,10 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 	mut quiet := false
 	mut runner := ''
 	mut model := ''
+	mut model_tier := ''
 	mut effort := ''
 	mut pack := ''
+	mut workflow_path := ''
 	mut no_llm := false
 	mut dry_run := false
 	mut cron := ''
@@ -805,7 +807,7 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 			i++
 			continue
 		}
-		if a in ['--name', '--runner', '--model', '--effort', '--pack', '--workspace', '--cron', '--platform'] {
+		if a in ['--name', '--runner', '--model', '--model-tier', '--effort', '--pack', '--workflow', '--workspace', '--cron', '--platform'] {
 			if i + 1 >= args.len {
 				return error('${a} requires an argument')
 			}
@@ -820,11 +822,17 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 				'--model' {
 					model = val
 				}
+				'--model-tier' {
+					model_tier = val
+				}
 				'--effort' {
 					effort = val
 				}
 				'--pack' {
 					pack = val
+				}
+				'--workflow' {
+					workflow_path = val
 				}
 				'--workspace' {
 					workspace_path = val
@@ -855,6 +863,11 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 			i++
 			continue
 		}
+		if a.starts_with('--model-tier=') {
+			model_tier = a.all_after('=')
+			i++
+			continue
+		}
 		if a.starts_with('--effort=') {
 			effort = a.all_after('=')
 			i++
@@ -862,6 +875,11 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 		}
 		if a.starts_with('--pack=') {
 			pack = a.all_after('=')
+			i++
+			continue
+		}
+		if a.starts_with('--workflow=') {
+			workflow_path = a.all_after('=')
 			i++
 			continue
 		}
@@ -906,8 +924,10 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 		quiet: quiet
 		runner: runner
 		model: model
+		model_tier: model_tier
 		effort: effort
 		pack: pack
+		workflow_path: workflow_path
 		no_llm: no_llm
 		dry_run: dry_run
 		cron: cron

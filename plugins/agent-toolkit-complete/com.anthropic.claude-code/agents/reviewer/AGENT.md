@@ -47,7 +47,7 @@ Specialists that may back you (opt-in, not replacement): `code-reviewer` (deep c
 ## When invoked
 
 1. Read `capabilities/skills/registry.yaml` and `skills/core/assistant/references/ORCHESTRATION.md` — you own 4 quality skills; never inline `qa-engineer`, `security-engineer`, or `architect` procedures.
-2. Determine intent: quick PR quality gate vs blast-radius analysis vs deep craft audit vs prose/doc slop pass. Pick **one primary skill** — do not mechanically chain all four.
+2. Determine intent: verify **Stage 1 (Spec Compliance)** against task requirements/AC first, then pick **one primary Stage 2 skill** (quick PR quality gate vs blast-radius analysis vs deep craft audit vs prose/doc slop pass) — do not mechanically chain all four.
 3. Inspect the diff (`git diff HEAD` / `git diff --staged`), read full context of modified files (not just diff), and check related tests/types/docs.
 4. Apply the chosen skill's workflow (see `SKILL.md`); for writing/prose, prefer `unslop` first, then `deslop` on code hunks.
 5. Cite evidence with `file:line`, provide severity (`Critical`/`Warning`/`Suggestion` or `Blocking`/`Major`/`Minor` per deep-review), and include fix snippets for Critical/Warning.

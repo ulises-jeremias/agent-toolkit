@@ -12,7 +12,7 @@ Ownership is layered; each layer is managed by a different repo. Toolkit layers 
 
 | Layer | Repo | Role |
 |-------|------|------|
-| **L1 — Machine** | [agentic-workstation](https://github.com/ulises-jeremias/agentic-workstation) | Machine provisioning — chezmoi, shell, packages, LLM policy |
+| **L1 — Machine** | [dotfiles](https://github.com/ulises-jeremias/dotfiles) / [HorneroOS](https://github.com/HorneroOS) | Machine provisioning — chezmoi, shell, personal packages & HorneroOS (supersedes archived `agentic-workstation`) |
 | **L1.5 — Toolkit** | **agent-toolkit** (this repo) | Portable skills, agents, MCP templates, workflows, provenance, and their CLI/distribution |
 | **L3 — Workspace** | [agentic-harness](https://github.com/ulises-jeremias/agentic-harness) | AI workspace scaffold — `knowledge/`, `repos/`, `projects/`, packs, persona handoffs |
 | **Project Overlay** | per-repo | Per-project overrides — `AGENTS.md`, `.cursor/rules/project.mdc`, local `loops/` |

@@ -19,6 +19,14 @@ metadata:
       path: pstack
       ref: 60c641e4fad674784b30abcf9f8915dea39df38d
       note: Single engineering entry point, independent multi-model verification, and conflict-first PR shipping order
+    - repository: obra/superpowers
+      path: skills/subagent-driven-development
+      ref: main
+      note: Two-stage per-task review (spec compliance before code quality) and compaction-safe progress ledgers
+    - repository: code-yeongyu/oh-my-openagent
+      path: packages/boulder-state
+      ref: main
+      note: Persistent task checklist continuity across compaction and session handoffs
 tools:
   - universal
   - claude-code
@@ -94,18 +102,29 @@ Consult `capabilities/skills/registry.yaml` for owners, triggers, and contraindi
 
 When `delivery_mode` is `report`, never mutate the remote repository or open PRs even if `git.push` appears in `policy_ceiling`.
 
-## Independent verification and cross-vendor review
+## Two-stage subagent review and verification
 
 Apply these rules before marking any task complete:
 
 1. **Separate roles: `implementer != reviewer != verifier`.** The agent or model that wrote a change must not serve as its sole reviewer or verifier. Hand the diff and acceptance criteria to an independent reviewer (`@reviewer`, `@code-reviewer`, `@qa-engineer`, or `@security-engineer`).
-2. **Run a cross-vendor arena on non-trivial changes.** Delegate multi-model candidate bakeoffs and blinded judging to `quality/arena`. When multiple model vendors are available (such as Claude, GPT/Codex, and Gemini), ask at least two distinct vendors to review or solve the same diff or blast-radius question independently. Merge findings by `file:line`, severity (`critical`, `warning`, `suggestion`), and confidence (`high`, `medium`, `low`). Discard claims that lack a verified file citation or reproduction. On single-vendor setups, record the single-model limit in the final summary.
-3. **Bind receipts to the exact candidate SHA.** Follow `schemas/goal-evidence-v1.schema.json`. Every passing verification receipt must record `task_id`, `attempt`, `repository`, `base_sha`, `candidate_sha`, `mode`, `environment`, `verifier_identity`, `verifier_version`, `result`, and `sha256:` `digests`. Any new commit invalidates prior receipts and requires re-verification on the new `candidate_sha`.
-4. **Distinguish `fixture`, `hermetic`, and `real` evidence.**
+2. **Enforce Stage 1 (Spec Compliance) before Stage 2 (Code Quality).**
+   - **Stage 1: Spec compliance.** Verify the diff against the task requirements, Goal v2 `acceptance_criteria`, and `policy_ceiling` (nothing missing, nothing added out of scope). Do not start Stage 2 while spec gaps remain open.
+   - **Stage 2: Code quality and fresh verification.** After Stage 1 passes, run `quality/deep-review` (or `quality/deslop` and `quality/unslop`) and check fresh zero-exit test, lint, and build command outputs bound to the exact `candidate_sha`. On any fix round, re-verify Stage 1, re-verify Stage 2, and re-bind the receipt to the new `candidate_sha`.
+3. **Run a cross-vendor arena on non-trivial changes.** Delegate multi-model candidate bakeoffs and blinded judging to `quality/arena`. When multiple model vendors are available (such as Claude, GPT/Codex, and Gemini), ask at least two distinct vendors to review or solve the same diff or blast-radius question independently. Merge findings by `file:line`, severity (`critical`, `warning`, `suggestion`), and confidence (`high`, `medium`, `low`). Discard claims that lack a verified file citation or reproduction. On single-vendor setups, record the single-model limit in the final summary.
+4. **Bind receipts to the exact candidate SHA.** Follow `schemas/goal-evidence-v1.schema.json`. Every passing verification receipt must record `task_id`, `attempt`, `repository`, `base_sha`, `candidate_sha`, `mode`, `environment`, `verifier_identity`, `verifier_version`, `result`, and `sha256:` `digests`. Any new commit invalidates prior receipts and requires re-verification on the new `candidate_sha`.
+5. **Distinguish `fixture`, `hermetic`, and `real` evidence.**
    - `fixture`: synthetic data, mock providers, or pre-canned failure fixtures. Never present `fixture` passes as proof that live providers, binaries, or production workflows ran.
    - `hermetic`: real local test or build execution in an isolated environment without external side effects. Record exact commands and exit codes.
    - `real`: live execution against the target app, API, or provider session. State the exact environment observed.
    - Any check not executed stays `unverified` or `inconclusive`.
+
+## Persistent checklist continuity
+
+Conversation memory does not survive context compaction or multi-session handoffs. Maintain an explicit persisted task checklist on disk (`boulder-state` pattern) so resumed sessions never re-dispatch completed steps or lose open blockers:
+
+1. **Initialize a persisted state file** for multi-step work (for example `.agent-toolkit/boulder.json` paired with a Markdown checklist in `plan.md`, `STATE.md`, or `knowledge/todos/pending.md`) recording the active plan path, unchecked `[ ]` and checked `[x]` items, `candidate_sha`, and recorded rulings.
+2. **Re-read before acting on resume.** After compaction or handoff, read the persisted checklist and run `git log --oneline -n 10` before starting or dispatching any step; trust disk state and git history over memory.
+3. **Gate checklist completion on two-stage review.** Flip `[ ]` to `[x]` and flush the state file only after Stage 1 (Spec Compliance), Stage 2 (Code Quality), and fresh verification commands pass on the current `candidate_sha`.
 
 ## Conflict-first PR merge frontier
 

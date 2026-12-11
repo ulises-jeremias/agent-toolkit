@@ -15,8 +15,10 @@ pub:
 	quiet          bool
 	runner         string
 	model          string
+	model_tier     string
 	effort         string
 	pack           string
+	workflow_path  string
 	no_llm         bool
 	dry_run        bool
 	cron           string
@@ -36,22 +38,26 @@ pub mut:
 
 struct LoopMeta {
 pub mut:
-	name                 string
-	tier                 string
-	cadence              string
-	goal                 string
-	request              string
-	verifier             string
-	runner               string
-	model                string
-	effort               string
-	max_tokens           int
-	max_runs_per_day     int
-	max_wall_seconds     int
-	allowlist            []string
-	deny                 []string
-	attribution_enabled  bool
-	attribution_template string
+	name                  string
+	tier                  string
+	cadence               string
+	goal                  string
+	request               string
+	verifier              string
+	runner                string
+	model                 string
+	model_tier            string
+	effort                string
+	max_tokens            int
+	max_runs_per_day      int
+	max_wall_seconds      int
+	allowlist             []string
+	deny                  []string
+	attribution_enabled   bool
+	attribution_template  string
+	max_concurrent_agents int
+	sandbox_mode          string
+	tracker_kind          string
 }
 
 // run_loop implements init/run/status/audit/cost/schedule/sync/list/templates.
@@ -135,7 +141,7 @@ pub fn loop_help_text() string {
 
 Usage:
     agent-toolkit loop init <pattern> [--name NAME]
-    agent-toolkit loop run <loop> [--force] [--runner NAME] [--model MODEL] [--effort LEVEL] [--no-llm] [--quiet] [--pack PATH]
+    agent-toolkit loop run <loop> [--force] [--runner NAME] [--model MODEL] [--model-tier TIER] [--effort LEVEL] [--workflow PATH] [--no-llm] [--quiet] [--pack PATH]
     agent-toolkit loop list
     agent-toolkit loop status [loop]
     agent-toolkit loop audit [loop]
@@ -149,9 +155,11 @@ loop run options:
     --force       Bypass max_runs_per_day only (not wall/token budgets)
     --quiet       Suppress live runner output
     --pack PATH   Apply loop overrides from pack YAML
+    --workflow PATH  Run a repo-owned WORKFLOW.md contract directly
     --workspace PATH  Workspace root override
     --runner NAME auto|skeleton|claude|opencode|codex|cursor|copilot|muse|pi (LLM runners need the CLI on PATH; cursor probes cursor-agent→agent→cursor; cursor-agent, github-copilot, openai-codex, muse-code are aliases; unknown or missing runners fail closed to skeleton; AGENT_TOOLKIT_LOOP_RUNNER also works)
     --model MODEL model passed to the runner (AGENT_TOOLKIT_LOOP_MODEL also works; overrides loop.yaml model)
+    --model-tier TIER  category tier: economy|coder|orchestrator|creative (AGENT_TOOLKIT_MODEL_TIER also works)
     --effort LEVEL thinking/reasoning effort: none|minimal|low|medium|high|xhigh|max (AGENT_TOOLKIT_LOOP_EFFORT also works; overrides loop.yaml effort)
     --no-llm      Alias for --runner skeleton (no network)
     --platform PLATFORM  Schedule platform: local (default, systemd/launchd) | github-actions
@@ -282,8 +290,18 @@ fn loop_init(ws string, opts LoopOptions) LoopReport {
 }
 
 fn loop_run(ws string, opts LoopOptions) LoopReport {
-	loop_name := opts.name
-	if loop_name.len == 0 {
+	mut loop_name := opts.name
+	mut workflow_file := opts.workflow_path.trim_space()
+	if workflow_file.len == 0 && loop_name in ['workflow', 'WORKFLOW.md'] {
+		if _ := resolve_loop_dir(ws, loop_name) {
+		} else {
+			root_wf := os.join_path(ws, 'WORKFLOW.md')
+			if os.is_file(root_wf) {
+				workflow_file = root_wf
+			}
+		}
+	}
+	if loop_name.len == 0 && workflow_file.len == 0 {
 		return LoopReport{
 			ok: false
 			message: 'Usage: agent-toolkit loop run <loop-name> [--force] [--runner skeleton] [--no-llm]'
@@ -293,17 +311,44 @@ fn loop_run(ws string, opts LoopOptions) LoopReport {
 			}
 		}
 	}
-	loop_dir := resolve_loop_dir(ws, loop_name) or {
-		return LoopReport{
-			ok: false
-			message: "Loop '${loop_name}' not found. Run: agent-toolkit loop init ${loop_name}"
-			data: {
-				'subcommand': 'run'
-				'workspace':  ws
+	mut loop_dir := ''
+	mut meta := LoopMeta{}
+	if workflow_file.len > 0 {
+		resolved_wf := if os.is_file(workflow_file) {
+			workflow_file
+		} else {
+			os.join_path(ws, workflow_file)
+		}
+		def := load_workflow_md(resolved_wf, if loop_name.len > 0 { loop_name } else { 'workflow' }) or {
+			return LoopReport{
+				ok: false
+				message: 'WORKFLOW.md load failed: ${err}'
+				data: {
+					'subcommand': 'run'
+					'workspace':  ws
+				}
 			}
 		}
+		meta = workflow_to_loop_meta(def)
+		if loop_name.len == 0 || loop_name == 'WORKFLOW.md' {
+			loop_name = if meta.name.len > 0 { meta.name } else { 'workflow' }
+		}
+		state_slug := if valid_loop_name(loop_name) { loop_name } else { 'workflow' }
+		loop_dir = os.join_path(loops_dir(ws), state_slug)
+		os.mkdir_all(loop_dir) or {}
+	} else {
+		loop_dir = resolve_loop_dir(ws, loop_name) or {
+			return LoopReport{
+				ok: false
+				message: "Loop '${loop_name}' not found. Run: agent-toolkit loop init ${loop_name}"
+				data: {
+					'subcommand': 'run'
+					'workspace':  ws
+				}
+			}
+		}
+		meta = parse_loop_meta(loop_dir)
 	}
-	mut meta := parse_loop_meta(loop_dir)
 	// --- pack overlay (P2-06): --pack PATH or pack name under packs/*.yaml ---
 	if opts.pack.len > 0 {
 		mut pack_path := ''
@@ -458,12 +503,15 @@ fn loop_run(ws string, opts LoopOptions) LoopReport {
 		runner_note = note
 	}
 	if runner_name != 'skeleton' {
-		effective_model := resolve_loop_model_with_default(opts.model, meta.model)
-		effective_effort := resolve_loop_effort(opts.effort, meta.effort)
-		return run_loop_llm(ws, loop_name, meta, loop_dir, rid, run_dir, runs_today, escalations, wall, runner_name, runner_note, effective_model, effective_effort)
+		route := resolve_loop_model_route(ws, loop_name, meta, runner_name, opts.model_tier, opts.model, opts.effort)
+		return run_loop_llm(ws, loop_name, meta, loop_dir, rid, run_dir, runs_today, escalations, wall, runner_name, runner_note, route.model, route.effort, route.model_tier, route.source)
 	}
+	route := resolve_loop_model_route(ws, loop_name, meta, runner_name, opts.model_tier, opts.model, opts.effort)
 	lines << '[loop] Running ${loop_name} (tier=${meta.tier} cadence=${meta.cadence})'
 	lines << '[loop] ADR-020 process-per-run; skeleton fail-closed without ProcessService stdin'
+	if route.model_tier != '' {
+		lines << '[loop] model-routing: tier=${route.model_tier} effort=${route.effort} source=${route.source}'
+	}
 	if runner_note != '' {
 		lines << '[loop] ${runner_note}'
 	}
@@ -501,6 +549,8 @@ fn loop_run(ws string, opts LoopOptions) LoopReport {
 				'status':     'completed'
 				'runner':     'skeleton'
 				'mode':       'dry-run'
+				'model_tier': route.model_tier
+				'effort':     route.effort
 			}
 		}
 	}
@@ -553,6 +603,8 @@ fn loop_run(ws string, opts LoopOptions) LoopReport {
 			'run_id':     rid
 			'status':     'completed'
 			'runner':     'skeleton'
+			'model_tier': route.model_tier
+			'effort':     route.effort
 		}
 	}
 }
@@ -1808,7 +1860,7 @@ fn patch_loop_yaml_with_overrides(path string, overrides LoopMeta) {
 
 fn resolve_loop_dir(ws string, name string) ?string {
 	p := os.join_path(loops_dir(ws), name)
-	if os.is_dir(p) && (os.is_file(os.join_path(p, 'loop.yaml')) || os.is_file(os.join_path(p, 'LOOP.md'))) {
+	if os.is_dir(p) && (os.is_file(os.join_path(p, 'loop.yaml')) || os.is_file(os.join_path(p, 'WORKFLOW.md')) || os.is_file(os.join_path(p, 'LOOP.md'))) {
 		return p
 	}
 	return none
@@ -1824,7 +1876,7 @@ fn list_loop_dirs(ws string) []string {
 	names.sort()
 	for n in names {
 		p := os.join_path(dir, n)
-		if os.is_dir(p) && (os.is_file(os.join_path(p, 'loop.yaml')) || os.is_file(os.join_path(p, 'LOOP.md'))) {
+		if os.is_dir(p) && (os.is_file(os.join_path(p, 'loop.yaml')) || os.is_file(os.join_path(p, 'WORKFLOW.md')) || os.is_file(os.join_path(p, 'LOOP.md'))) {
 			out << p
 		}
 	}
@@ -1852,9 +1904,15 @@ pub fn bundled_loop_dirs() []string {
 fn parse_loop_meta(loop_dir string) LoopMeta {
 	mut text := ''
 	yaml_path := os.join_path(loop_dir, 'loop.yaml')
+	wf_path := os.join_path(loop_dir, 'WORKFLOW.md')
 	md_path := os.join_path(loop_dir, 'LOOP.md')
 	if os.is_file(yaml_path) {
 		text = os.read_file(yaml_path) or { '' }
+	} else if os.is_file(wf_path) {
+		if def := load_workflow_md(wf_path, os.file_name(loop_dir)) {
+			return workflow_to_loop_meta(def)
+		}
+		text = os.read_file(wf_path) or { '' }
 	} else if os.is_file(md_path) {
 		text = os.read_file(md_path) or { '' }
 	}
@@ -2153,6 +2211,11 @@ pub fn parse_loop_meta_text(text string, default_name string) LoopMeta {
 			v := t.all_after('model:').trim_space().trim('"').trim("'")
 			if v !in ['', 'null', '~'] {
 				m.model = v
+			}
+		} else if t.starts_with('model_tier:') {
+			v := t.all_after('model_tier:').trim_space().trim('"').trim("'")
+			if v !in ['', 'null', '~'] {
+				m.model_tier = v
 			}
 		} else if t.starts_with('effort:') {
 			v := t.all_after('effort:').trim_space().trim('"').trim("'")

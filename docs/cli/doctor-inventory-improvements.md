@@ -21,7 +21,7 @@
 
 * **`inventory` provider surfacing:** `providers/providers.yaml` now has 8 providers (linear/slack/figma/notion/sentry/vercel/jira/confluence, 32 HOWs) validated by `schemas/provider.schema.json`; `doctor` pack check references it indirectly via `complete` coverage. Full per-capability provider display in `inventory --json` deferred to Phase 2 (matrix + `build --check` wiring) — interim truth is `providers/providers.yaml` + `docs/providers/provider-matrix.md` (dated 2026-08-12) as per ADR-0004. This satisfies §52 inventory warnings without duplicating `validate-upstream.py` provenance logic.
 
-* **`dots-doctor` delegate:** `agentic-workstation` `dots-doctor` calls `agent-toolkit doctor` (thin wrapper) — new `provenance`/`packs`/`mcp` categories automatically pass through; no separate `dots-doctor` code change needed (verified via `workspace-context` persona handoff).
+* **`dots-doctor` delegate:** `ulises-jeremias/dotfiles` (superseding archived `agentic-workstation`) `dots-doctor` / `dots-creative-doctor` delegates to `agent-toolkit doctor` (thin wrapper) — new `provenance`/`packs`/`mcp` categories automatically pass through; no separate wrapper change needed.
 
 * **Symlinks/manifests/CLIs/env/unsupported natives:** Covered via `_check_profiles` (symlinks via `Path.exists`), `_check_mcp` (requires `mcp-config.json`), `_check_command` (`git`/`gh`), env via `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`, `CheckResult` `STATUS_WARN` for `unknown-blocked` (e.g., `copilot-cli`/`codex` blocked per `mcp/registry/*.yaml` `platforms`). Deterministic, idempotent, inspectable via `--json`.
 

@@ -11,7 +11,7 @@ files, or conflicting marketplace + copy installs.
 |------|-----|------------|
 | Profile copy (`agent-toolkit install`) | Marketplace plugins | [Profile → marketplace](#profile-copy-to-marketplace-plugins) |
 | Old `skill.json` skills | SKILL.md frontmatter only | [skill.json removal](#migrating-from-skilljson) |
-| agentic-workstation sync | agent-toolkit | [Workstation migration](#migrating-from-agentic-workstation) |
+| Archived `agentic-workstation` sync | `agent-toolkit` + `dotfiles` | [Workstation migration](#migrating-from-archived-agentic-workstation) |
 | Any method | Clean reinstall | [UNINSTALL.md](UNINSTALL.md) then [INSTALLATION.md](INSTALLATION.md) |
 
 ---
@@ -86,9 +86,9 @@ The legacy `schemas/skill.schema.json` (for removed `skill.json` manifests) is a
 
 ---
 
-## Migrating from agentic-workstation
+## Migrating from archived agentic-workstation
 
-If you previously used `dots-skills sync` from agentic-workstation, replace with:
+`ulises-jeremias/agentic-workstation` is archived and superseded by `ulises-jeremias/dotfiles`, `HorneroOS`, `agent-toolkit`, and `veasel-labs/veasel`. If you previously used `dots-skills sync` from `agentic-workstation`, replace with:
 
 ```bash
 # Marketplace (Claude Code — preferred)
@@ -99,8 +99,7 @@ uvx --from agent-toolkit-cli agent-toolkit install
 ```
 
 Remove stale `dots-workstation-*` files from `~/.claude/skills/` and
-`~/.cursor/rules/`. agentic-workstation may clean these via `.chezmoiremove`
-when updated to use agent-toolkit.
+`~/.cursor/rules/` (or run `dotfiles` `dots-ai-toolkits-sync` to refresh machine overlays).
 
 ## Agent taxonomy migration (#865 — 25 → 18 agents, 7 archived → `references/`)
 

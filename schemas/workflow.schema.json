@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/ulises-jeremias/agent-toolkit/main/schemas/workflow.schema.json",
+  "title": "Agent Toolkit WORKFLOW.md Front Matter",
+  "description": "Schema for repo-owned WORKFLOW.md YAML front matter (Symphony pattern) consumed by agent-toolkit loop and Veasel.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "description": { "type": "string" },
+    "tier": {
+      "type": "string",
+      "enum": ["L1", "L2", "L3"]
+    },
+    "cadence": {
+      "type": "string",
+      "pattern": "^\\d+[mhdw]$"
+    },
+    "goal": { "type": "string" },
+    "runner": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "skeleton",
+        "claude",
+        "opencode",
+        "codex",
+        "cursor",
+        "copilot",
+        "muse",
+        "pi",
+        "cursor-agent",
+        "github-copilot",
+        "openai-codex",
+        "muse-code"
+      ]
+    },
+    "model": { "type": "string", "minLength": 1 },
+    "model_tier": {
+      "type": "string",
+      "enum": ["economy", "coder", "orchestrator", "creative"]
+    },
+    "effort": {
+      "type": "string",
+      "enum": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+    },
+    "verifier": {
+      "oneOf": [
+        { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        { "type": "null" }
+      ]
+    },
+    "allowlist": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "deny": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "tracker": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string" },
+        "repo": { "type": "string" },
+        "active_states": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "terminal_states": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "polling": {
+      "type": "object",
+      "properties": {
+        "interval_ms": { "type": "integer", "minimum": 1000 },
+        "cadence": { "type": "string" }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "max_concurrent_agents": { "type": "integer", "minimum": 1 },
+        "max_turns": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "sandbox": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string" },
+        "root": { "type": "string" },
+        "allow_network": { "type": "boolean" }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_tokens": { "type": "integer", "minimum": 1000 },
+        "max_runs_per_day": { "type": "integer", "minimum": 1 },
+        "max_wall_seconds": { "type": "integer", "minimum": 30 },
+        "max_iterations": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

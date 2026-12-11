@@ -442,12 +442,15 @@ pub fn execute_loop_runner_with_effort(name string, prompt string, sysprompt str
 // the same artifacts skeleton does (plan.md, transcript.log, trace.jsonl,
 // report discipline via prompt, STATE.md). Called from run_loop after the
 // budget gates; gate enforcement around gh calls lands in PR2.
-fn run_loop_llm(ws string, loop_name string, meta LoopMeta, loop_dir string, rid string, run_dir string, runs_today int, escalations []string, wall int, runner_name string, runner_note string, model string, effort string) LoopReport {
+fn run_loop_llm(ws string, loop_name string, meta LoopMeta, loop_dir string, rid string, run_dir string, runs_today int, escalations []string, wall int, runner_name string, runner_note string, model string, effort string, model_tier string, route_source string) LoopReport {
 	mut lines := []string{}
 	if runner_note != '' {
 		lines << '[loop] ${runner_note}'
 	}
 	lines << '[loop] Running ${loop_name} (tier=${meta.tier} cadence=${meta.cadence})'
+	if model_tier != '' {
+		lines << '[loop] model-routing: tier=${model_tier} model=${model} effort=${effort} source=${route_source}'
+	}
 	if effort != '' {
 		lines << '[loop] LLM runner: ${runner_name} (effort=${effort}, wall ${wall}s)'
 	} else {
@@ -474,6 +477,9 @@ fn run_loop_llm(ws string, loop_name string, meta LoopMeta, loop_dir string, rid
 				'run_id':     rid
 				'status':     'spawn_failed'
 				'runner':     runner_name
+				'model_tier': model_tier
+				'model':      model
+				'effort':     effort
 			}
 		}
 	}
@@ -487,6 +493,12 @@ fn run_loop_llm(ws string, loop_name string, meta LoopMeta, loop_dir string, rid
 	trace := '{"kind":"run_end","status":"${status}","runner":' + json2.encode(runner_name,
 		escape_unicode: true
 	) + ',"run_id":' + json2.encode(rid,
+		escape_unicode: true
+	) + ',"model_tier":' + json2.encode(model_tier,
+		escape_unicode: true
+	) + ',"model":' + json2.encode(model,
+		escape_unicode: true
+	) + ',"effort":' + json2.encode(effort,
 		escape_unicode: true
 	) + ',"transcript":"transcript.log","exit_code":${res.exit_code},"timed_out":${res.timed_out},"elapsed_sec":${res.elapsed_sec}}\n'
 	os.write_file(os.join_path(run_dir, 'trace.jsonl'), trace) or {}
@@ -508,6 +520,9 @@ fn run_loop_llm(ws string, loop_name string, meta LoopMeta, loop_dir string, rid
 			'run_id':     rid
 			'status':     status
 			'runner':     runner_name
+			'model_tier': model_tier
+			'model':      model
+			'effort':     effort
 			'transcript': res.transcript
 		}
 	}

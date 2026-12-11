@@ -1,4 +1,4 @@
-# Agentic Workstation adapter
+# Workstation provisioning adapter (`dotfiles` / HorneroOS)
 
 <div align="center">
 
@@ -11,10 +11,9 @@
 </div>
 
 **Epic:** [#469](https://github.com/ulises-jeremias/agent-toolkit/issues/469)  
-**Consumer issue:** [agentic-workstation#206](https://github.com/ulises-jeremias/agentic-workstation/issues/206)  
-**Consumer docs:** [agentic-workstation/docs/AGENT_TOOLKIT.md](https://github.com/ulises-jeremias/agentic-workstation/blob/main/docs/AGENT_TOOLKIT.md)
+**Machine Provisioning (L1):** [`ulises-jeremias/dotfiles`](https://github.com/ulises-jeremias/dotfiles) & [`HorneroOS`](https://github.com/HorneroOS) (superseding archived `ulises-jeremias/agentic-workstation`)
 
-agentic-workstation is **L1** (machine provisioning). This repo is **L1.5** (capability distribution). Workstation MUST treat Agent Toolkit as a **CLI**, never as a Python library.
+`ulises-jeremias/dotfiles` (and `HorneroOS`) is **L1** (machine provisioning). This repo is **L1.5** (capability distribution). Workstation provisioning MUST treat Agent Toolkit as a **CLI**, never as a Python library.
 
 ## MUST NOT
 
@@ -66,4 +65,4 @@ agent-toolkit doctor
 agent-toolkit install
 ```
 
-Implementation of the preference table lives in **agentic-workstation#206**, not this repo.
+Channel selection and `dots-*` provisioning scripts live in `ulises-jeremias/dotfiles`, not this repo.

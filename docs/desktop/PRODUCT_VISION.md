@@ -40,7 +40,7 @@ HOME and sibling repositories are not runtime prerequisites.
 
 Existing users retain custom skills, agents, MCP configuration, tool integrations
 and git-managed workspaces. Multiple workspaces are supported without mixing their
-state or sessions. My AI Workspace, agentic-harness and agentic-workstation are
+state or sessions. My AI Workspace, `agentic-harness`, and `ulises-jeremias/dotfiles` (superseding archived `agentic-workstation`) are
 optional integrations through explicit contracts. They are never basic setup
 requirements. A project is a development repository or directory; a workspace is
 the managed environment that organizes projects, configuration and operations.

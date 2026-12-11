@@ -235,7 +235,7 @@ npm uninstall -g agent-toolkit-cli
 
 | Layer | Repo | Role |
 |-------|------|------|
-| **L1** | [agentic-workstation](https://github.com/ulises-jeremias/agentic-workstation) | Machine provisioning — chezmoi, shell, packages, LLM policy |
+| **L1** | [dotfiles](https://github.com/ulises-jeremias/dotfiles) / [HorneroOS](https://github.com/HorneroOS) | Machine provisioning — chezmoi, shell, packages, LLM policy (supersedes archived `agentic-workstation`) |
 | **L1.5** | **agent-toolkit** (this CLI) | Skills, loops, profiles, MCP |
 | **L3** | [agentic-harness](https://github.com/ulises-jeremias/agentic-harness) | AI workspace scaffold — memory, personas, multi-repo orchestration |
 
