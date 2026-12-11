@@ -42,13 +42,14 @@ Agent Toolkit separates model selection from individual skills and workflows so 
 
 ## Loop Routing and Precedence
 
-Loops declare optional `runner`, `model`, and `effort` defaults in `loops/*/loop.yaml` (validated by `schemas/loop.schema.json`). Settings follow the canonical precedence contract in [env-precedence.md](compatibility/env-precedence.md):
+Loops declare optional `model_tier` (`economy`, `coder`, `orchestrator`, `creative`), `runner`, `model`, and `effort` defaults in `loops/*/loop.yaml` (validated by `schemas/loop.schema.json`) or `WORKFLOW.md` front matter (`schemas/workflow.schema.json`). The V loop runner resolves category tiers programmatically (`modules/agent_toolkit_core/model_routing.v`) honoring workspace `config/model-routing.yaml` and built-in category defaults. Settings follow the canonical precedence contract in [env-precedence.md](compatibility/env-precedence.md):
 
 ```text
-CLI flags (--runner, --model, --effort)
-  > Environment variables (AGENT_TOOLKIT_LOOP_RUNNER, AGENT_TOOLKIT_LOOP_MODEL, AGENT_TOOLKIT_LOOP_EFFORT)
-  > loop.yaml defaults (runner, model, effort)
-  > Built-in defaults (auto / runner default)
+CLI flags (--runner, --model, --model-tier, --effort)
+  > Environment variables (AGENT_TOOLKIT_LOOP_RUNNER, AGENT_TOOLKIT_LOOP_MODEL, AGENT_TOOLKIT_MODEL_TIER, AGENT_TOOLKIT_LOOP_EFFORT)
+  > loop.yaml / WORKFLOW.md defaults (runner, model, model_tier, effort)
+  > Workspace config/model-routing.yaml (loops.assignments -> tiers.<category> -> loops.tier_defaults)
+  > Built-in category defaults (economy/coder/orchestrator/creative -> runner model + effort)
 ```
 
 Recommended loop effort defaults:

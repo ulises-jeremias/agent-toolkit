@@ -98,3 +98,136 @@ cases:
     forbidden_skills:
       - quality/unslop
     top_k: 3
+  - id: trigger-core-work
+    prompt: Use the work router to inspect repo signals, bind Goal v2 policy_ceiling, and ship a draft PR with two-stage review.
+    expected_skills:
+      - core/work
+    forbidden_skills:
+      - quality/unslop
+    top_k: 3
+  - id: trigger-core-assistant
+    prompt: Scan README, docs, AGENTS.md, CONTRIBUTING, task runners, and CI workflows before editing an unfamiliar repository.
+    expected_skills:
+      - core/assistant
+    forbidden_skills:
+      - ops/triage
+    top_k: 3
+  - id: trigger-accessibility-review
+    prompt: Run a WCAG 2.2 AA accessibility review with success criteria mapping and keyboard navigation checks.
+    expected_skills:
+      - accessibility/review
+    forbidden_skills:
+      - design/frontend-design
+    top_k: 3
+  - id: trigger-architecture-c4-model
+    prompt: Draw C4 model Context, Container, and Component architecture diagrams using Mermaid.
+    expected_skills:
+      - architecture/c4-model
+    forbidden_skills:
+      - quality/deslop
+    top_k: 3
+  - id: trigger-architecture-diagram
+    prompt: Draw an architecture diagram as a self-contained dark-themed HTML and SVG page with PNG/PDF export.
+    expected_skills:
+      - architecture/architecture-diagram
+    forbidden_skills:
+      - data/dbt-validation
+    top_k: 3
+  - id: trigger-cloud-aws-war
+    prompt: Run an AWS Well-Architected Framework review across all six pillars for our cloud workload.
+    expected_skills:
+      - cloud/aws-well-architected-review
+    forbidden_skills:
+      - agentic-security/mcp-audit
+    top_k: 3
+  - id: trigger-cloud-design-patterns
+    prompt: Evaluate Retry, Bulkhead, Circuit Breaker, CQRS, and Event Sourcing cloud design patterns across AWS, Azure, and GCP.
+    expected_skills:
+      - cloud/cloud-design-patterns
+    forbidden_skills:
+      - data/snowflake-validation
+    top_k: 3
+  - id: trigger-creative-studio
+    prompt: Orchestrate a creative studio video trailer and thumbnail production across Kdenlive, Blender, and GIMP while keeping editable project files.
+    expected_skills:
+      - creative/creative-studio
+    forbidden_skills:
+      - forge/pr-ship
+    top_k: 3
+  - id: trigger-creative-audio-production
+    prompt: Measure audio loudness with FFmpeg loudnorm and clean up a voiceover track in REAPER.
+    expected_skills:
+      - creative/audio-production
+    forbidden_skills:
+      - quality/codeql
+    top_k: 3
+  - id: trigger-data-dbt-validation
+    prompt: Run dbt parse, compile, and dbt test validation checks without fabricating model results.
+    expected_skills:
+      - data/dbt-validation
+    forbidden_skills:
+      - cloud/aws-well-architected-review
+    top_k: 3
+  - id: trigger-data-snowflake-validation
+    prompt: Run read-only Snowflake SQL validation queries to verify warehouse tables and schema metadata.
+    expected_skills:
+      - data/snowflake-validation
+    forbidden_skills:
+      - data/dbt-validation
+    top_k: 3
+  - id: trigger-delivery-adr
+    prompt: Draft an Architecture Decision Record (ADR) documenting context, options, and tradeoffs before linking to an epic.
+    expected_skills:
+      - delivery/adr
+    forbidden_skills:
+      - quality/unslop
+    top_k: 3
+  - id: trigger-delivery-development-workflow
+    prompt: Follow the default development workflow task lifecycle with Definition of Ready, Definition of Done, and traceability.
+    expected_skills:
+      - delivery/development-workflow
+    forbidden_skills:
+      - creative/audio-production
+    top_k: 3
+  - id: trigger-design-frontend-design
+    prompt: Build a distinctive frontend UI component with intentional typography and aesthetic direction via frontend-design.
+    expected_skills:
+      - design/frontend-design
+    forbidden_skills:
+      - data/snowflake-validation
+    top_k: 3
+  - id: trigger-design-assessment
+    prompt: Run an evidence-based design-assessment evaluating visual hierarchy, UX friction, and design-system compliance.
+    expected_skills:
+      - design/design-assessment
+    forbidden_skills:
+      - agentic-security/mcp-audit
+    top_k: 3
+  - id: trigger-integrations-linear
+    prompt: Inspect and update Linear issues, projects, and cycles from the terminal.
+    expected_skills:
+      - integrations/linear
+    forbidden_skills:
+      - integrations/confluence-assistant
+    top_k: 3
+  - id: trigger-integrations-confluence-assistant
+    prompt: Search Atlassian Confluence wiki spaces and pages with confluence-assistant.
+    expected_skills:
+      - integrations/confluence-assistant
+    forbidden_skills:
+      - integrations/linear
+    top_k: 3
+  - id: trigger-tooling-playwright-cli
+    prompt: Automate deterministic browser E2E checks and screenshots with playwright-cli.
+    expected_skills:
+      - tooling/playwright-cli
+    forbidden_skills:
+      - creative/audio-production
+    top_k: 3
+  - id: trigger-tooling-chrome-devtools
+    prompt: Inspect live Chrome console errors, network requests, and performance traces with chrome-devtools MCP.
+    expected_skills:
+      - tooling/chrome-devtools
+    forbidden_skills:
+      - data/dbt-validation
+    top_k: 3

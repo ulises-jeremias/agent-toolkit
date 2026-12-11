@@ -6,7 +6,7 @@ One mental model for Agent Toolkit's portable content and CLI. Veasel Code owns 
 
 | Layer | Repo / location | Role |
 |-------|-----------------|------|
-| **L1 — Machine** | [agentic-workstation](https://github.com/ulises-jeremias/agentic-workstation) | Machine provisioning — chezmoi, shell, packages, LLM policy |
+| **L1 — Machine** | [dotfiles](https://github.com/ulises-jeremias/dotfiles) / [HorneroOS](https://github.com/HorneroOS) | Machine provisioning — chezmoi, shell, personal packages & HorneroOS (supersedes archived `agentic-workstation`) |
 | **L1.5 — Toolkit** | **agent-toolkit** (this repo) | Portable capabilities, provenance, compatibility, and CLI |
 | **L3 — Workspace** | [agentic-harness](https://github.com/ulises-jeremias/agentic-harness) | Harness workspace — `knowledge/`, `repos/`, `projects/`, packs |
 | **Project Overlay** | per-repo | Per-project overrides — `AGENTS.md`, `.cursor/rules/`, local `loops/` |
@@ -156,7 +156,7 @@ Use `workspace budget` as a pre-flight check, not as exact accounting.
 ## Third-party boundary — `plugins/` vs `skills-external/` (workstation)
 
 - **`plugins/` is first-party-only** — only `skills/` + `agents/` curated in this repo plus `distributions/products.yaml` are compiled. Third-party npm / github / url packs (JIRA 14, Confluence 17, former `ui-ux-pro-max`) never belong in `products.yaml` or `plugins/`; that would bloat every consumer and violate vendor-neutral trust (`docs/TRUST.md`, `AGENTS.md:81`).
-- **External packs live in agentic-workstation** — `home/dot_local/share/agentic-workstation/.chezmoiexternal.toml.tmpl` (`skills-external/<pack>`) + `dots-skills sync` (universal compatibility). Workstation owns opt-in (`install_skill_jira_assistant=true` → `chezmoi apply --refresh-externals`) and `.chezmoiremove` cleanup of legacy flat installs. See `agentic-workstation/docs/SKILLS.md` and `agentic-workstation/docs/AGENT_TOOLKIT.md` “Third-party boundary”.
+- **External packs live in workstation provisioning (`dotfiles`)** — `dotfiles` (`dots-skills sync` / `dots-creative-setup`) manages machine-level external skill/MCP overlays outside `agent-toolkit` `plugins/`. Historically this lived in archived `agentic-workstation`; keep external third-party packs out of `agent-toolkit` `products.yaml` and `plugins/`.
 
 ## Swarm v1 (historical)
 

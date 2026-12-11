@@ -258,3 +258,19 @@ fn test_update_help_has_examples() {
 	assert h.contains('Examples:')
 	assert h.contains('--check')
 }
+
+fn test_parse_loop_options_model_tier_and_workflow() {
+	opts := parse_loop_options(['run', 'daily-triage', '--model-tier', 'economy', '--effort',
+		'low', '--workflow', 'WORKFLOW.md']) or { panic(err.msg()) }
+	assert opts.subcommand == 'run'
+	assert opts.name == 'daily-triage'
+	assert opts.model_tier == 'economy'
+	assert opts.effort == 'low'
+	assert opts.workflow_path == 'WORKFLOW.md'
+
+	opts_eq := parse_loop_options(['run', 'workflow', '--model-tier=orchestrator', '--workflow=./WORKFLOW.md']) or {
+		panic(err.msg())
+	}
+	assert opts_eq.model_tier == 'orchestrator'
+	assert opts_eq.workflow_path == './WORKFLOW.md'
+}

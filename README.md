@@ -454,7 +454,7 @@ Browse packs: [`packs/`](packs/)
 
 > **Stages vs Layers:** `L0`–`L3` in Context/Harness/Loop Engineering is discipline **Stages** (mutation-safety / capability maturity), not ownership **Layers** `L1`/`L1.5`/`L3`. See `docs/ARCHITECTURE.md` terminology note and `docs/LOOPS.md` tier Stages. Loop tier `L1`/`L2`/`L3` below is Stages, not Layers.
 
-**agentic-workstation** installs the V CLI during `chezmoi apply` (Homebrew, AUR `agent-toolkit-bin`, GitHub Release, or the PyPI launcher). Running `agent-toolkit install` deploys skills and profiles to all detected AI tools.
+**dotfiles** (and **HorneroOS**; superseding archived `agentic-workstation`) installs the V CLI via Homebrew, AUR `agent-toolkit-bin`, GitHub Release, or the PyPI launcher. Running `agent-toolkit install` deploys skills and profiles to all detected AI tools.
 
 **agentic-harness** is an opinionated multi-repo workspace scaffold that uses Agent Toolkit's portable CLI and workspace-context commands. Swarm v1 starts are disabled; old run inspection and recovery remain only for existing user-owned state.
 

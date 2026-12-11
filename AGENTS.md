@@ -219,7 +219,7 @@ For Veasel integration or distribution PRs, include user impact, ownership and d
 
 ## Ecosystem boundary
 
-Agent Toolkit must remain usable on its own. `agentic-workstation`, `agentic-harness`, My AI Workspace, and related repositories may integrate through explicit contracts, but they are not mandatory runtime dependencies for the Agent Toolkit CLI or its portable capabilities.
+Agent Toolkit must remain usable on its own. [`ulises-jeremias/dotfiles`](https://github.com/ulises-jeremias/dotfiles), [`HorneroOS`](https://github.com/HorneroOS), [`veasel-labs/veasel`](https://github.com/veasel-labs/veasel), [`agentic-harness`](https://github.com/ulises-jeremias/agentic-harness), My AI Workspace, and related repositories may integrate through explicit contracts, but they are not mandatory runtime dependencies for the Agent Toolkit CLI or its portable capabilities. (Historical `agentic-workstation` is archived and superseded by `dotfiles` + `HorneroOS`.)
 
 Cross-repo references:
 

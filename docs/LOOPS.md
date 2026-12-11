@@ -11,10 +11,40 @@ A loop is a directory under `loops/<name>/` containing at minimum a `loop.yaml` 
 ```
 loops/
 └── oss-pr-monitor/
-    ├── loop.yaml     # Required: loop definition
+    ├── loop.yaml     # Required: loop definition (or WORKFLOW.md for repo-owned contract)
     ├── STATE.md      # Runtime: checkpoint state (written by loop runner)
     └── report.md     # Runtime: output report (written by the AI)
 ```
+
+### Repo-Owned `WORKFLOW.md` Contract (Symphony Pattern)
+
+In addition to `loops/<name>/loop.yaml`, `agent-toolkit loop` supports a self-contained `WORKFLOW.md` contract (`schemas/workflow.schema.json`, `modules/agent_toolkit_core/workflow.v`) at the repository root (`agent-toolkit loop run workflow` or `--workflow path/to/WORKFLOW.md`) or inside `loops/<name>/WORKFLOW.md`:
+
+```markdown
+---
+name: issue-worker
+tier: L2
+model_tier: coder
+effort: medium
+polling:
+  interval_ms: 900000
+agent:
+  max_concurrent_agents: 2
+sandbox:
+  mode: workspace-write
+tracker:
+  kind: github
+  repo: owner/repo
+  active_states: [open, ready]
+  terminal_states: [closed, done]
+---
+
+# Prompt Body
+
+Inspect open issues, verify tests locally, and open a draft PR.
+```
+
+YAML front matter configures schedule/cadence, `model_tier`, tracker states (supporting terminal-state preemption when an issue closes externally), concurrency, and sandbox policy; the trimmed Markdown body serves as the prompt template.
 
 ### loop.yaml Structure
 

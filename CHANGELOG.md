@@ -12,6 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add programmatic category-to-model tier routing (`economy`, `coder`,
+  `orchestrator`, `creative`) in `modules/agent_toolkit_core/model_routing.v`,
+  honoring `--model-tier`, `AGENT_TOOLKIT_MODEL_TIER`, `config/model-routing.yaml`,
+  and `--effort` precedence across loop execution.
+- Add repo-owned `WORKFLOW.md` contract support (Symphony pattern: YAML front
+  matter + Markdown prompt body + terminal-state preemption helpers) in
+  `modules/agent_toolkit_core/workflow.v` and `schemas/workflow.schema.json`.
+- Add `tests/test_skill_budgets.py` enforcing progressive-disclosure frontmatter,
+  line/token budgets, and compiled plugin sync, and expand `evals/skill-triggers.yaml`
+  across all 15 skill domains (31 cases).
 - Add `quality/arena` (`agent-toolkit-craft`, `agent-toolkit-complete`) for
   blinded cross-vendor multi-model candidate bakeoffs in isolated git
   worktrees, manual cherry-pick/grafting, and candidate-SHA-bound
@@ -27,6 +37,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   workspace packs, and Goal v2 `policy_ceiling`; independent cross-vendor
   review with candidate-bound receipts (`fixture` vs `hermetic` vs `real`); and
   conflict-first PR babysitting and shipping.
+
+### Changed
+
+- Enforce two-stage subagent review (Stage 1 Spec Compliance before Stage 2 Code
+  Quality/Verification) and persistent checklist continuity (`boulder-state` pattern)
+  in `core/work`, `quality/deep-review`, and `reviewer`.
+- Replace active references to archived `ulises-jeremias/agentic-workstation`
+  across docs, `AGENTS.md`, `README.md`, `agents/assistant`, and `profiles/` with
+  `ulises-jeremias/dotfiles`, `HorneroOS`, and `veasel-labs/veasel`.
 
 ### Changed
 

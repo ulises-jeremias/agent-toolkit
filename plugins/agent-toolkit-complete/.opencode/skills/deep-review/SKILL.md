@@ -28,6 +28,8 @@ and more direct.
 
 ## Review contract
 
+`deep-review` is **Stage 2 (Code Quality)** of the two-stage review gate in `core/work`. Verify **Stage 1 (Spec Compliance)** against the task requirements and acceptance criteria before polishing structure or style; never rubber-stamp off-spec code.
+
 Findings carry **severity** and **confidence**, each with an evidence citation
 (file:line or diff hunk) — no ungrounded opinions:
 
