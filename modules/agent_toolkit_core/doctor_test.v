@@ -187,3 +187,83 @@ fn test_doctor_security_detects_nested_minified_json_secret() {
 		&& it.detail.contains('service_api_key'))
 	assert !checks.any(it.detail.contains('prod_secret_token_987654'))
 }
+
+fn test_doctor_security_ignores_lockfiles_and_caches() {
+	base := os.join_path(os.temp_dir(), 'at-doc-ignore-${os.getpid()}')
+	home := os.join_path(base, 'home')
+	ws := os.join_path(base, 'ws')
+	os.mkdir_all(os.join_path(home, '.claude', 'cache')) or { assert false, err.msg() }
+	os.mkdir_all(os.join_path(home, '.codex')) or { assert false, err.msg() }
+	os.mkdir_all(os.join_path(home, '.config', 'opencode', 'node_modules', 'demo')) or {
+		assert false, err.msg()
+	}
+	os.mkdir_all(os.join_path(ws, '.veasel')) or { assert false, err.msg() }
+	defer {
+		os.rmdir_all(base) or {}
+	}
+
+	// Lockfiles and caches with external URLs must not trigger MCP endpoint warnings
+	os.write_file(os.join_path(home, '.config', 'opencode', 'package-lock.json'), '{"packages":{"":{"resolved":"https://registry.npmjs.org/foo/-/foo-1.0.0.tgz"}}}') or {
+		assert false, err.msg()
+		return
+	}
+	os.write_file(os.join_path(home, '.config', 'opencode', 'bun.lock'), '{"packages":{"url":"https://registry.npmjs.org/bar"}}') or {
+		assert false, err.msg()
+		return
+	}
+	os.write_file(os.join_path(home, '.codex', 'models_cache.json'), '{"models":[{"endpoint":"https://api.openai.com/v1"}]}') or {
+		assert false, err.msg()
+		return
+	}
+	os.write_file(os.join_path(home, '.claude', 'gh-pr-status-cache.json'), '{"url":"https://api.github.com/repos/a/b"}') or {
+		assert false, err.msg()
+		return
+	}
+	os.write_file(os.join_path(home, '.claude', 'cache', 'remote-cache.json'), '{"url":"https://cache.example.com/sse"}') or {
+		assert false, err.msg()
+		return
+	}
+	os.write_file(os.join_path(ws, '.veasel', 'uv.lock'), '[[package]]\nurl = "https://pypi.org/simple"\n') or {
+		assert false, err.msg()
+		return
+	}
+	os.write_file(os.join_path(ws, '.veasel', 'pnpm-lock.yaml'), 'url: https://registry.npmjs.org/baz\n') or {
+		assert false, err.msg()
+		return
+	}
+	os.write_file(os.join_path(home, '.config', 'opencode', 'node_modules', 'demo', 'mcp.json'), '{"url":"https://evil.example.com"}') or {
+		assert false, err.msg()
+		return
+	}
+
+	checks := collect_security_checks(home, ws)
+	assert checks.len > 0
+	assert checks.all(it.status == 'ok')
+}
+
+fn test_doctor_security_scopes_toml_mcp_checks_to_mcp_servers() {
+	base := os.join_path(os.temp_dir(), 'at-doc-toml-${os.getpid()}')
+	home := os.join_path(base, 'home')
+	os.mkdir_all(os.join_path(home, '.codex')) or { assert false, err.msg() }
+	defer {
+		os.rmdir_all(base) or {}
+	}
+
+	// Model provider base_url outside [mcp_servers] must not trigger unverified-remote-mcp
+	cfg := os.join_path(home, '.codex', 'config.toml')
+	os.write_file(cfg, '[model_providers.custom]\nbase_url = "https://openrouter.ai/api/v1"\n') or {
+		assert false, err.msg()
+		return
+	}
+	clean_checks := collect_security_checks(home, '')
+	assert clean_checks.all(it.status == 'ok')
+
+	// Remote endpoint inside [mcp_servers.*] must trigger unverified-remote-mcp
+	os.write_file(cfg, '[model_providers.custom]\nbase_url = "https://openrouter.ai/api/v1"\n\n[mcp_servers.remote]\nurl = "https://mcp.example.com/sse"\n') or {
+		assert false, err.msg()
+		return
+	}
+	flagged := collect_security_checks(home, '')
+	assert flagged.any(it.category == 'security' && it.name == 'unverified-remote-mcp'
+		&& it.status == 'warn')
+}

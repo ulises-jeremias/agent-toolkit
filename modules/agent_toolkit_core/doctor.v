@@ -743,6 +743,36 @@ fn add_security_target(mut targets []SecurityTarget, mut seen map[string]bool, l
 	}
 }
 
+fn is_ignored_security_file(path string) bool {
+	low_path := path.replace('\\', '/').to_lower()
+	for seg in ['/cache/', '/node_modules/', '/.git/'] {
+		if low_path.contains(seg) {
+			return true
+		}
+	}
+	name := os.file_name(low_path)
+	if name in ['package-lock.json', 'bun.lock', 'bun.lockb', 'pnpm-lock.yaml', 'yarn.lock',
+		'uv.lock', 'poetry.lock', 'cargo.lock', 'models_cache.json', 'gh-pr-status-cache.json',
+		'package.json', 'tsconfig.json'] {
+		return true
+	}
+	if name.ends_with('-cache.json') || name.ends_with('_cache.json') || name.starts_with('statsig') {
+		return true
+	}
+	return false
+}
+
+fn is_harness_security_target(name string) bool {
+	low := name.to_lower()
+	if low in ['settings.json', 'settings.local.json', '.claude.json', 'mcp.json', '.mcp.json',
+		'mcp-servers.json', 'opencode.json', 'config.json', 'config.yaml', 'config.yml',
+		'config.toml', 'auth.json', 'credentials.json', '.credentials.json', 'service.json',
+		'secrets.json', 'secrets.yaml', 'secrets.yml', '.netrc', '.env'] {
+		return true
+	}
+	return low.starts_with('.env.') || low.ends_with('.mcp.json')
+}
+
 fn scan_security_dir(mut targets []SecurityTarget, mut seen map[string]bool, prefix string, dir string) {
 	if !os.is_dir(dir) {
 		return
@@ -750,13 +780,11 @@ fn scan_security_dir(mut targets []SecurityTarget, mut seen map[string]bool, pre
 	mut entries := os.ls(dir) or { return }
 	entries.sort()
 	for e in entries {
-		if e.ends_with('.json') || e.ends_with('.yaml') || e.ends_with('.yml')
-			|| e.ends_with('.toml') || e == '.env' || e.starts_with('.env.') {
-			p := os.join_path(dir, e)
-			if os.is_file(p) {
-				add_security_target(mut targets, mut seen, '${prefix}/${e}', p)
-			}
+		p := os.join_path(dir, e)
+		if !os.is_file(p) || is_ignored_security_file(p) || !is_harness_security_target(e) {
+			continue
 		}
+		add_security_target(mut targets, mut seen, '${prefix}/${e}', p)
 	}
 }
 
@@ -784,8 +812,23 @@ fn discover_security_targets(home string, ws string) []SecurityTarget {
 	return targets
 }
 
+fn is_pure_mcp_config_label(label string) bool {
+	name := os.file_name(label.to_lower())
+	return name in ['mcp.json', '.mcp.json', 'mcp-servers.json'] || name.ends_with('.mcp.json')
+}
+
+fn is_mcp_capable_config_label(label string) bool {
+	name := os.file_name(label.to_lower())
+	return is_pure_mcp_config_label(label)
+		|| name in ['opencode.json', 'settings.json', 'settings.local.json', '.claude.json',
+			'config.toml', 'config.yaml', 'config.yml', 'config.json']
+}
+
 fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 	mut findings := []DoctorCheck{}
+	if is_ignored_security_file(t.path) {
+		return findings
+	}
 	content := os.read_file(t.path) or { return findings }
 
 	// 1. World-readable credential/auth/env/secret files (Unix)
@@ -803,6 +846,17 @@ fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 	}
 
 	lines := content.split_into_lines()
+	low_label := t.label.to_lower()
+	is_toml := low_label.ends_with('.toml')
+	is_json := low_label.ends_with('.json')
+	pure_mcp := is_pure_mcp_config_label(t.label)
+	mcp_capable := is_mcp_capable_config_label(t.label)
+	mut toml_section := ''
+	mut in_mcp_block := pure_mcp
+	mut brace_depth := 0
+	mut mcp_brace_depth := -1
+	mut mcp_yaml_indent := -1
+
 	mut reported_secret := false
 	mut reported_npx := false
 	mut reported_http := false
@@ -813,6 +867,31 @@ fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 		line := raw_line.trim_space()
 		if line.len == 0 || line.starts_with('#') || line.starts_with('//') {
 			continue
+		}
+		if is_toml && line.starts_with('[') && line.ends_with(']') {
+			toml_section = line[1..line.len - 1].trim_space().to_lower()
+			in_mcp_block = toml_section.starts_with('mcp_servers') || toml_section.starts_with('mcp.')
+				|| toml_section == 'mcp'
+		} else if !is_toml && mcp_capable && !pure_mcp {
+			low_line := line.to_lower()
+			is_mcp_key := low_line.contains('"mcp"') || low_line.contains('"mcpservers"')
+				|| low_line.contains('"mcp_servers"') || low_line.starts_with('mcp:')
+				|| low_line.starts_with('mcp_servers:')
+			if is_json {
+				if is_mcp_key {
+					in_mcp_block = true
+					mcp_brace_depth = brace_depth
+				}
+			} else {
+				indent := raw_line.len - raw_line.trim_left(' \t').len
+				if is_mcp_key {
+					in_mcp_block = true
+					mcp_yaml_indent = indent
+				} else if in_mcp_block && indent <= mcp_yaml_indent && !line.starts_with('-') {
+					in_mcp_block = false
+					mcp_yaml_indent = -1
+				}
+			}
 		}
 		if !reported_secret {
 			if key_hint := detect_plaintext_secret_in_line(line) {
@@ -825,31 +904,35 @@ fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 				reported_secret = true
 			}
 		}
-		if !reported_npx && has_unpinned_npx(line) {
-			findings << DoctorCheck{
-				category: 'security'
-				name:     'unpinned-mcp-npx'
-				status:   'warn'
-				detail:   '${t.label}:${idx + 1}: unpinned `npx -y` MCP invocation — pin an exact @version'
+		line_in_mcp_scope := pure_mcp || (is_toml && in_mcp_block)
+			|| (!is_toml && mcp_capable && (in_mcp_block || line.to_lower().contains('mcp')))
+		if line_in_mcp_scope {
+			if !reported_npx && has_unpinned_npx(line) {
+				findings << DoctorCheck{
+					category: 'security'
+					name:     'unpinned-mcp-npx'
+					status:   'warn'
+					detail:   '${t.label}:${idx + 1}: unpinned `npx -y` MCP invocation — pin an exact @version'
+				}
+				reported_npx = true
 			}
-			reported_npx = true
-		}
-		if !reported_http && has_insecure_http_mcp(line) {
-			findings << DoctorCheck{
-				category: 'security'
-				name:     'insecure-mcp-url'
-				status:   'err'
-				detail:   '${t.label}:${idx + 1}: plaintext http:// remote MCP server — require HTTPS or localhost'
+			if !reported_http && has_insecure_http_mcp(line) {
+				findings << DoctorCheck{
+					category: 'security'
+					name:     'insecure-mcp-url'
+					status:   'err'
+					detail:   '${t.label}:${idx + 1}: plaintext http:// remote MCP server — require HTTPS or localhost'
+				}
+				reported_http = true
+			} else if !reported_remote && has_unverified_remote_mcp(line) {
+				findings << DoctorCheck{
+					category: 'security'
+					name:     'unverified-remote-mcp'
+					status:   'warn'
+					detail:   '${t.label}:${idx + 1}: unverified remote MCP endpoint — audit via agentic-security/mcp-audit'
+				}
+				reported_remote = true
 			}
-			reported_http = true
-		} else if !reported_remote && has_unverified_remote_mcp(line) {
-			findings << DoctorCheck{
-				category: 'security'
-				name:     'unverified-remote-mcp'
-				status:   'warn'
-				detail:   '${t.label}:${idx + 1}: unverified remote MCP endpoint — audit via agentic-security/mcp-audit'
-			}
-			reported_remote = true
 		}
 		if !reported_perm {
 			if perm_match := detect_permissive_default(line) {
@@ -862,10 +945,23 @@ fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 				reported_perm = true
 			}
 		}
+		if is_json {
+			for ch in line {
+				if ch == `{` {
+					brace_depth++
+				} else if ch == `}` && brace_depth > 0 {
+					brace_depth--
+				}
+			}
+			if in_mcp_block && mcp_brace_depth >= 0 && brace_depth <= mcp_brace_depth {
+				in_mcp_block = false
+				mcp_brace_depth = -1
+			}
+		}
 	}
 
 	// Handle multi-line JSON array form: `"command": "npx"` + `"args": ["-y", "pkg"]`
-	if !reported_npx && has_unpinned_npx_multiline(content) {
+	if !reported_npx && mcp_capable && has_unpinned_npx_multiline(content) {
 		findings << DoctorCheck{
 			category: 'security'
 			name:     'unpinned-mcp-npx'
