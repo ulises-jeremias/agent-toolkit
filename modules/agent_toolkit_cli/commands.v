@@ -585,6 +585,11 @@ fn loop_flags() []cli.Flag {
 		},
 		cli.Flag{
 			flag: .string
+			name: 'advisor-gate'
+			description: 'Escalate to a distinct-vendor orchestrator advisor (architecture|stuck|security|review|irreversible)'
+		},
+		cli.Flag{
+			flag: .string
 			name: 'pack'
 			description: 'Pack name'
 		},

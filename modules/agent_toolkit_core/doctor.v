@@ -1,6 +1,7 @@
 module agent_toolkit_core
 
 import os
+import x.json2
 
 // DoctorOptions configures doctor (default read-only; --fix is opt-in).
 pub struct DoctorOptions {
@@ -872,6 +873,17 @@ fn inspect_security_target(t SecurityTarget) []DoctorCheck {
 			detail:   '${t.label}: unpinned `npx -y` MCP server args — pin an exact @version'
 		}
 	}
+	// Handle nested/minified JSON secrets regardless of formatting (`{"env":{"SERVICE_API_KEY":"..."}}`)
+	if !reported_secret && t.label.to_lower().ends_with('.json') {
+		if key_hint := detect_plaintext_secret_in_json(content) {
+			findings << DoctorCheck{
+				category: 'security'
+				name:     'plaintext-secret'
+				status:   'err'
+				detail:   '${t.label}: plaintext JSON credential (${key_hint}) — move to environment variable or secret manager'
+			}
+		}
+	}
 	return findings
 }
 
@@ -914,6 +926,52 @@ fn is_placeholder_secret_value(val string) bool {
 	return false
 }
 
+fn is_secret_key_name(key string) bool {
+	k := key.trim_space().trim('"\'').to_lower()
+	return k in ['api_key', 'apikey', 'anthropic_api_key', 'openai_api_key', 'github_token',
+		'gh_token', 'access_token', 'auth_token', 'oauth_token', 'bearer_token', 'client_secret',
+		'secret_key', 'private_key', 'password', 'passwd', 'token']
+		|| k.ends_with('_api_key') || k.ends_with('_secret') || k.ends_with('_token')
+		|| k.ends_with('_password')
+}
+
+fn detect_plaintext_secret_in_json(content string) ?string {
+	decoded := json2.decode[json2.Any](content) or { return none }
+	return inspect_json_any_for_secret(decoded, '')
+}
+
+fn inspect_json_any_for_secret(val json2.Any, key_name string) ?string {
+	if val is map[string]json2.Any {
+		for k, v in val {
+			if found := inspect_json_any_for_secret(v, k) {
+				return found
+			}
+		}
+		return none
+	}
+	if val is []json2.Any {
+		for item in val {
+			if found := inspect_json_any_for_secret(item, key_name) {
+				return found
+			}
+		}
+		return none
+	}
+	if val is string {
+		s := val
+		for p in ['sk-ant-', 'sk-proj-', 'sk-live-', 'ghp_', 'gho_', 'github_pat_', 'glpat-',
+			'xoxb-', 'xoxp-', 'AKIA', 'AIza'] {
+			if s.contains(p) {
+				return 'token prefix ${p}*'
+			}
+		}
+		if key_name.len > 0 && is_secret_key_name(key_name) && !is_placeholder_secret_value(s) {
+			return key_name.to_lower()
+		}
+	}
+	return none
+}
+
 fn detect_plaintext_secret_in_line(line string) ?string {
 	prefixes := ['sk-ant-', 'sk-proj-', 'sk-live-', 'ghp_', 'gho_', 'github_pat_', 'glpat-', 'xoxb-',
 		'xoxp-', 'AKIA', 'AIza']
@@ -934,12 +992,7 @@ fn detect_plaintext_secret_in_line(line string) ?string {
 	}
 	key_raw := line[..sep_idx].trim_space().trim('"\'').to_lower()
 	val_raw := line[sep_idx + 1..].trim_space().trim(',')
-	is_secret_key := key_raw in ['api_key', 'apikey', 'anthropic_api_key', 'openai_api_key',
-		'github_token', 'gh_token', 'access_token', 'auth_token', 'oauth_token', 'bearer_token',
-		'client_secret', 'secret_key', 'private_key', 'password', 'passwd', 'token']
-		|| key_raw.ends_with('_api_key') || key_raw.ends_with('_secret')
-		|| key_raw.ends_with('_token') || key_raw.ends_with('_password')
-	if !is_secret_key {
+	if !is_secret_key_name(key_raw) {
 		return none
 	}
 	if is_placeholder_secret_value(val_raw) {

@@ -208,7 +208,7 @@ commands:
     stdout: human / JSON
     stderr: errors
     exit_codes: {success: 0, usage: 2}
-    flags: ["--runner", "--model", "--model-tier", "--effort", "--workflow", "init", "run", "status", "audit", "cost", "schedule", "sync", "list", "ls", "templates"]
+    flags: ["--runner", "--model", "--model-tier", "--effort", "--advisor-gate", "--workflow", "init", "run", "status", "audit", "cost", "schedule", "sync", "list", "ls", "templates"]
     env: ["AGENT_TOOLKIT_LOOP_RUNNER", "AGENT_TOOLKIT_LOOP_MODEL", "AGENT_TOOLKIT_MODEL_TIER", "AGENT_TOOLKIT_LOOP_EFFORT", "AGENT_TOOLKIT_WORKSPACE", "HARNESS_DIR", "AGENT_TOOLKIT_ROOT", "AI_WORKSPACE"]
     effects: {filesystem: workspace-writes, network: optional, processes: spawn-runners}
     platform_notes: ["runner availability varies"]

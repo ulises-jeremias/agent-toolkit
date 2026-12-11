@@ -31,7 +31,7 @@ _Generated from docs/compatibility/cli-contract.yaml — do not hand-edit._
 | `devcompanion` | Background job queue + LLM policy status | `queue` `run-once` `status` `done` `sync-todos` `llm-status` | `write:dc` |
 | `insights` | AI tool usage insights — opencode, cursor, claude, windsurf, copilot, codex, all | `opencode` `cursor` `claude` `windsurf` `copilot` `codex` `all` `--days` `--output` `--no-llm` `--json` | `read:*` |
 | `inventory` | List skills, agents, and products | `--json` | `read:*` |
-| `loop` | Loop engineering (init, run, status, audit, cost, schedule, sync, list, templates) | `--runner` `--model` `--model-tier` `--effort` `--workflow` `init` `run` `status` `audit` `cost` `schedule` `sync` `list` `ls` `templates` | `write:loops` |
+| `loop` | Loop engineering (init, run, status, audit, cost, schedule, sync, list, templates) | `--runner` `--model` `--model-tier` `--effort` `--advisor-gate` `--workflow` `init` `run` `status` `audit` `cost` `schedule` `sync` `list` `ls` `templates` | `write:loops` |
 | `matrix` | Platform capability matrix | `--json` | `read:*` |
 | `memory` | Knowledge base (add, search, inject, review, todo) | `add` `search` `timeline` `inject` `review` `todo` `--compact` `--layer` `--limit` | `write:memory` |
 | `project` | Project index and scaffolding (init, clone, list, add, remove, scan) | `init` `clone` `list` `add` `remove` `scan` `OWNER/REPO` | `write:projects` |

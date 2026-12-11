@@ -437,20 +437,32 @@ fn sanitize_memory_text(raw string) string {
 }
 
 fn redact_private_blocks(raw string) string {
-	mut out := raw
-	for {
-		low := out.to_lower()
-		start := low.index('<private>') or { break }
-		after := start + '<private>'.len
-		rel_end := low[after..].index('</private>') or {
-			// Unclosed <private> redacts to end of string so private text cannot leak.
-			out = out[..start] + '[REDACTED:private]'
-			break
+	open_tag := '<private>'
+	close_tag := '</private>'
+	mut out := []u8{cap: raw.len}
+	low := raw.to_lower()
+	mut i := 0
+	mut depth := 0
+	for i < raw.len {
+		if i + open_tag.len <= raw.len && low[i..i + open_tag.len] == open_tag {
+			if depth == 0 {
+				out << '[REDACTED:private]'.bytes()
+			}
+			depth++
+			i += open_tag.len
+			continue
 		}
-		end := after + rel_end + '</private>'.len
-		out = out[..start] + '[REDACTED:private]' + out[end..]
+		if depth > 0 && i + close_tag.len <= raw.len && low[i..i + close_tag.len] == close_tag {
+			depth--
+			i += close_tag.len
+			continue
+		}
+		if depth == 0 {
+			out << raw[i]
+		}
+		i++
 	}
-	return out
+	return out.bytestr()
 }
 
 fn is_token_char(c u8) bool {
@@ -510,7 +522,8 @@ fn memory_inject(knowledge string) MemoryReport {
 	mut has_output := false
 	todos_path := os.join_path(knowledge, 'todos', 'pending.md')
 	if os.is_file(todos_path) {
-		content := os.read_file(todos_path) or { '' }
+		raw_todos := os.read_file(todos_path) or { '' }
+		content := sanitize_memory_text(raw_todos)
 		mut unchecked := []string{}
 		for line in content.split_into_lines() {
 			if line.starts_with('- [ ]') {
@@ -530,7 +543,8 @@ fn memory_inject(knowledge string) MemoryReport {
 	}
 	learnings_path := os.join_path(knowledge, 'learnings', 'general.md')
 	if os.is_file(learnings_path) {
-		content := os.read_file(learnings_path) or { '' }
+		raw_learnings := os.read_file(learnings_path) or { '' }
+		content := sanitize_memory_text(raw_learnings)
 		mut rows := []string{}
 		for line in content.split_into_lines() {
 			if line.starts_with('| ') && line.len > 6 && line[2].is_digit() {

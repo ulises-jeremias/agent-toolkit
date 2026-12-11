@@ -170,3 +170,20 @@ fn test_doctor_security_passes_clean_pinned_configs() {
 	assert checks.len > 0
 	assert checks.all(it.status == 'ok')
 }
+
+fn test_doctor_security_detects_nested_minified_json_secret() {
+	base := os.join_path(os.temp_dir(), 'at-doc-nested-${os.getpid()}')
+	home := os.join_path(base, 'home')
+	os.mkdir_all(os.join_path(home, '.claude')) or { assert false, err.msg() }
+	defer {
+		os.rmdir_all(base) or {}
+	}
+	os.write_file(os.join_path(home, '.claude', 'settings.json'), '{"env":{"SERVICE_API_KEY":"prod_secret_token_987654"}}') or {
+		assert false, err.msg()
+		return
+	}
+	checks := collect_security_checks(home, '')
+	assert checks.any(it.category == 'security' && it.name == 'plaintext-secret' && it.status == 'err'
+		&& it.detail.contains('service_api_key'))
+	assert !checks.any(it.detail.contains('prod_secret_token_987654'))
+}

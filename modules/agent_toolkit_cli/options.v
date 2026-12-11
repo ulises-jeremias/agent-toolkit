@@ -770,6 +770,7 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 	mut model := ''
 	mut model_tier := ''
 	mut effort := ''
+	mut advisor_gate := ''
 	mut pack := ''
 	mut workflow_path := ''
 	mut no_llm := false
@@ -821,7 +822,7 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 			i++
 			continue
 		}
-		if a in ['--name', '--runner', '--model', '--model-tier', '--effort', '--pack', '--workflow', '--workspace', '--cron', '--platform'] {
+		if a in ['--name', '--runner', '--model', '--model-tier', '--effort', '--advisor-gate', '--pack', '--workflow', '--workspace', '--cron', '--platform'] {
 			if i + 1 >= args.len {
 				return error('${a} requires an argument')
 			}
@@ -841,6 +842,9 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 				}
 				'--effort' {
 					effort = val
+				}
+				'--advisor-gate' {
+					advisor_gate = val
 				}
 				'--pack' {
 					pack = val
@@ -884,6 +888,11 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 		}
 		if a.starts_with('--effort=') {
 			effort = a.all_after('=')
+			i++
+			continue
+		}
+		if a.starts_with('--advisor-gate=') {
+			advisor_gate = a.all_after('=')
 			i++
 			continue
 		}
@@ -940,6 +949,7 @@ fn parse_loop_options(args []string) !agent_toolkit_core.LoopOptions {
 		model: model
 		model_tier: model_tier
 		effort: effort
+		advisor_gate: advisor_gate
 		pack: pack
 		workflow_path: workflow_path
 		no_llm: no_llm

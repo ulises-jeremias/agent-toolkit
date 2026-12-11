@@ -261,11 +261,12 @@ fn test_update_help_has_examples() {
 
 fn test_parse_loop_options_model_tier_and_workflow() {
 	opts := parse_loop_options(['run', 'daily-triage', '--model-tier', 'economy', '--effort',
-		'low', '--workflow', 'WORKFLOW.md']) or { panic(err.msg()) }
+		'low', '--advisor-gate', 'architecture', '--workflow', 'WORKFLOW.md']) or { panic(err.msg()) }
 	assert opts.subcommand == 'run'
 	assert opts.name == 'daily-triage'
 	assert opts.model_tier == 'economy'
 	assert opts.effort == 'low'
+	assert opts.advisor_gate == 'architecture'
 	assert opts.workflow_path == 'WORKFLOW.md'
 
 	opts_eq := parse_loop_options(['run', 'workflow', '--model-tier=orchestrator', '--workflow=./WORKFLOW.md']) or {

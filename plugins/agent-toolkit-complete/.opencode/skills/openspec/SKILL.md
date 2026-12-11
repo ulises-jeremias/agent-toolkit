@@ -77,7 +77,7 @@ Before modifying existing modules:
 
 Run `/analyze` after drafting plans/tasks and again after implementation before marking work complete:
 
-1. **Do not mutate files during `/analyze`.** Inspect `proposal.md`, delta `spec.md`, `tasks.md`, and the actual git diff (`git diff --name-only` and changed symbols).
+1. **Do not mutate files during `/analyze`.** Inspect `proposal.md`, delta `spec.md`, `tasks.md`, and all repository changes relative to the target branch merge-base: committed branch diffs (`git diff --name-only "$(git merge-base HEAD <base>)"..HEAD`), staged changes (`git diff --cached --name-only`), unstaged edits (`git diff --name-only`), and untracked files (`git ls-files --others --exclude-standard`).
 2. **Check four drift classes:**
    - **Coverage gap**: requirement or scenario in `ADDED`/`MODIFIED` with no corresponding task, code change, or automated test.
    - **Undocumented scope (gold-plating)**: modified files or public functions absent from `proposal.md` or delta `spec.md`.

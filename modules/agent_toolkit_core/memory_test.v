@@ -236,4 +236,25 @@ fn test_memory_redacts_private_blocks_and_secrets_and_progressive_layers() {
 	assert full.ok, full.message
 	assert full.data['layer'] == 'full'
 	assert full.message.contains('Verify staging deploy metrics')
+
+	// Nested <private> blocks redact outer span while preserving public text between blocks
+	nested := sanitize_memory_content('pub1 <private>outer <private>inner</private> outer-secret</private> pub2 <private>second</private>')
+	assert !nested.contains('inner')
+	assert !nested.contains('outer-secret')
+	assert !nested.contains('second')
+	assert nested == 'pub1 [REDACTED:private] pub2 [REDACTED:private]'
+
+	// Multi-line <private> block in pending.md must be stripped before memory_inject selects todo rows
+	todos_path := os.join_path(base, 'knowledge', 'todos', 'pending.md')
+	os.write_file(todos_path, '# Pending Todos\n\n<private>\n- [ ] confidential-note\n</private>\n- [ ] public-note\n') or {
+		assert false, err.msg()
+		return
+	}
+	inj := run_memory(MemoryOptions{
+		subcommand: 'inject'
+		workspace_path: base
+	})
+	assert inj.ok
+	assert !inj.message.contains('confidential-note')
+	assert inj.message.contains('public-note')
 }

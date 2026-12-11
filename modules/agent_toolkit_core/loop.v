@@ -17,6 +17,7 @@ pub:
 	model          string
 	model_tier     string
 	effort         string
+	advisor_gate   string
 	pack           string
 	workflow_path  string
 	no_llm         bool
@@ -502,15 +503,38 @@ fn loop_run(ws string, opts LoopOptions) LoopReport {
 		runner_name = sel
 		runner_note = note
 	}
-	if runner_name != 'skeleton' {
-		route := resolve_loop_model_route(ws, loop_name, meta, runner_name, opts.model_tier, opts.model, opts.effort)
-		return run_loop_llm(ws, loop_name, meta, loop_dir, rid, run_dir, runs_today, escalations, wall, runner_name, runner_note, route.model, route.effort, route.model_tier, route.source)
+	mut eff_runner := runner_name
+	mut route := resolve_loop_model_route(ws, loop_name, meta, eff_runner, opts.model_tier, opts.model, opts.effort)
+	mut advisor_note := ''
+	if opts.advisor_gate.trim_space().len > 0 {
+		adv := resolve_advisor_route(ws, loop_name, meta, eff_runner, opts.model_tier, opts.model, opts.effort, opts.advisor_gate)
+		if adv.escalated {
+			eff_runner = adv.advisor_runner
+			route = ModelRouteDecision{
+				model_tier: adv.advisor_tier
+				runner:     adv.advisor_runner
+				model:      adv.advisor_model
+				effort:     adv.advisor_effort
+				source:     'advisor:${adv.gate}'
+			}
+			advisor_note = 'advisor-escalation: gate=${adv.gate} ${adv.base_family}->${adv.advisor_family} runner=${adv.advisor_runner} model=${adv.advisor_model} effort=${adv.advisor_effort}'
+		} else {
+			advisor_note = 'advisor-escalation: skipped (${adv.reason})'
+		}
 	}
-	route := resolve_loop_model_route(ws, loop_name, meta, runner_name, opts.model_tier, opts.model, opts.effort)
+	if eff_runner != 'skeleton' {
+		if advisor_note != '' {
+			runner_note = if runner_note != '' { '${runner_note}; ${advisor_note}' } else { advisor_note }
+		}
+		return run_loop_llm(ws, loop_name, meta, loop_dir, rid, run_dir, runs_today, escalations, wall, eff_runner, runner_note, route.model, route.effort, route.model_tier, route.source)
+	}
 	lines << '[loop] Running ${loop_name} (tier=${meta.tier} cadence=${meta.cadence})'
 	lines << '[loop] ADR-020 process-per-run; skeleton fail-closed without ProcessService stdin'
 	if route.model_tier != '' {
 		lines << '[loop] model-routing: tier=${route.model_tier} effort=${route.effort} source=${route.source}'
+	}
+	if advisor_note != '' {
+		lines << '[loop] ${advisor_note}'
 	}
 	if runner_note != '' {
 		lines << '[loop] ${runner_note}'
