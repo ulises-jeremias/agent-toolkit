@@ -1,6 +1,6 @@
 version: 1
 generated: true
-count: 125
+count: 126
 skills:
   - id: accessibility/review
     name: review
@@ -591,6 +591,11 @@ skills:
     name: x-integration
     domain: social
     description: 'Guided X (Twitter) API v2 and xurl MCP integration with Pay-Per-Use cost estimation, OS keychain credential handling, strict account verification, and Draft-Only fallback. Use when configuring X acces'
+    stability: stable
+  - id: social/youtube-publishing
+    name: youtube-publishing
+    domain: social
+    description: 'Official YouTube Data API v3 publishing integration with OAuth 2.0 PKCE / OS keychain storage, unverified-app private lock diagnostics, 10,000 units/day quota estimation (1,600-unit videos.insert), re'
     stability: stable
   - id: tooling/chrome-devtools
     name: chrome-devtools

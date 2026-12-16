@@ -147,7 +147,8 @@
       "editorial-brand",
       "growth-analytics",
       "social-studio",
-      "x-integration"
+      "x-integration",
+      "youtube-publishing"
     ],
     "tooling": [
       "chrome-devtools",
@@ -748,6 +749,11 @@
     {
       "id": "social/x-integration",
       "name": "x-integration",
+      "domain": "social"
+    },
+    {
+      "id": "social/youtube-publishing",
+      "name": "youtube-publishing",
       "domain": "social"
     },
     {

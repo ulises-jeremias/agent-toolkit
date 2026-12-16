@@ -17,6 +17,15 @@ Follow the `x-integration` skill instructions for {{args}}.
 """
 
 [[commands]]
+name = "youtube_publishing"
+description = "social/youtube-publishing"
+prompt = """
+Follow the `youtube-publishing` skill instructions for {{args}}.
+
+@{skills/youtube-publishing/SKILL.md}
+"""
+
+[[commands]]
 name = "editorial_brand"
 description = "social/editorial-brand"
 prompt = """

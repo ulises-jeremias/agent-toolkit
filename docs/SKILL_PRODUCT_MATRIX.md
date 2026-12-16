@@ -2,7 +2,7 @@
 
 > Generated from `distributions/products.yaml` — do not hand-edit. Run `./scripts/generate-skill-matrix.vsh` to regenerate, or `./scripts/generate-skill-matrix.vsh --check` in CI.
 
-_Generated from 7 products × 125 skills × 25 agents._
+_Generated from 7 products × 126 skills × 25 agents._
 
 ## Products and targets
 
@@ -12,9 +12,9 @@ _Generated from 7 products × 125 skills × 25 agents._
 | `agent-toolkit-agents` | stable | claude-code, cursor | 0 | 18 |
 | `agent-toolkit-forge` | stable | claude-code, cursor | 9 | 0 |
 | `agent-toolkit-craft` | stable | claude-code, cursor | 5 | 0 |
-| `agent-toolkit-complete` | experimental | — | 125 | 25 |
+| `agent-toolkit-complete` | experimental | — | 126 | 25 |
 | `agent-toolkit-creative-studio` | experimental | claude-code, cursor, executables, requires, security | 11 | 6 |
-| `agent-toolkit-social-studio` | experimental | claude-code, cursor, executables, requires, security | 5 | 1 |
+| `agent-toolkit-social-studio` | experimental | claude-code, cursor, executables, requires, security | 6 | 1 |
 
 ## Skills → Products
 
@@ -138,6 +138,7 @@ _Generated from 7 products × 125 skills × 25 agents._
 | `social/growth-analytics` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
 | `social/social-studio` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
 | `social/x-integration` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
+| `social/youtube-publishing` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
 | `tooling/chrome-devtools` | `agent-toolkit-complete` | — |
 | `tooling/cli-for-agents` | `agent-toolkit-complete` | — |
 | `tooling/herdr` | `agent-toolkit-complete` | — |

@@ -99,9 +99,11 @@ able to reopen `project.json` and continue via `creative_project.py resume`.
 | Launch/promo video from a website | `content-production` → `design/brag` | Hyperframes via brag |
 | Verify any output | `media-qa` | ffprobe + objective checks |
 
-A single agent can run a simple workflow end to end. Specialist agents
-(`creative-director`, `video-editor`, `motion-designer`, `audio-engineer`,
-`visual-designer`, `media-qa-reviewer`) are an enhancement, not a requirement.
+A single agent can run a simple workflow end to end. Choose the topology matching the request:
+- `single_direct` for deterministic single-step transforms (image conversion, `ffprobe`, audio `loudnorm` / `prepare-audio`) — execute directly without spawning subagents, worktrees, or team ceremony.
+- `sequential_pipeline` or `dynamic_team` for multi-stage trailers, compositing, and QA, binding subagents to the project's `permission_scope` (`schemas/project.schema.json`) and surfacing render/QA approvals into unified Attention (`schemas/attention.schema.json`).
+
+Specialist agents (`creative-director`, `video-editor`, `motion-designer`, `audio-engineer`, `visual-designer`, `media-qa-reviewer`) are optional enhancements; proven ephemeral specialists can be promoted to durable People (`people/<id>.json`) via `POST /v1/people/promote-ephemeral`.
 
 ## Hard rules
 

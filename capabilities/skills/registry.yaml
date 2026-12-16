@@ -3,7 +3,7 @@
 # Do not hand-edit counts; validate with: python3 scripts/validate-skill-capability.py --check
 # Schema: schemas/skill-capability-registry.schema.json
 version: 1
-count: 125
+count: 126
 generated: true
 skills:
 - id: accessibility/review
@@ -4073,3 +4073,34 @@ skills:
   - community-manager
   specialist_justified: true
   contraindications: Consumer X subscriptions do not include X Developer API v2 access; never guess account identity or run non-API scraping.
+- id: social/youtube-publishing
+  domain: social
+  purpose: Official YouTube Data API v3 publishing integration with OAuth 2.0 PKCE / OS keychain storage, unverified-app private lock diagnostics, 10,000 units/day quota estimation (1,600-unit videos.insert), resumable upload checkpoints, TOCTOU revision hashing, and Draft-Only fallback.
+  origin: first-party
+  holistic_owner: platform-engineer
+  role: ops
+  context_cost: medium
+  network_required: true
+  mcp_required: []
+  requires: []
+  triggers:
+  - youtube publishing
+  - youtube upload
+  - youtube data api
+  - youtube quota
+  - youtube captions
+  overlap: []
+  complementary:
+  - social/social-studio
+  - social/campaign-ops
+  - creative/creative-studio
+  prerequisites: []
+  follow_ups:
+  - social/campaign-ops
+  - social/growth-analytics
+  secondary_owners:
+  - security-engineer
+  specialist_agents:
+  - community-manager
+  specialist_justified: true
+  contraindications: Never exceed daily 10,000 YouTube quota without pre-flight approval; never bypass unverified-OAuth private lock disclosure or revision-bound approval re-hash.

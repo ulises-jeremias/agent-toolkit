@@ -42,14 +42,15 @@ public-source allowlist.
 | Need | Skill | Primary Helper |
 |------|-------|----------------|
 | X auth, cost, API v2 / Draft-Only | `social/x-integration` | `xurl` + `estimate-x-cost` |
+| YouTube resumable upload, quota, OAuth | `social/youtube-publishing` | Data API v3 + `estimate-youtube-quota` |
 | Brand voice, no em-dash, no AI hype | `social/editorial-brand` | `lint-copy` |
-| Calendar, Review Inbox, idempotency | `social/campaign-ops` | Review Inbox + handoffs |
-| Direct metrics vs estimates, A/B | `social/growth-analytics` | Experiment log |
+| Calendar, Review Inbox, idempotency | `social/campaign-ops` | Attention feed + `approval-hash` |
+| Direct metrics vs estimates, A/B | `social/growth-analytics` | Experiment log + `wrap-feedback` |
 
 ## Pre-Flight Checklist
 
-- Confirm active `intent` (`schemas/intent.schema.json`) and `social-brand`
-  (`schemas/social-brand.schema.json`).
+- Confirm active `project` (`schemas/project.schema.json`), `intent` (`schemas/intent.schema.json`), and `social-brand` (`schemas/social-brand.schema.json`).
 - Verify candidate repos pass `filter-sources` against `public_source_allowlist`.
 - Run `lint-copy` on every draft (zero `—`, zero `--`, zero AI hype, grounded claims).
-- Route every outbound item through the Review Inbox before any live dispatch.
+- Wrap external mentions and comments via `wrap-feedback` / `wrap-untrusted` (`proposal_only: true`, schema `schemas/feedback-item.schema.json`).
+- Route every outbound item through unified Attention (`schemas/attention.schema.json`) with TOCTOU `approval_revision_hash` before any live dispatch.

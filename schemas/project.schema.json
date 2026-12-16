@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-toolkit/project@1",
+  "title": "Agent Toolkit Universal Project",
+  "description": "Zero-git-assumption universal project model supporting 0+ repositories, local directories, websites, brand/social accounts, knowledge paths, goals, intents, People bindings, public visibility, and cross-project privacy confinement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "id",
+    "name",
+    "kind",
+    "repositories",
+    "directories",
+    "public_visibility",
+    "social_enabled",
+    "permission_scope"
+  ],
+  "properties": {
+    "spec": {
+      "const": "agent-toolkit/project@1"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\x00-\\x1f\\x7f]{1,128}$"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "engineering",
+        "creative",
+        "research",
+        "product",
+        "multidisciplinary"
+      ]
+    },
+    "parent_project_id": {
+      "oneOf": [
+        { "$ref": "#/$defs/id" },
+        { "type": "null" }
+      ]
+    },
+    "repositories": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/repositoryRef"
+      }
+    },
+    "directories": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/directoryRef"
+      }
+    },
+    "websites": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://"
+      }
+    },
+    "brand_id": {
+      "oneOf": [
+        { "$ref": "#/$defs/id" },
+        { "type": "null" }
+      ]
+    },
+    "social_accounts": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/socialAccount"
+      }
+    },
+    "knowledge_paths": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/safePath"
+      }
+    },
+    "goal_ids": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "intent_ids": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "person_ids": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "public_visibility": {
+      "type": "string",
+      "enum": ["public", "private", "unlisted"]
+    },
+    "social_enabled": {
+      "type": "boolean"
+    },
+    "public_brand": {
+      "type": "boolean",
+      "default": false
+    },
+    "permission_scope": {
+      "$ref": "#/$defs/permissionScope"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null"]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "public_visibility": { "const": "private" }
+        },
+        "required": ["public_visibility"]
+      },
+      "then": {
+        "properties": {
+          "social_enabled": { "const": false }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?!\\.\\.?$)[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "safePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?!.*\\x00)(?!.*(?:^|/)[.][.](?:/|$)).+$"
+    },
+    "repositoryRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "path"],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+        },
+        "path": { "$ref": "#/$defs/safePath" },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "enum": ["primary", "companion", "benchmark", "website", "docs", "mirror"]
+        }
+      }
+    },
+    "directoryRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "role"],
+      "properties": {
+        "path": { "$ref": "#/$defs/safePath" },
+        "role": {
+          "type": "string",
+          "enum": ["workspace", "creative_media", "research", "deliverables", "knowledge", "assets"]
+        },
+        "read_only": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "socialAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "account_ref", "mode"],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+        },
+        "account_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["draft-only", "review-gated", "disabled"]
+        }
+      }
+    },
+    "permissionScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "isolate_from_private_projects",
+        "inherit_credentials_to_subagents",
+        "allowed_effects"
+      ],
+      "properties": {
+        "isolate_from_private_projects": {
+          "type": "boolean",
+          "const": true
+        },
+        "inherit_credentials_to_subagents": {
+          "type": "boolean",
+          "default": false
+        },
+        "allowed_effects": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "denied_patterns": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    }
+  }
+}

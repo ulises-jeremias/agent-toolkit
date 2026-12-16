@@ -259,6 +259,7 @@ products:
         - creative/media-qa
         - social/social-studio
         - social/x-integration
+        - social/youtube-publishing
         - social/editorial-brand
         - social/campaign-ops
         - social/growth-analytics
@@ -373,6 +374,7 @@ products:
       skills:
         - social/social-studio
         - social/x-integration
+        - social/youtube-publishing
         - social/editorial-brand
         - social/campaign-ops
         - social/growth-analytics

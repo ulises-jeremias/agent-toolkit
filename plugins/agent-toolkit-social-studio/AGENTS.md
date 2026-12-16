@@ -6,6 +6,7 @@ AI-native Social Studio: project-aware Community Manager skills and persona for 
 
 - **social-studio**: social/social-studio
 - **x-integration**: social/x-integration
+- **youtube-publishing**: social/youtube-publishing
 - **editorial-brand**: social/editorial-brand
 - **campaign-ops**: social/campaign-ops
 - **growth-analytics**: social/growth-analytics
