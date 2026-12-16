@@ -373,14 +373,14 @@ def cmd_stage(args: argparse.Namespace) -> None:
 def cmd_resume(args: argparse.Namespace) -> None:
     root = Path(args.dir).resolve()
     data = load(root)
-    problems, warnings = verify_sources(data)
+    problems, warnings = verify_sources(data, root=root)
     checkpoints = data.get("checkpoints") or []
     latest_checkpoint = checkpoints[-1] if checkpoints else None
     summary = {
         "schema": data.get("schema", 1),
-        "name": data.get("name"),
+        "name": data.get("name") or data.get("title") or root.name,
         "stage": data.get("stage", "brief"),
-        "updated": data.get("updated"),
+        "updated": data.get("updated") or data.get("updated_at") or "",
         "sources_count": len(data.get("sources", [])),
         "operations_count": len(data.get("operations", [])),
         "artifacts_count": len(data.get("artifacts", [])),
@@ -402,11 +402,35 @@ def cmd_resume(args: argparse.Namespace) -> None:
         raise SystemExit(1)
 
 
-def verify_sources(data: dict[str, Any]) -> tuple[list[str], list[str]]:
+def _resolve_source_path(
+    entry: dict[str, Any], root: Path | None
+) -> tuple[Path | None, str | None]:
+    raw_path = entry.get("path") or entry.get("rel_path")
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        return None, "source entry missing path or rel_path"
+    candidate = Path(raw_path)
+    if not candidate.is_absolute():
+        if root is None:
+            return candidate, None
+        joined = root / candidate
+        if joined.is_symlink():
+            return None, f"source is a symlink (rejected): {joined}"
+        root_resolved = root.resolve()
+        resolved = joined.resolve()
+        if resolved != root_resolved and root_resolved not in resolved.parents:
+            return None, f"source rel_path escapes project root: {raw_path}"
+        return joined, None
+    return candidate, None
+
+
+def verify_sources(data: dict[str, Any], root: Path | None = None) -> tuple[list[str], list[str]]:
     problems = []
     warnings = []
-    for s in data["sources"]:
-        p = Path(s["path"])
+    for s in data.get("sources") or []:
+        p, err = _resolve_source_path(s, root)
+        if err or p is None:
+            problems.append(err or "invalid source entry")
+            continue
         if p.is_symlink():
             problems.append(f"source is a symlink (rejected): {p}")
             continue
@@ -414,7 +438,11 @@ def verify_sources(data: dict[str, Any]) -> tuple[list[str], list[str]]:
             problems.append(f"source missing: {p}")
             continue
         st = p.stat()
-        if st.st_size != s["size"] or st.st_mtime_ns != s["mtime_ns"]:
+        expected_size = s.get("size")
+        expected_mtime = s.get("mtime_ns")
+        if (expected_size is not None and st.st_size != expected_size) or (
+            expected_mtime is not None and st.st_mtime_ns != expected_mtime
+        ):
             problems.append(f"source changed since add: {p}")
             continue
         expected_hash = s.get("sha256")
@@ -437,14 +465,14 @@ def cmd_status(args: argparse.Namespace) -> None:
     raw = load(root, auto_normalize=False)
     schema_ver = raw.get("schema", 1)
     stage = raw.get("stage", "legacy-v1")
+    name = raw.get("name") or raw.get("title") or root.name
+    updated = raw.get("updated") or raw.get("updated_at") or ""
+    print(f"project: {name}  schema: {schema_ver}  stage: {stage}  updated: {updated}")
     print(
-        f"project: {raw['name']}  schema: {schema_ver}  stage: {stage}  updated: {raw['updated']}"
+        f"sources: {len(raw.get('sources', []))}  operations: {len(raw.get('operations', []))}  "
+        f"artifacts: {len(raw.get('artifacts', []))}"
     )
-    print(
-        f"sources: {len(raw['sources'])}  operations: {len(raw['operations'])}  "
-        f"artifacts: {len(raw['artifacts'])}"
-    )
-    problems, warnings = verify_sources(raw)
+    problems, warnings = verify_sources(raw, root=root)
     for warning in warnings:
         print(f"WARN {warning}")
     if problems:

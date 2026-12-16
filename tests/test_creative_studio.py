@@ -503,3 +503,58 @@ def test_prepare_audio_16k_mono_wav_for_faster_whisper(tmp_path: Path) -> None:
     assert int(stream["sample_rate"]) == 16000
     assert int(stream["channels"]) == 1
     assert stream["codec_name"] == "pcm_s16le"
+
+
+def test_veasel_rel_path_sources_interop_and_containment(tmp_path: Path) -> None:
+    proj = tmp_path / "veasel-interop"
+    (proj / "sources").mkdir(parents=True)
+    clip = proj / "sources" / "clip.mp4"
+    clip.write_bytes(b"veasel-creative-source-bytes")
+    st = clip.stat()
+    digest = hashlib.sha256(clip.read_bytes()).hexdigest()
+
+    manifest = {
+        "schema": 2,
+        "id": "veasel-interop",
+        "title": "Veasel Interop Project",
+        "stage": "capture",
+        "created_at": "2026-12-16T01:00:00Z",
+        "updated_at": "2026-12-16T01:00:00Z",
+        "sources": [
+            {
+                "id": "src-1",
+                "rel_path": "sources/clip.mp4",
+                "sha256": digest,
+                "size": st.st_size,
+                "mtime_ns": st.st_mtime_ns,
+                "mime": "video/mp4",
+                "rights_status": "authorized-capture",
+                "immutable": True,
+            }
+        ],
+        "operations": [],
+        "artifacts": [],
+        "checkpoints": [
+            {
+                "at": "2026-12-16T01:00:00Z",
+                "stage": "capture",
+                "summary": "Captured by Veasel creative.v",
+            }
+        ],
+    }
+    (proj / "project.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    st_res = _run_helper("status", str(proj))
+    assert st_res.returncode == 0, st_res.stdout + st_res.stderr
+    assert "source content verified: OK" in st_res.stdout
+
+    res_out = _run_helper("resume", str(proj), "--json")
+    assert res_out.returncode == 0, res_out.stdout + res_out.stderr
+    assert json.loads(res_out.stdout)["sources_count"] == 1
+
+    # Escaping rel_path must fail closed
+    manifest["sources"][0]["rel_path"] = "../../etc/passwd"
+    (proj / "project.json").write_text(json.dumps(manifest), encoding="utf-8")
+    bad_res = _run_helper("status", str(proj))
+    assert bad_res.returncode != 0
+    assert "escapes project root" in bad_res.stdout

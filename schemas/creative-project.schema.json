@@ -108,9 +108,15 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["path", "size", "mtime_ns"],
+        "required": ["size", "mtime_ns"],
+        "anyOf": [
+          {"required": ["path"]},
+          {"required": ["rel_path"]}
+        ],
         "properties": {
+          "id": {"type": "string", "maxLength": 128},
           "path": {"type": "string", "minLength": 1},
+          "rel_path": {"type": "string", "minLength": 1},
           "size": {"type": "integer", "minimum": 0},
           "mtime_ns": {"type": "integer", "minimum": 0},
           "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
@@ -118,6 +124,7 @@
           "added": {"type": "string", "format": "date-time"},
           "note": {"type": "string", "maxLength": 512},
           "media_type": {"type": "string", "maxLength": 128},
+          "mime": {"type": "string", "maxLength": 128},
           "rights_status": {
             "type": "string",
             "enum": [
@@ -128,8 +135,10 @@
             ]
           },
           "license": {"type": "string", "maxLength": 128},
+          "origin": {"type": "string", "maxLength": 512},
           "origin_repo": {"type": "string", "maxLength": 256},
           "origin_commit_or_url": {"type": "string", "maxLength": 512},
+          "immutable": {"type": "boolean"},
           "probe": {"type": "object", "additionalProperties": true}
         }
       }
