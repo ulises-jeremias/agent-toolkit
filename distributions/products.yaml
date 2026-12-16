@@ -257,6 +257,11 @@ products:
         - creative/audio-production
         - creative/content-production
         - creative/media-qa
+        - social/social-studio
+        - social/x-integration
+        - social/editorial-brand
+        - social/campaign-ops
+        - social/growth-analytics
       agents:
         - agentic-security-reviewer
         - architect
@@ -277,6 +282,7 @@ products:
         - security-reviewer
         - tdd-guide
         - creative-director
+        - community-manager
         - video-editor
         - motion-designer
         - audio-engineer
@@ -306,6 +312,7 @@ products:
         - creative/media-qa
         - design/brag
         - design/brag-slim
+        - design/pxl-pixel-art
       agents:
         - creative-director
         - video-editor
@@ -346,8 +353,51 @@ products:
           install_url: https://www.blender.org/download/
           required: false
           capability: mcp:blender
+        - name: node
+          description: Node.js (>= 22.18) for vendored pxl-pixel-art CLI (skills/design/pxl-pixel-art/bin/pxl.js)
+          install_url: https://nodejs.org/
+          required: false
+          capability: design:pxl
       env: []
     security:
       approval_required: true
       default_enabled: false
       rationale: Creative MCP servers write media files and (Blender) can execute Python; skills stay opt-in per ADR-046 and each MCP entry declares its own approval class.
+
+  - id: agent-toolkit-social-studio
+    name: Agent Toolkit Social Studio
+    description: 'AI-native Social Studio: project-aware Community Manager skills and persona for brand-faithful copy (zero em dashes, zero AI hype), public-source allowlists, Review Inbox campaigns, X (xurl / Draft-Only) integration, and growth analytics.'
+    version_source: VERSION
+    stability: experimental
+    includes:
+      skills:
+        - social/social-studio
+        - social/x-integration
+        - social/editorial-brand
+        - social/campaign-ops
+        - social/growth-analytics
+      agents:
+        - community-manager
+      hooks: []
+      mcp:
+        - x
+    excludes: []
+    targets:
+      claude-code:
+        plugin_id: agent-toolkit-social-studio
+        manifest: plugins/agent-toolkit-social-studio/.claude-plugin/plugin.json
+      cursor:
+        plugin_id: agent-toolkit-social-studio
+        manifest: plugins/agent-toolkit-social-studio/.cursor-plugin/plugin.json
+    requires:
+      executables:
+        - name: xurl
+          description: Official X CLI and stdio MCP bridge (pinned upstream commit fd307f8effa803f8f9963faffadd552402847908)
+          install_url: https://github.com/xdevplatform/xurl
+          required: false
+          capability: mcp:x
+      env: []
+    security:
+      approval_required: true
+      default_enabled: false
+      rationale: Social Studio connects to external social APIs (X via xurl OAuth 2.0 PKCE) and incurs Pay-Per-Use API costs when live credentials are configured; Draft-Only mode works offline at $0 spend and automated unsolicited AI replies remain disabled by default.

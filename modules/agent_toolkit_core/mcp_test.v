@@ -19,7 +19,7 @@ fn test_mcp_provider_catalog_reads_embedded_desktop_data() {
 	assert github[0].template_is_pinned
 	assert github[0].template_matches_pin
 	assert 'GITHUB_PERSONAL_ACCESS_TOKEN' in github[0].required_env
-	for cid in ['kdenlive', 'blender', 'gimp', 'inkscape', 'krita', 'obs', 'reaper'] {
+	for cid in ['kdenlive', 'blender', 'gimp', 'inkscape', 'krita', 'obs', 'reaper', 'x'] {
 		found := response.providers.filter(it.id == cid)
 		assert found.len == 1, 'missing creative provider ${cid}'
 		assert found[0].template_available, 'missing template for ${cid}'
@@ -96,20 +96,20 @@ fn test_mcp_list_setup_uninstall_offline() {
 	}
 
 	listed := run_mcp(McpOptions{
-		subcommand: 'list'
+		subcommand:   'list'
 		toolkit_root: base
-		config_path: cfg
+		config_path:  cfg
 	})
 	assert listed.ok
 	assert listed.message.contains('github')
 	assert !listed.message.to_lower().contains('ghp_') // no token leak
 
 	setup := run_mcp(McpOptions{
-		subcommand: 'setup'
-		provider: 'github'
-		offline: true
+		subcommand:   'setup'
+		provider:     'github'
+		offline:      true
 		toolkit_root: base
-		config_path: cfg
+		config_path:  cfg
 	})
 	assert setup.ok
 	saved := os.read_file(cfg) or { '' }
@@ -119,10 +119,10 @@ fn test_mcp_list_setup_uninstall_offline() {
 	assert !saved.to_lower().contains('token_value')
 
 	health := run_mcp(McpOptions{
-		subcommand: 'health'
-		provider: 'github'
+		subcommand:   'health'
+		provider:     'github'
 		toolkit_root: base
-		config_path: cfg
+		config_path:  cfg
 	})
 	// health.ok is flaky on V master (and macOS sandbox) — offline health depends on docker/binary presence
 	// Keep assertion on stable message, not strict ok, to avoid V master breakage (see PR #1033)
@@ -136,8 +136,8 @@ fn test_mcp_list_setup_uninstall_offline() {
 	assert health.message.contains('GitHub')
 
 	un := run_mcp(McpOptions{
-		subcommand: 'uninstall'
-		provider: 'github'
+		subcommand:  'uninstall'
+		provider:    'github'
 		config_path: cfg
 	})
 	assert un.ok

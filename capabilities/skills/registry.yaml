@@ -3,7 +3,7 @@
 # Do not hand-edit counts; validate with: python3 scripts/validate-skill-capability.py --check
 # Schema: schemas/skill-capability-registry.schema.json
 version: 1
-count: 120
+count: 125
 generated: true
 skills:
 - id: accessibility/review
@@ -3920,3 +3920,156 @@ skills:
     path: skills/jira
     ref: 82370fd582cb11998646c288309b36e93b297c5b
     license: MIT
+- id: social/campaign-ops
+  domain: social
+  purpose: Manage social content calendars, Creative-to-Social asset handoffs, mandatory Review Inbox gating, duplicate detection, idempotency, and sleep-safe loop controls.
+  origin: first-party
+  holistic_owner: platform-engineer
+  role: ops
+  context_cost: medium
+  network_required: false
+  mcp_required: []
+  requires: []
+  triggers:
+  - campaign ops
+  - review inbox
+  - social calendar
+  - creative to social handoff
+  - schedule social post
+  overlap: []
+  complementary:
+  - social/social-studio
+  - social/editorial-brand
+  - creative/creative-studio
+  prerequisites:
+  - social/editorial-brand
+  follow_ups:
+  - social/growth-analytics
+  secondary_owners:
+  - designer
+  specialist_agents:
+  - community-manager
+  specialist_justified: true
+  contraindications: Never dispatch live social posts without Review Inbox approval and pause-control checks; never burst-replay missed sleep windows.
+- id: social/editorial-brand
+  domain: social
+  purpose: Enforce personal brand voice, natural technical conciseness, zero generic AI hype, zero em dashes, artifact-grounded claims, bilingual EN/ES tone, and feedback learning.
+  origin: first-party
+  holistic_owner: reviewer
+  role: review
+  context_cost: low
+  network_required: false
+  mcp_required: []
+  requires: []
+  triggers:
+  - editorial brand
+  - brand voice
+  - lint social copy
+  - check em dash
+  - review social draft
+  overlap:
+  - quality/unslop
+  complementary:
+  - social/social-studio
+  - social/campaign-ops
+  prerequisites: []
+  follow_ups:
+  - social/campaign-ops
+  secondary_owners:
+  - designer
+  specialist_agents:
+  - community-manager
+  specialist_justified: true
+  contraindications: Do not invent benchmarks or citations; reject em dashes and double-hyphen em-dash substitutes in personal social copy.
+- id: social/growth-analytics
+  domain: social
+  purpose: Track social growth metrics and controlled experiments while strictly separating direct platform API measurements from estimates without fabricating significance.
+  origin: first-party
+  holistic_owner: platform-engineer
+  role: research
+  context_cost: low
+  network_required: false
+  mcp_required: []
+  requires: []
+  triggers:
+  - growth analytics
+  - social metrics
+  - ab experiment
+  - campaign report
+  overlap: []
+  complementary:
+  - social/campaign-ops
+  - social/x-integration
+  prerequisites: []
+  follow_ups: []
+  secondary_owners:
+  - researcher
+  specialist_agents:
+  - community-manager
+  specialist_justified: true
+  contraindications: Never present estimates as direct platform telemetry; never ingest private repository metrics into public growth reports.
+- id: social/social-studio
+  domain: social
+  purpose: Orchestrate project-aware Social Studio operations — persistent intent stack, public-source allowlists, editorial brand linting, review-gated publishing, and Draft-Only fallback.
+  origin: first-party
+  holistic_owner: platform-engineer
+  role: ops
+  context_cost: medium
+  network_required: false
+  mcp_required: []
+  requires: []
+  triggers:
+  - social studio
+  - community manager
+  - social campaign
+  - editorial calendar
+  - publish social post
+  overlap: []
+  complementary:
+  - social/x-integration
+  - social/editorial-brand
+  - social/campaign-ops
+  - social/growth-analytics
+  - creative/creative-studio
+  prerequisites: []
+  follow_ups:
+  - social/editorial-brand
+  - social/campaign-ops
+  secondary_owners:
+  - designer
+  - reviewer
+  specialist_agents:
+  - community-manager
+  specialist_justified: true
+  contraindications: Never read private/client repos (blocked_patterns, .audit-private); never enable automated unsolicited AI replies without explicit authorization.
+- id: social/x-integration
+  domain: social
+  purpose: Guided X (Twitter) API v2 and xurl MCP integration with Pay-Per-Use cost estimation, OS keychain credential handling, verified account identity, and Draft-Only fallback.
+  origin: first-party
+  holistic_owner: platform-engineer
+  role: ops
+  context_cost: medium
+  network_required: true
+  mcp_required:
+  - x
+  requires:
+  - xurl
+  triggers:
+  - x integration
+  - twitter integration
+  - xurl
+  - x api cost
+  - connect x account
+  overlap: []
+  complementary:
+  - social/social-studio
+  - social/campaign-ops
+  prerequisites: []
+  follow_ups:
+  - social/campaign-ops
+  secondary_owners:
+  - security-engineer
+  specialist_agents:
+  - community-manager
+  specialist_justified: true
+  contraindications: Consumer X subscriptions do not include X Developer API v2 access; never guess account identity or run non-API scraping.

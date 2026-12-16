@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agent-toolkit-social-studio",
+  "version": "1.51.1",
+  "description": "AI-native Social Studio: project-aware Community Manager skills and persona for brand-faithful copy (zero em dashes, zero AI hype), public-source allowlists, Review Inbox campaigns, X (xurl / Draft-Only) integration, and growth analytics.",
+  "author": {
+    "name": "ulises-jeremias",
+    "email": "ulisescf.24@gmail.com",
+    "url": "https://github.com/ulises-jeremias/agent-toolkit"
+  },
+  "homepage": "https://github.com/ulises-jeremias/agent-toolkit",
+  "repository": "https://github.com/ulises-jeremias/agent-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "agent-toolkit",
+    "social-studio",
+    "cursor",
+    "skills",
+    "agents"
+  ]
+}

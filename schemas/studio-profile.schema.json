@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-toolkit/studio-profile@1",
+  "title": "Workspace Studio Profile",
+  "description": "First-class configurable Workspace/Studio profile composing plugins, MCP servers, team templates, tool prerequisites, surfaces, and safety policy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "id",
+    "name",
+    "description",
+    "enabled",
+    "plugin_refs",
+    "mcp_refs",
+    "required_bins",
+    "optional_bins",
+    "surfaces",
+    "default_policy"
+  ],
+  "properties": {
+    "spec": {
+      "const": "agent-toolkit/studio-profile@1"
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(?:engineering|creative-studio|social-studio|research|personal-ops|custom:[a-z0-9][a-z0-9_-]{0,55})$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "plugin_refs": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/ref"
+      }
+    },
+    "mcp_refs": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/ref"
+      }
+    },
+    "team_template": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ref"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "required_bins": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/bin"
+      }
+    },
+    "optional_bins": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/bin"
+      }
+    },
+    "surfaces": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^/?[a-z0-9][a-z0-9/-]*$"
+      }
+    },
+    "default_policy": {
+      "type": "string",
+      "enum": ["ask", "auto-edit", "sandbox-auto"]
+    },
+    "discovery_roots": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+      }
+    },
+    "custom_roots": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$"
+    },
+    "bin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._+-]*$"
+    }
+  }
+}

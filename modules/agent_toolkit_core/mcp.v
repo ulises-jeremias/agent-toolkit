@@ -76,6 +76,7 @@ const mcp_pinned_shas = {
 	'obs':             'a5e5037e8e48b0e5eed17f69761fa48c409db23f2f648c0e112b502160b472c7'
 	'reaper':          'ff4b1798abd78df4a6f3651f1faa845c41a3b0ab825606e59e40f457baf70003'
 	'slack':           '61366d94252dd7a59aea17d346157eb85c4bd1a0cacefc23a03c82153b2e4e74'
+	'x':               'a6004b441761b76c757a41664726360e619d0aaa8522ab8426b141f419854aba'
 }
 
 // run_mcp implements list/setup/health/doctor/uninstall. Secrets are never stored or printed.
@@ -83,7 +84,7 @@ pub fn run_mcp(opts McpOptions) McpReport {
 	sub := opts.subcommand
 	if sub.len == 0 || sub in ['help', '-h', '--help'] {
 		return McpReport{
-			ok: true
+			ok:      true
 			message: mcp_help_text()
 		}
 	}
@@ -109,7 +110,7 @@ pub fn run_mcp(opts McpOptions) McpReport {
 		'uninstall' { mcp_uninstall(cfg_path, opts.provider) }
 		else {
 			McpReport{
-				ok: false
+				ok:      false
 				message: 'Unknown subcommand: ${sub}\n  Valid subcommands: list, setup, health, doctor, uninstall'
 			}
 		}
@@ -119,9 +120,9 @@ pub fn run_mcp(opts McpOptions) McpReport {
 pub fn mcp_result(report McpReport) CommandResult {
 	return CommandResult{
 		command: 'mcp'
-		ok: report.ok
+		ok:      report.ok
 		message: report.message
-		data: {
+		data:    {
 			'count': '${report.count}'
 		}
 	}
@@ -187,16 +188,16 @@ fn mcp_provider_catalog(root string, cfg_path string) McpProvidersResponse {
 		sha := mcp_template_sha(root, id)
 		pin := mcp_pinned_sha(id)
 		providers << McpProviderInfo{
-			id: id
-			display_name: meta.display_name
-			package: meta.package
-			required_env: required
-			missing_env: missing
-			configured: configured
-			enabled: configured && provider_cfg.enabled
-			template_available: data_is_file(root, os.join_path(tdir, id, 'config.template.json'))
-			template_sha: if sha.len > 0 { sha[..8] } else { '' }
-			template_is_pinned: pin.len > 0
+			id:                   id
+			display_name:         meta.display_name
+			package:              meta.package
+			required_env:         required
+			missing_env:          missing
+			configured:           configured
+			enabled:              configured && provider_cfg.enabled
+			template_available:   data_is_file(root, os.join_path(tdir, id, 'config.template.json'))
+			template_sha:         if sha.len > 0 { sha[..8] } else { '' }
+			template_is_pinned:   pin.len > 0
 			template_matches_pin: pin.len > 0 && sha == pin
 		}
 	}
@@ -303,21 +304,21 @@ fn emit_mcp_provider_hooks(provider string, root string) string {
 fn mcp_list(root string, cfg_path string) McpReport {
 	if root.len == 0 {
 		return McpReport{
-			ok: false
+			ok:      false
 			message: 'Cannot locate toolkit directory'
 		}
 	}
 	tdir := mcp_templates_dir(root)
 	if !data_is_dir(root, tdir) {
 		return McpReport{
-			ok: false
+			ok:      false
 			message: 'MCP templates directory not found: ${tdir}'
 		}
 	}
 	providers := list_template_providers(root)
 	if providers.len == 0 {
 		return McpReport{
-			ok: true
+			ok:      true
 			message: '  ⚠  No MCP provider templates found'
 		}
 	}
@@ -338,22 +339,22 @@ fn mcp_list(root string, cfg_path string) McpReport {
 	lines << 'Run: agent-toolkit mcp setup <provider>'
 	lines << ''
 	return McpReport{
-		ok: true
+		ok:      true
 		message: lines.join('\n')
-		count: providers.len
+		count:   providers.len
 	}
 }
 
 fn mcp_setup(root string, cfg_path string, provider string, offline bool) McpReport {
 	if provider.len == 0 {
 		return McpReport{
-			ok: false
+			ok:      false
 			message: 'Usage: agent-toolkit mcp setup <provider>'
 		}
 	}
 	if root.len == 0 {
 		return McpReport{
-			ok: false
+			ok:      false
 			message: 'Cannot locate toolkit directory'
 		}
 	}
@@ -362,7 +363,7 @@ fn mcp_setup(root string, cfg_path string, provider string, offline bool) McpRep
 	if effective_offline {
 		if !is_mcp_cached(provider, root) {
 			return McpReport{
-				ok: false
+				ok:      false
 				message: 'offline and not cached: ${provider}'
 			}
 		}
@@ -370,7 +371,7 @@ fn mcp_setup(root string, cfg_path string, provider string, offline bool) McpRep
 	known := list_known_mcp_providers(root)
 	if provider !in known {
 		return McpReport{
-			ok: false
+			ok:      false
 			message: "Provider '${provider}' not found.\n  Available: ${known.join(', ')}"
 		}
 	}
@@ -407,13 +408,13 @@ fn mcp_setup(root string, cfg_path string, provider string, offline bool) McpRep
 	}
 	mut cfg := load_mcp_config(cfg_path)
 	cfg.providers[provider] = McpProviderCfg{
-		enabled: true
+		enabled:      true
 		required_env: required
 		validated_at: time.utc().format_rfc3339()
 	}
 	save_mcp_config(cfg_path, cfg) or {
 		return McpReport{
-			ok: false
+			ok:      false
 			message: 'Failed to save config: ${err}'
 		}
 	}
@@ -432,16 +433,16 @@ fn mcp_setup(root string, cfg_path string, provider string, offline bool) McpRep
 	}
 	lines << ''
 	return McpReport{
-		ok: true
+		ok:      true
 		message: lines.join('\n')
-		count: 1
+		count:   1
 	}
 }
 
 fn mcp_health(root string, provider string) McpReport {
 	if root.len == 0 {
 		return McpReport{
-			ok: false
+			ok:      false
 			message: 'Cannot locate toolkit directory'
 		}
 	}
@@ -453,7 +454,7 @@ fn mcp_health(root string, provider string) McpReport {
 	}
 	if targets.len == 0 {
 		return McpReport{
-			ok: true
+			ok:      true
 			message: '  ⚠  No MCP providers found in registry or templates'
 		}
 	}
@@ -510,7 +511,7 @@ fn mcp_health(root string, provider string) McpReport {
 				probe_arg := if bin == 'npx' { '--help' } else { '--help' }
 				ps := new_process_service()
 				res := ps.run(RunOptions{
-					argv: [bin, probe_arg]
+					argv:    [bin, probe_arg]
 					timeout: 5 * time.second
 				}) or {
 					lines << '  ✗  health probe failed for ${bin}: ${err}'
@@ -537,9 +538,9 @@ fn mcp_health(root string, provider string) McpReport {
 	}
 	lines << ''
 	return McpReport{
-		ok: errors == 0
+		ok:      errors == 0
 		message: lines.join('\n')
-		count: targets.len
+		count:   targets.len
 	}
 }
 
@@ -566,14 +567,14 @@ fn mcp_doctor(root string, cfg_path string, provider string) McpReport {
 				docker_path := os.find_abs_path_of_executable('docker') or { '' }
 				if docker_path.len == 0 {
 					return McpReport{
-						ok: true
+						ok:      true
 						message: '  ⚠  No MCP providers configured. Run: agent-toolkit mcp list\n  ⚠  docker not found (required for mcp:github) — install https://docs.docker.com/get-docker/'
 					}
 				}
 			}
 		}
 		return McpReport{
-			ok: true
+			ok:      true
 			message: '  ⚠  No MCP providers configured. Run: agent-toolkit mcp list'
 		}
 	}
@@ -666,37 +667,37 @@ fn mcp_doctor(root string, cfg_path string, provider string) McpReport {
 	lines << '── Summary: ${total_ok} ok, ${total_warn} warnings, ${total_err} errors ──'
 	lines << ''
 	return McpReport{
-		ok: total_err == 0
+		ok:      total_err == 0
 		message: lines.join('\n')
-		count: targets.len
+		count:   targets.len
 	}
 }
 
 fn mcp_uninstall(cfg_path string, provider string) McpReport {
 	if provider.len == 0 {
 		return McpReport{
-			ok: false
+			ok:      false
 			message: 'Usage: agent-toolkit mcp uninstall <provider>'
 		}
 	}
 	mut cfg := load_mcp_config(cfg_path)
 	if provider !in cfg.providers {
 		return McpReport{
-			ok: true
+			ok:      true
 			message: "Provider '${provider}' is not configured"
 		}
 	}
 	cfg.providers.delete(provider)
 	save_mcp_config(cfg_path, cfg) or {
 		return McpReport{
-			ok: false
+			ok:      false
 			message: 'Failed to save config: ${err}'
 		}
 	}
 	return McpReport{
-		ok: true
+		ok:      true
 		message: "Removed '${provider}' from ${cfg_path}"
-		count: 1
+		count:   1
 	}
 }
 
@@ -788,7 +789,7 @@ fn load_registry_meta(root string, provider string) ?RegistryMeta {
 		tdir := os.join_path(mcp_templates_dir(root), provider)
 		if data_is_dir(root, tdir) {
 			return RegistryMeta{
-				id: provider
+				id:           provider
 				display_name: provider
 			}
 		}
@@ -803,10 +804,10 @@ fn load_registry_meta(root string, provider string) ?RegistryMeta {
 	pkg := yaml_scalar(text, 'package')
 	env := yaml_bracket_list(text, 'env')
 	return RegistryMeta{
-		id: id
+		id:           id
 		display_name: if display.len > 0 { display } else { provider }
-		package: pkg
-		env_vars: env
+		package:      pkg
+		env_vars:     env
 	}
 }
 

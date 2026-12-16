@@ -28,9 +28,12 @@ extracted frame you actually looked at.
 3. **Silence** — FFmpeg `silencedetect` for pause/dead-air mapping.
 4. **Frames** — extract one representative frame per scene
    (`ffmpeg -ss <t> -frames:v 1`) into `analysis/frames/` for visual review.
-5. **Speech** — faster-whisper (word timings; WhisperX when diarization is
-   required) only when the model is already present or the user approves
-   the download. Output SRT/VTT + JSON segments under `analysis/`.
+5. **Speech** — pre-decode source audio to 16 kHz mono PCM WAV via `ffmpeg`
+   (`creative_project.py prepare-audio <dir> <media>`) before invoking
+   `faster-whisper` (avoids `PyAV >= 15` incompatibility on Python 3.14), only
+   when the model is already present or the user approves the download. Output
+   `.srt`/`.ass`/`.vtt` + JSON segments under `analysis/` via
+   `creative_project.py write-subtitles`.
 6. **Moments** — combine transcript statements, scene boundaries and
    silence gaps into candidate ranges; each candidate cites its evidence.
 

@@ -1,0 +1,15 @@
+# Agent Toolkit Social Studio
+
+AI-native Social Studio: project-aware Community Manager skills and persona for brand-faithful copy (zero em dashes, zero AI hype), public-source allowlists, Review Inbox campaigns, X (xurl / Draft-Only) integration, and growth analytics.
+
+## Available skills
+
+- **social-studio**: social/social-studio
+- **x-integration**: social/x-integration
+- **editorial-brand**: social/editorial-brand
+- **campaign-ops**: social/campaign-ops
+- **growth-analytics**: social/growth-analytics
+
+## Available agents
+
+- **community-manager**: community-manager

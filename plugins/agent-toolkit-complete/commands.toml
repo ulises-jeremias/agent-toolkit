@@ -1078,3 +1078,48 @@ Follow the `media-qa` skill instructions for {{args}}.
 @{skills/media-qa/SKILL.md}
 """
 
+[[commands]]
+name = "social_studio"
+description = "social/social-studio"
+prompt = """
+Follow the `social-studio` skill instructions for {{args}}.
+
+@{skills/social-studio/SKILL.md}
+"""
+
+[[commands]]
+name = "x_integration"
+description = "social/x-integration"
+prompt = """
+Follow the `x-integration` skill instructions for {{args}}.
+
+@{skills/x-integration/SKILL.md}
+"""
+
+[[commands]]
+name = "editorial_brand"
+description = "social/editorial-brand"
+prompt = """
+Follow the `editorial-brand` skill instructions for {{args}}.
+
+@{skills/editorial-brand/SKILL.md}
+"""
+
+[[commands]]
+name = "campaign_ops"
+description = "social/campaign-ops"
+prompt = """
+Follow the `campaign-ops` skill instructions for {{args}}.
+
+@{skills/campaign-ops/SKILL.md}
+"""
+
+[[commands]]
+name = "growth_analytics"
+description = "social/growth-analytics"
+prompt = """
+Follow the `growth-analytics` skill instructions for {{args}}.
+
+@{skills/growth-analytics/SKILL.md}
+"""
+

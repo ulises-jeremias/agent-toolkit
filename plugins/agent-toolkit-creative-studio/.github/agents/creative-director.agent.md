@@ -8,6 +8,7 @@ collaborates_with:
   - designer
   - qa-engineer
   - implementer
+  - community-manager
 skills:
   - creative/creative-studio
   - creative/content-production

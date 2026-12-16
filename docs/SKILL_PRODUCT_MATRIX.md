@@ -2,7 +2,7 @@
 
 > Generated from `distributions/products.yaml` — do not hand-edit. Run `./scripts/generate-skill-matrix.vsh` to regenerate, or `./scripts/generate-skill-matrix.vsh --check` in CI.
 
-_Generated from 6 products × 120 skills × 24 agents._
+_Generated from 7 products × 125 skills × 25 agents._
 
 ## Products and targets
 
@@ -12,8 +12,9 @@ _Generated from 6 products × 120 skills × 24 agents._
 | `agent-toolkit-agents` | stable | claude-code, cursor | 0 | 18 |
 | `agent-toolkit-forge` | stable | claude-code, cursor | 9 | 0 |
 | `agent-toolkit-craft` | stable | claude-code, cursor | 5 | 0 |
-| `agent-toolkit-complete` | experimental | — | 120 | 24 |
-| `agent-toolkit-creative-studio` | experimental | claude-code, cursor, executables, requires, security | 10 | 6 |
+| `agent-toolkit-complete` | experimental | — | 125 | 25 |
+| `agent-toolkit-creative-studio` | experimental | claude-code, cursor, executables, requires, security | 11 | 6 |
+| `agent-toolkit-social-studio` | experimental | claude-code, cursor, executables, requires, security | 5 | 1 |
 
 ## Skills → Products
 
@@ -80,7 +81,7 @@ _Generated from 6 products × 120 skills × 24 agents._
 | `design/figma-implement-design` | `agent-toolkit-complete` | — |
 | `design/frontend-design` | `agent-toolkit-complete` | — |
 | `design/frontend-design-review` | `agent-toolkit-complete` | — |
-| `design/pxl-pixel-art` | `agent-toolkit-complete` | — |
+| `design/pxl-pixel-art` | `agent-toolkit-complete`, `agent-toolkit-creative-studio` | claude-code, cursor, executables, requires, security |
 | `design/scroll-world` | `agent-toolkit-complete` | — |
 | `design/web-design-guidelines` | `agent-toolkit-complete` | — |
 | `forge/fix-merge-conflicts` | `agent-toolkit-complete`, `agent-toolkit-forge` | claude-code, cursor |
@@ -132,6 +133,11 @@ _Generated from 6 products × 120 skills × 24 agents._
 | `quality/megalinter-fix` | `agent-toolkit-complete` | — |
 | `quality/megalinter-setup` | `agent-toolkit-complete` | — |
 | `quality/unslop` | `agent-toolkit-complete`, `agent-toolkit-craft` | claude-code, cursor |
+| `social/campaign-ops` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
+| `social/editorial-brand` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
+| `social/growth-analytics` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
+| `social/social-studio` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
+| `social/x-integration` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
 | `tooling/chrome-devtools` | `agent-toolkit-complete` | — |
 | `tooling/cli-for-agents` | `agent-toolkit-complete` | — |
 | `tooling/herdr` | `agent-toolkit-complete` | — |
@@ -151,6 +157,7 @@ _Generated from 6 products × 120 skills × 24 agents._
 | `build-error-resolver` | `agent-toolkit-agents`, `agent-toolkit-complete` | claude-code, cursor |
 | `client-workflow-bootstrap` | `agent-toolkit-agents`, `agent-toolkit-complete` | claude-code, cursor |
 | `code-reviewer` | `agent-toolkit-agents`, `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |
+| `community-manager` | `agent-toolkit-complete`, `agent-toolkit-social-studio` | claude-code, cursor, executables, requires, security |
 | `creative-director` | `agent-toolkit-complete`, `agent-toolkit-creative-studio` | claude-code, cursor, executables, requires, security |
 | `data-engineer` | `agent-toolkit-agents`, `agent-toolkit-complete` | claude-code, cursor |
 | `designer` | `agent-toolkit-agents`, `agent-toolkit-complete` | claude-code, cursor |

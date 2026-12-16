@@ -14,6 +14,7 @@ AI-native creative production: portable skills and agents that drive real applic
 - **media-qa**: creative/media-qa
 - **brag**: design/brag
 - **brag-slim**: design/brag-slim
+- **pxl-pixel-art**: design/pxl-pixel-art
 
 ## Available Agents
 

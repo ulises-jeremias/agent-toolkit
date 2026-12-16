@@ -39,24 +39,42 @@ never flatten work that should stay editable.
 
 ## Project model (create before editing)
 
+`creative_project.py` supports `schema: 2` lifecycle manifests (with automatic
+backwards-compatible handling and `migrate` for `schema: 1` projects):
+
 ```
 <project>/
-  project.json        # manifest: sources, operations, artifacts, provenance
-  sources/            # references only — originals are never modified
-  analysis/           # probe output, transcripts, scene index, thumbnails
+  project.json        # manifest (schema 2): stage, brief, sources, operations, artifacts, checkpoints, subtitles, qa_reports
+  sources/            # references only — originals are never modified (SHA-256 + rights_status verified)
+  analysis/           # probe output, 16 kHz WAV pre-decode, .srt/.ass subtitles, assets-index.json, frames
   edit/               # native projects (.kdenlive, .blend, .xcf, .kra, .rpp)
   assets/             # generated graphics/audio (editable sources + exports)
   preview/            # preview renders
-  export/             # final deliveries
+  export/             # final deliveries + social_handoff
   qa/                 # verification reports
 ```
 
+Lifecycle stages: `brief` -> `research` -> `brand` -> `script` -> `capture` ->
+`edit` -> `revision` -> `review` -> `render` -> `qa` -> `delivery` ->
+`social_handoff` -> `archive` (resumable via `checkpoints[]`).
+
 Follow XDG for caches (`$XDG_CACHE_HOME`) and never assume a home layout.
-Every path is validated (symlinks resolved, no traversal outside the
+Every path is validated (`O_NOFOLLOW`, symlinks resolved, no traversal outside the
 project or the MCP allowed roots). After each operation, append to
 `project.json`: source used, tool, parameters, result, artifacts created,
 which artifacts stay editable, and how to recover. A new session must be
-able to reopen `project.json` and continue.
+able to reopen `project.json` and continue via `creative_project.py resume`.
+
+## Asset Discovery & Transcription Helpers
+
+- **Local asset discovery:** `creative_project.py discover-assets <dir> --root <path>`
+  indexes local footage/audio/graphics/native projects with SHA-256 deduplication
+  and rights tracking (`first-party-oss`, `authorized-capture`, `cc-licensed`,
+  `unverified-hold`). Never upload private assets externally.
+- **Transcription (`faster-whisper`):** always pre-decode media audio to 16 kHz
+  mono PCM WAV via `creative_project.py prepare-audio <dir> <media>` before
+  invoking `faster-whisper` (avoids `PyAV >= 15` incompatibility on Python 3.14)
+  and export `.srt` or `.ass` cues with `creative_project.py write-subtitles`.
 
 ## Orchestration loop
 

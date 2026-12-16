@@ -142,6 +142,13 @@
       "megalinter-setup",
       "unslop"
     ],
+    "social": [
+      "campaign-ops",
+      "editorial-brand",
+      "growth-analytics",
+      "social-studio",
+      "x-integration"
+    ],
     "tooling": [
       "chrome-devtools",
       "cli-for-agents",
@@ -717,6 +724,31 @@
       "id": "quality/unslop",
       "name": "unslop",
       "domain": "quality"
+    },
+    {
+      "id": "social/campaign-ops",
+      "name": "campaign-ops",
+      "domain": "social"
+    },
+    {
+      "id": "social/editorial-brand",
+      "name": "editorial-brand",
+      "domain": "social"
+    },
+    {
+      "id": "social/growth-analytics",
+      "name": "growth-analytics",
+      "domain": "social"
+    },
+    {
+      "id": "social/social-studio",
+      "name": "social-studio",
+      "domain": "social"
+    },
+    {
+      "id": "social/x-integration",
+      "name": "x-integration",
+      "domain": "social"
     },
     {
       "id": "tooling/chrome-devtools",

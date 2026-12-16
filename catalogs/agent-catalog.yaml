@@ -1,6 +1,6 @@
 version: 1
 generated: true
-count: 24
+count: 25
 agents:
   - id: agentic-security-reviewer
     name: agentic-security-reviewer
@@ -55,6 +55,16 @@ agents:
     name: code-reviewer
     description: 'Expert code review specialist — quality/correctness/security/performance/testing with severity-ranked findings. Use when reviewer/qa-engineer delegates deep craft or PR explicitly warrants independe'
     kind: specialist
+  - id: community-manager
+    name: community-manager
+    description: 'Project-aware Social Studio and Community Manager specialist — owns personal brand voice, Persistent Intent Stack alignment, public-source release intelligence, Review Inbox campaigns, X integration'
+    kind: specialist
+    collaborates_with:
+      - creative-director
+      - designer
+      - reviewer
+      - researcher
+      - platform-engineer
   - id: creative-director
     name: creative-director
     description: 'Creative production lead — owns briefs, storyboards, pacing and cross-application orchestration for video, motion, image and audio work (creative-studio, content-production). Use when: trailers, tut'
@@ -63,6 +73,7 @@ agents:
       - designer
       - qa-engineer
       - implementer
+      - community-manager
   - id: data-engineer
     name: data-engineer
     description: 'Data engineering specialist — dbt/Snowflake validation, Jupyter notebooks, data artifact stewardship. Use when: dbt parse/compile/test, Snowflake read-only checks, notebook scaffolding, or validatin'
@@ -140,6 +151,7 @@ agents:
     kind: holistic
     delegates:
       - build-error-resolver
+      - community-manager
     collaborates_with:
       - architect
       - implementer
