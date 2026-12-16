@@ -78,6 +78,36 @@
         "experimental",
         "opt-in"
       ]
+    },
+    {
+      "name": "agent-toolkit-creative-studio",
+      "source": "agent-toolkit-creative-studio",
+      "description": "AI-native creative production: portable skills and agents driving Kdenlive, Blender, GIMP/Krita/Inkscape, OBS, REAPER, and FFmpeg (experimental, opt-in).",
+      "version": "1.51.1",
+      "category": "productivity",
+      "tags": [
+        "creative-studio",
+        "video",
+        "audio",
+        "motion",
+        "experimental",
+        "opt-in"
+      ]
+    },
+    {
+      "name": "agent-toolkit-social-studio",
+      "source": "agent-toolkit-social-studio",
+      "description": "AI-native Social Studio: Community Manager skills, editorial brand linter, Review Inbox campaigns, and X (xurl / Draft-Only) integration (experimental, opt-in).",
+      "version": "1.51.1",
+      "category": "productivity",
+      "tags": [
+        "social-studio",
+        "community-manager",
+        "x",
+        "editorial",
+        "experimental",
+        "opt-in"
+      ]
     }
   ]
 }

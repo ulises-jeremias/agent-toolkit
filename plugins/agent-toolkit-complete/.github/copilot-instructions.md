@@ -124,6 +124,12 @@ Full stable skill catalog coverage for consumers who want everything (#50)
 - **audio-production**: creative/audio-production
 - **content-production**: creative/content-production
 - **media-qa**: creative/media-qa
+- **social-studio**: social/social-studio
+- **x-integration**: social/x-integration
+- **youtube-publishing**: social/youtube-publishing
+- **editorial-brand**: social/editorial-brand
+- **campaign-ops**: social/campaign-ops
+- **growth-analytics**: social/growth-analytics
 
 ## Available agents
 
@@ -146,6 +152,7 @@ Full stable skill catalog coverage for consumers who want everything (#50)
 - **security-reviewer**: security-reviewer
 - **tdd-guide**: tdd-guide
 - **creative-director**: creative-director
+- **community-manager**: community-manager
 - **video-editor**: video-editor
 - **motion-designer**: motion-designer
 - **audio-engineer**: audio-engineer

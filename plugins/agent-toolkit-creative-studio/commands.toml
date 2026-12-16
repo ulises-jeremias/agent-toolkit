@@ -88,3 +88,12 @@ Follow the `brag-slim` skill instructions for {{args}}.
 @{skills/brag-slim/SKILL.md}
 """
 
+[[commands]]
+name = "pxl_pixel_art"
+description = "design/pxl-pixel-art"
+prompt = """
+Follow the `pxl-pixel-art` skill instructions for {{args}}.
+
+@{skills/pxl-pixel-art/SKILL.md}
+"""
+

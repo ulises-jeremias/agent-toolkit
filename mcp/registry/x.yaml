@@ -1,0 +1,57 @@
+# MCP Provider: x
+# Official X CLI & stdio MCP bridge for https://api.x.com/mcp (`xurl mcp`)
+# Upstream: https://github.com/xdevplatform/xurl
+id: x
+display_name: X (xurl MCP)
+purpose: Bridge stdio MCP to the official X API v2 hosted MCP endpoint (https://api.x.com/mcp) with OAuth 2.0 PKCE token caching and refresh via xdevplatform/xurl
+implementation:
+  provenance: official
+  package: "@xdevplatform/xurl"
+  repository: https://github.com/xdevplatform/xurl
+  license: MIT
+  version_policy: pin upstream commit fd307f8effa803f8f9963faffadd552402847908 (verified via git ls-remote 2026-12-15; no server.json published upstream)
+transport:
+  supported: [stdio]
+  preferred: stdio
+auth:
+  supported: [oauth]
+  preferred: oauth
+  env: [CLIENT_ID, CLIENT_SECRET]
+tools:
+  read:
+    - search_posts
+    - get_post
+    - get_user_me
+    - get_mentions
+    - get_bookmarks
+    - get_trends
+  write:
+    - create_post
+    - delete_post
+  destructive:
+    - delete_post
+approval:
+  default: explicit
+healthcheck:
+  strategy: tools-list
+  timeout_ms: 10000
+platforms:
+  claude-code: native
+  cursor: native
+  opencode: native
+  copilot-cli: unknown-blocked
+  gemini-cli: native
+  windsurf: manual
+  pi: bridged
+  codex: native
+security:
+  network_hosts: [api.x.com]
+  secret_storage: OS keychain or ~/.xurl/auth.yml (never stored in project.json, brands/*.yaml, or LLM prompts)
+  notes: >-
+    xurl relays stdio JSON-RPC to https://api.x.com/mcp (Streamable HTTP) with
+    OAuth 2.0 PKCE tokens kept out of LLM context. Upstream xdevplatform/xurl
+    does not publish an MCP Registry server.json at commit
+    fd307f8effa803f8f9963faffadd552402847908. X Developer API v2 requires
+    Pay-Per-Use prepaid credits (consumer X Basic/Premium/Premium+ does NOT
+    include API access). Automated unsolicited AI replies must remain disabled
+    by default.

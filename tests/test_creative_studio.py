@@ -366,3 +366,195 @@ def test_audio_loudnorm_roundtrip_preserves_source(tmp_path: Path) -> None:
     output_i = lufs(out)
     assert abs(output_i - (-16.0)) < 1.0, (input_i, output_i)
     assert src.read_bytes() == before
+
+
+def test_v2_lifecycle_migration_subtitles_and_asset_discovery(tmp_path: Path) -> None:
+    proj = tmp_path / "v2-proj"
+    assert _run_helper("init", str(proj), "--name", "v2-demo").returncode == 0
+    manifest = json.loads((proj / "project.json").read_text(encoding="utf-8"))
+    schema = json.loads((REPO_ROOT / "schemas" / "creative-project.schema.json").read_text())
+    jsonschema.validate(manifest, schema)
+    assert manifest["schema"] == 2
+    assert manifest["stage"] == "brief"
+
+    assert (
+        _run_helper("stage", str(proj), "edit", "--summary", "Started Kdenlive edit").returncode
+        == 0
+    )
+    resumed = _run_helper("resume", str(proj), "--json")
+    assert resumed.returncode == 0
+    assert json.loads(resumed.stdout)["stage"] == "edit"
+
+    # Legacy schema: 1 -> schema: 2 auto-migration preserves sources & operations
+    v1_proj = tmp_path / "v1-proj"
+    assert _run_helper("init", str(v1_proj), "--name", "legacy", "--schema", "1").returncode == 0
+    media = tmp_path / "clip.mp4"
+    media.write_bytes(b"fake-media-bytes")
+    assert (
+        _run_helper(
+            "add-source", str(v1_proj), str(media), "--rights", "authorized-capture"
+        ).returncode
+        == 0
+    )
+    assert _run_helper("migrate", str(v1_proj)).returncode == 0
+    migrated = json.loads((v1_proj / "project.json").read_text(encoding="utf-8"))
+    jsonschema.validate(migrated, schema)
+    assert migrated["schema"] == 2
+    assert len(migrated["sources"]) == 1
+    assert migrated["sources"][0]["rights_status"] == "authorized-capture"
+
+    # Subtitle output (.srt and .ass) from real segments only
+    seg_file = tmp_path / "segments.json"
+    seg_file.write_text(
+        json.dumps([{"start": 0.5, "end": 2.25, "text": "HorneroOS boots cleanly."}]),
+        encoding="utf-8",
+    )
+    assert (
+        _run_helper(
+            "write-subtitles", str(proj), "--segments", str(seg_file), "--format", "srt"
+        ).returncode
+        == 0
+    )
+    assert (
+        _run_helper(
+            "write-subtitles", str(proj), "--segments", str(seg_file), "--format", "ass"
+        ).returncode
+        == 0
+    )
+    assert "00:00:00,500 --> 00:00:02,250" in (proj / "analysis" / "subtitles.srt").read_text()
+    assert "Dialogue: 0,0:00:00.50,0:00:02.25" in (proj / "analysis" / "subtitles.ass").read_text()
+
+    # Local asset discovery with symlink refusal and SHA-256 deduplication
+    scan_root = tmp_path / "scan"
+    scan_root.mkdir()
+    (scan_root / "hero.png").write_bytes(b"png-bytes")
+    (scan_root / "hero-copy.png").write_bytes(b"png-bytes")
+    (scan_root / "sprite.px.js").write_text("sprite('s', 'x')\n", encoding="utf-8")
+    outside = tmp_path / "secret.png"
+    outside.write_bytes(b"secret")
+    (scan_root / "escape.png").symlink_to(outside)
+
+    disc = _run_helper(
+        "discover-assets",
+        str(proj),
+        "--root",
+        str(scan_root),
+        "--rights",
+        "first-party-oss",
+        "--json",
+    )
+    assert disc.returncode == 0
+    payload = json.loads(disc.stdout)
+    filenames = {a["filename"] for a in payload["assets"]}
+    assert filenames == {"hero.png", "hero-copy.png", "sprite.px.js"}
+    assert "escape.png" not in filenames
+    dupes = [a for a in payload["assets"] if a["duplicate_of"] is not None]
+    assert len(dupes) == 1
+
+
+@pytest.mark.skipif(
+    shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None,
+    reason="ffmpeg/ffprobe not installed",
+)
+def test_prepare_audio_16k_mono_wav_for_faster_whisper(tmp_path: Path) -> None:
+    proj = tmp_path / "audio-proj"
+    assert _run_helper("init", str(proj)).returncode == 0
+    src = tmp_path / "stereo_44k.wav"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:sample_rate=44100:duration=1",
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_s16le",
+            str(src),
+        ],
+        check=True,
+        timeout=60,
+    )
+    res = _run_helper("prepare-audio", str(proj), str(src))
+    assert res.returncode == 0
+    wav_out = proj / "analysis" / "stereo_44k_16k_mono.wav"
+    assert wav_out.is_file()
+    probe = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-print_format",
+            "json",
+            "-show_streams",
+            str(wav_out),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+    stream = json.loads(probe.stdout)["streams"][0]
+    assert int(stream["sample_rate"]) == 16000
+    assert int(stream["channels"]) == 1
+    assert stream["codec_name"] == "pcm_s16le"
+
+
+def test_veasel_rel_path_sources_interop_and_containment(tmp_path: Path) -> None:
+    proj = tmp_path / "veasel-interop"
+    (proj / "sources").mkdir(parents=True)
+    clip = proj / "sources" / "clip.mp4"
+    clip.write_bytes(b"veasel-creative-source-bytes")
+    st = clip.stat()
+    digest = hashlib.sha256(clip.read_bytes()).hexdigest()
+
+    manifest = {
+        "schema": 2,
+        "id": "veasel-interop",
+        "title": "Veasel Interop Project",
+        "stage": "capture",
+        "created_at": "2026-12-16T01:00:00Z",
+        "updated_at": "2026-12-16T01:00:00Z",
+        "sources": [
+            {
+                "id": "src-1",
+                "rel_path": "sources/clip.mp4",
+                "sha256": digest,
+                "size": st.st_size,
+                "mtime_ns": st.st_mtime_ns,
+                "mime": "video/mp4",
+                "rights_status": "authorized-capture",
+                "immutable": True,
+            }
+        ],
+        "operations": [],
+        "artifacts": [],
+        "checkpoints": [
+            {
+                "at": "2026-12-16T01:00:00Z",
+                "stage": "capture",
+                "summary": "Captured by Veasel creative.v",
+            }
+        ],
+    }
+    (proj / "project.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    st_res = _run_helper("status", str(proj))
+    assert st_res.returncode == 0, st_res.stdout + st_res.stderr
+    assert "source content verified: OK" in st_res.stdout
+
+    res_out = _run_helper("resume", str(proj), "--json")
+    assert res_out.returncode == 0, res_out.stdout + res_out.stderr
+    assert json.loads(res_out.stdout)["sources_count"] == 1
+
+    # Escaping rel_path must fail closed
+    manifest["sources"][0]["rel_path"] = "../../etc/passwd"
+    (proj / "project.json").write_text(json.dumps(manifest), encoding="utf-8")
+    bad_res = _run_helper("status", str(proj))
+    assert bad_res.returncode != 0
+    assert "escapes project root" in bad_res.stdout

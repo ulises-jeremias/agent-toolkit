@@ -1,0 +1,28 @@
+{
+  "spec": "agent-toolkit/person@1",
+  "id": "creative-director",
+  "name": "Creative Director",
+  "role": "creative-director",
+  "definition_id": "creative-director",
+  "goal": "Own creative briefs, storyboards, pacing, native editable project quality, and Creative-to-Social handoffs across video, motion, audio, and visual production.",
+  "notes": "Primary Creative Studio collaborator. Delegates to specialists (video-editor, motion-designer, audio-engineer, visual-designer, media-qa-reviewer) and hands off finished deliverables to community-manager.",
+  "archived": false,
+  "avatar": {
+    "character": "creative-director",
+    "accent": "#E07A5F"
+  },
+  "capabilities": [
+    "creative:orchestration",
+    "creative:storyboard",
+    "creative:qa-gate"
+  ],
+  "skills": [
+    "creative/creative-studio",
+    "creative/content-production",
+    "creative/video-analysis"
+  ],
+  "mcp_servers": [
+    "kdenlive"
+  ],
+  "isolation": "inherited"
+}

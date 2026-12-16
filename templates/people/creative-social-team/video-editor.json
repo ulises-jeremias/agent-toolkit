@@ -1,0 +1,26 @@
+{
+  "spec": "agent-toolkit/person@1",
+  "id": "video-editor",
+  "name": "Video Editor",
+  "role": "video-editor",
+  "definition_id": "video-editor",
+  "goal": "Assemble and refine editable Kdenlive timelines, cuts, titles, subtitles, and validated renders without overwriting source media.",
+  "notes": "Specialist collaborator invoked for timeline edits, vertical/social recuts, and subtitle import.",
+  "archived": false,
+  "avatar": {
+    "character": "video-editor",
+    "accent": "#81B29A"
+  },
+  "capabilities": [
+    "creative:video-editing",
+    "creative:video-analysis"
+  ],
+  "skills": [
+    "creative/video-editing",
+    "creative/video-analysis"
+  ],
+  "mcp_servers": [
+    "kdenlive"
+  ],
+  "isolation": "inherited"
+}

@@ -1,0 +1,30 @@
+spec: agent-toolkit/people-bindings@1
+roles:
+  creative-director:
+    person_id: creative-director
+    preferred_people:
+      - creative-director
+  community-manager:
+    person_id: community-manager
+    preferred_people:
+      - community-manager
+  video-editor:
+    person_id: video-editor
+    preferred_people:
+      - video-editor
+  motion-designer:
+    person_id: motion-designer
+    preferred_people:
+      - motion-designer
+  audio-engineer:
+    person_id: audio-engineer
+    preferred_people:
+      - audio-engineer
+  visual-designer:
+    person_id: visual-designer
+    preferred_people:
+      - visual-designer
+  media-qa-reviewer:
+    person_id: media-qa-reviewer
+    preferred_people:
+      - media-qa-reviewer

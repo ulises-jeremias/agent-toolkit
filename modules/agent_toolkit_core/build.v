@@ -137,7 +137,8 @@ fn detect_plugin_drift(work_root string, plugins_root string, product_id string,
 	mut drift := []string{}
 	plugin_product := os.join_path(plugins_root, product_id)
 	if !os.is_dir(plugin_product) {
-		if product_id == 'agent-toolkit-creative-studio' && target_id == 'agent-plugins' {
+		if product_id in ['agent-toolkit-creative-studio', 'agent-toolkit-social-studio']
+			&& target_id == 'agent-plugins' {
 			drift << 'missing plugin product: ${product_id}'
 		}
 		return drift
@@ -157,7 +158,8 @@ fn detect_plugin_drift(work_root string, plugins_root string, product_id string,
 			drift << 'content digest mismatch: ${rel.replace('\\', '/')}'
 		}
 	}
-	if product_id == 'agent-toolkit-creative-studio' && target_id == 'agent-plugins' {
+	if product_id in ['agent-toolkit-creative-studio', 'agent-toolkit-social-studio']
+		&& target_id == 'agent-plugins' {
 		drift << skill_tree_drift(os.join_path(work_product, 'skills'), os.join_path(plugin_product, 'skills'))
 	}
 	return drift
@@ -167,7 +169,7 @@ fn detect_plugin_drift(work_root string, plugins_root string, product_id string,
 // committed Agent Plugins surface, including Creative Studio.
 fn should_check_plugin_drift(product_id string) bool {
 	return product_id in ['agent-toolkit-core', 'agent-toolkit-agents', 'agent-toolkit-forge',
-		'agent-toolkit-creative-studio']
+		'agent-toolkit-creative-studio', 'agent-toolkit-social-studio']
 }
 
 // skill_tree_drift compares complete generated Agent Plugins skill trees,

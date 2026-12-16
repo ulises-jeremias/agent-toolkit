@@ -176,6 +176,154 @@
     "request": {
       "type": "string",
       "description": "The full prompt/instructions passed to the agent at each run. Should be self-contained and include all steps."
+    },
+    "lease": {
+      "type": "object",
+      "description": "Cross-host workspace lease, monotonic fencing, heartbeat, and clock-skew safety contract (host SQLite stays local; coordination uses workspace lease.json).",
+      "additionalProperties": false,
+      "properties": {
+        "lease_file": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9._-]+/)*lease\\.json$"
+        },
+        "require_atomic_create": {
+          "type": "boolean",
+          "default": true
+        },
+        "fencing_token_required": {
+          "type": "boolean",
+          "default": true
+        },
+        "heartbeat_interval_seconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 3600
+        },
+        "lease_ttl_seconds": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 86400
+        },
+        "verify_proc_start_ticks": {
+          "type": "boolean",
+          "default": true
+        },
+        "max_clock_skew_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "reject_backward_clock_jump": {
+          "type": "boolean",
+          "default": true
+        },
+        "missed_window_policy": {
+          "type": "string",
+          "enum": ["skip-to-review", "drop", "manual-reschedule"],
+          "default": "skip-to-review"
+        }
+      }
+    },
+    "pause_controls": {
+      "type": "object",
+      "description": "Global and per-account pause kill-switch hooks checked synchronously before any external write or loop step.",
+      "additionalProperties": false,
+      "properties": {
+        "respect_global_pause": {
+          "type": "boolean",
+          "default": true
+        },
+        "respect_account_pause": {
+          "type": "boolean",
+          "default": true
+        },
+        "pause_check_before_write": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "description": "Atomic step checkpointing, idempotency deduplication, and uncertain in-flight reconciliation.",
+      "additionalProperties": false,
+      "properties": {
+        "state_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "atomic_step_checkpoints": {
+          "type": "boolean",
+          "default": true
+        },
+        "idempotency_key_required": {
+          "type": "boolean",
+          "default": true
+        },
+        "uncertain_reconciliation": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  },
+  "$defs": {
+    "workspaceLease": {
+      "title": "Workspace Loop Lease (lease.json)",
+      "description": "Atomic cross-host ownership manifest stored at ~/.ai-workspace/loops/<id>/lease.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lease_id",
+        "fencing_token",
+        "host_id",
+        "pid",
+        "proc_start_ticks",
+        "acquired_at_wall",
+        "heartbeat_wall",
+        "heartbeat_monotonic_ns",
+        "expires_at_wall"
+      ],
+      "properties": {
+        "lease_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fencing_token": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "proc_start_ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "acquired_at_wall": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "heartbeat_wall": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "heartbeat_monotonic_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expires_at_wall": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
     }
   }
 }

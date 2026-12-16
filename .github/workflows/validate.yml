@@ -949,8 +949,25 @@ jobs:
       - name: Verify embedded offline resource bundle
         run: |
           set -euo pipefail
+          committed_gz="$(mktemp)"
+          committed_hash="$(mktemp)"
+          cp modules/agent_toolkit_core/embedded_data.bundle.gz "$committed_gz"
+          cp modules/agent_toolkit_core/embedded_data_bundle_hash.v "$committed_hash"
           ./scripts/generate-embedded-data.vsh
-          git diff --exit-code -- modules/agent_toolkit_core/embedded_data.bundle.gz modules/agent_toolkit_core/embedded_data_bundle_hash.v
+          # Verify committed hash matches committed gzip bytes (integrity)
+          actual_sha="$(sha256sum "$committed_gz" | awk '{print $1}')"
+          grep -Fq "const embedded_data_bundle_sha256 = '${actual_sha}'" "$committed_hash" || {
+            echo "embedded_data_bundle_hash.v does not match committed embedded_data.bundle.gz (${actual_sha})" >&2
+            exit 1
+          }
+          # Verify decompressed payload is byte-for-byte identical (cross-zlib deterministic)
+          cmp <(gzip -dc "$committed_gz") <(gzip -dc modules/agent_toolkit_core/embedded_data.bundle.gz) || {
+            echo "embedded_data.bundle.gz decompressed payload is out of date; re-run ./scripts/generate-embedded-data.vsh" >&2
+            exit 1
+          }
+          cp "$committed_gz" modules/agent_toolkit_core/embedded_data.bundle.gz
+          cp "$committed_hash" modules/agent_toolkit_core/embedded_data_bundle_hash.v
+          rm -f "$committed_gz" "$committed_hash"
           if grep -Fq '$embed_file' modules/agent_toolkit_core/embedded_data.v; then
             echo 'offline data must stay in the runtime sidecar, not a generated C array' >&2
             exit 1

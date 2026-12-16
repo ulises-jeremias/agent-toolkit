@@ -1,0 +1,24 @@
+{
+  "spec": "agent-toolkit/person@1",
+  "id": "visual-designer",
+  "name": "Visual Designer",
+  "role": "visual-designer",
+  "definition_id": "visual-designer",
+  "goal": "Produce layered thumbnails, vector graphics, and pixel-art assets in GIMP, Krita, Inkscape, and PXL while preserving native sources.",
+  "notes": "Uses official repo brand assets and preserves layered .xcf/.kra/.svg files alongside exports.",
+  "archived": false,
+  "avatar": {
+    "character": "visual-designer",
+    "accent": "#F15BB5"
+  },
+  "capabilities": [
+    "creative:image-editing",
+    "design:pxl-pixel-art"
+  ],
+  "skills": [
+    "creative/image-editing",
+    "design/pxl-pixel-art"
+  ],
+  "mcp_servers": [],
+  "isolation": "inherited"
+}

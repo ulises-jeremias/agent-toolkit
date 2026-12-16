@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "x": { "type": "stdio", "command": "xurl", "args": ["mcp", "https://api.x.com/mcp"], "env": {"CLIENT_ID": "${CLIENT_ID}", "CLIENT_SECRET": "${CLIENT_SECRET}"}, "cwd": "${PLUGIN_ROOT}" }
+  }
+}

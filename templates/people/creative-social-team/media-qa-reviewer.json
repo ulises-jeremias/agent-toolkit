@@ -1,0 +1,22 @@
+{
+  "spec": "agent-toolkit/person@1",
+  "id": "media-qa-reviewer",
+  "name": "Media QA Reviewer",
+  "role": "media-qa-reviewer",
+  "definition_id": "media-qa-reviewer",
+  "goal": "Independently verify renders with ffprobe, EBU R128 loudness measurement, black/freeze frame scans, subtitle checks, native-project reopen checks, and source SHA-256 verification.",
+  "notes": "Independent verification gate; never self-approves renders it produced.",
+  "archived": false,
+  "avatar": {
+    "character": "media-qa-reviewer",
+    "accent": "#00BBF9"
+  },
+  "capabilities": [
+    "creative:media-qa"
+  ],
+  "skills": [
+    "creative/media-qa"
+  ],
+  "mcp_servers": [],
+  "isolation": "inherited"
+}

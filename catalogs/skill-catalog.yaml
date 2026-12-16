@@ -1,6 +1,6 @@
 version: 1
 generated: true
-count: 120
+count: 126
 skills:
   - id: accessibility/review
     name: review
@@ -566,6 +566,36 @@ skills:
     name: unslop
     domain: quality
     description: Cut AI tells from any writing.
+    stability: stable
+  - id: social/campaign-ops
+    name: campaign-ops
+    domain: social
+    description: 'Manage social content calendars, Creative-to-Social asset handoffs, mandatory Review Inbox gating, duplicate detection, idempotent publishing, atomic cancellation, and sleep-safe loop controls. Use wh'
+    stability: stable
+  - id: social/editorial-brand
+    name: editorial-brand
+    domain: social
+    description: 'Enforce personal brand voice, natural technical conciseness, zero generic AI hype, zero em dashes, artifact-grounded claims, bilingual EN/ES adaptation, and local feedback learning. Use when drafting,'
+    stability: stable
+  - id: social/growth-analytics
+    name: growth-analytics
+    domain: social
+    description: Track social growth metrics and controlled experiments while strictly separating direct platform API measurements from estimates and never fabricating statistical significance. Use for post-campaign r
+    stability: stable
+  - id: social/social-studio
+    name: social-studio
+    domain: social
+    description: 'Orchestrate project-aware Social Studio operations — persistent intent stack, public-source allowlists, editorial brand checks, review-gated publishing handoffs, and bounded continuous loops with Dr'
+    stability: stable
+  - id: social/x-integration
+    name: x-integration
+    domain: social
+    description: 'Guided X (Twitter) API v2 and xurl MCP integration with Pay-Per-Use cost estimation, OS keychain credential handling, strict account verification, and Draft-Only fallback. Use when configuring X acces'
+    stability: stable
+  - id: social/youtube-publishing
+    name: youtube-publishing
+    domain: social
+    description: 'Official YouTube Data API v3 publishing integration with OAuth 2.0 PKCE / OS keychain storage, unverified-app private lock diagnostics, 10,000 units/day quota estimation (1,600-unit videos.insert), re'
     stability: stable
   - id: tooling/chrome-devtools
     name: chrome-devtools

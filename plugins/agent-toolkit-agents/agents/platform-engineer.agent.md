@@ -6,6 +6,7 @@ tools: Read, Grep, Glob, Bash
 kind: holistic
 delegates:
   - build-error-resolver
+  - community-manager
 collaborates_with:
   - architect
   - implementer

@@ -102,6 +102,16 @@ Consult `capabilities/skills/registry.yaml` for owners, triggers, and contraindi
 
 When `delivery_mode` is `report`, never mutate the remote repository or open PRs even if `git.push` appears in `policy_ceiling`.
 
+## Adaptive topology & non-git Goals
+
+Choose the lightest execution topology that fits the task rather than spawning fixed multi-worker teams for trivial work:
+
+- `single_direct`: simple deterministic single-step work (image format conversion, audio `loudnorm`, single-file inspection) runs directly in one session/tool with zero worktrees, zero subagents, and zero mandatory review round-trips.
+- `single_with_skills`: one agent loading specialized `SKILL.md` playbooks sequentially.
+- `parallel_specialists` / `sequential_pipeline`: disjoint concurrent paths or ordered artifact handoffs (`project.json`).
+- `dynamic_team`: mixed persistent People (`people/<id>.json`) and ephemeral specialists bounded strictly by `parent_permission_ceiling` and `project_id` scope (`schemas/project.schema.json`). Promote proven ephemeral specialists into durable People via `POST /v1/people/promote-ephemeral` only after human review.
+- **Universal / non-git Goals (`schemas/goal-v3.schema.json`):** support 0-repo projects (`creative`, `research`, `distribution`, `media_qa` recipes) scoped to `authorized_paths[]` and `project_id` with `artifact_digest` evidence while preserving strict Git gates whenever `authorized_repositories` is non-empty. Route human decisions through unified Attention (`schemas/attention.schema.json`).
+
 ## Two-stage subagent review and verification
 
 Apply these rules before marking any task complete:
