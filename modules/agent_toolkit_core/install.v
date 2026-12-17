@@ -456,7 +456,7 @@ fn encode_json_any_object(m map[string]json2.Any) string {
 	mut parts := []string{}
 	for k in keys {
 		val := m[k] or { continue }
-		parts << gate_json_escape(k) + ':' + json2.encode(val)
+		parts << json2.encode(k) + ':' + json2.encode(val)
 	}
 	return '{' + parts.join(',') + '}'
 }

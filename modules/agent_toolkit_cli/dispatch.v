@@ -1,85 +1,7 @@
 module agent_toolkit_cli
 
 import agent_toolkit_core
-import os
-import agent_toolkit_server
 import cli
-import x.json2
-
-// veasel_desktop_candidates lists supported Veasel Desktop installs for the
-// Agent Toolkit migration shim. It deliberately never searches for the retired
-// Agent Toolkit Electron application.
-fn veasel_desktop_candidates() []string {
-	mut candidates := []string{}
-	if configured := os.getenv_opt('VEASEL_DESKTOP_BIN') {
-		if configured.len > 0 {
-			candidates << configured
-		}
-	}
-	home := os.home_dir()
-	candidates << os.join_path(home, '.local', 'bin', 'veasel-desktop')
-	candidates << os.join_path(home, '.local', 'opt', 'veasel-desktop', 'veasel-desktop')
-	candidates << '/usr/bin/veasel-desktop'
-	if found := os.find_abs_path_of_executable('veasel-desktop') {
-		candidates << found
-	}
-	return candidates
-}
-
-fn run_gui(opts GuiOptions, mode agent_toolkit_core.RenderMode) int {
-	veasel_release := 'https://github.com/veasel-labs/veasel/releases'
-	if opts.install {
-		return render(agent_toolkit_core.CommandResult{
-			command: 'gui'
-			ok: false
-			message: 'Desktop installation from Agent Toolkit is unavailable. Install the supported Veasel Desktop from ${veasel_release}; this command does not change files.'
-		}, mode)
-	}
-	if opts.headless {
-		return render(agent_toolkit_core.CommandResult{
-			command: 'gui'
-			ok: false
-			message: 'Veasel Desktop requires a graphical session. Use veasel serve for headless backend work.'
-		}, mode)
-	}
-	candidates := veasel_desktop_candidates()
-	mut bin := ''
-	for candidate in candidates {
-		if os.is_file(candidate) {
-			bin = candidate
-			break
-		}
-	}
-	if opts.dry_run {
-		return render(agent_toolkit_core.CommandResult{
-			command: 'gui'
-			ok: true
-			message: if bin.len > 0 {
-				'Would launch ${bin}'
-			} else {
-				'No Veasel Desktop found. Install it from ${veasel_release} or set VEASEL_DESKTOP_BIN.'
-			}
-			data: {
-				'binary': bin
-			}
-		}, mode)
-	}
-	if bin.len == 0 {
-		return render(agent_toolkit_core.CommandResult{
-			command: 'gui'
-			ok: false
-			message: 'No Veasel Desktop found. Install it from ${veasel_release} or set VEASEL_DESKTOP_BIN.'
-		}, mode)
-	}
-	os.execvp(bin, [bin]) or {
-		return render(agent_toolkit_core.CommandResult{
-			command: 'gui'
-			ok: false
-			message: 'Could not launch ${bin}: ${err}'
-		}, mode)
-	}
-	return 0
-}
 
 // run is the library entry used by cmd/agent-toolkit.
 // Idiomatic path: ADR-010 bad-flag shim (exit 2), then Command.parse + execute.
@@ -140,10 +62,6 @@ fn preflight_bad_flags(args []string) ?int {
 		}
 		if a in ['-h', '--help'] {
 			// Rich family help before parse (parity + nested Command parents).
-			// Defer prune/cleanup detailed help to domain (swarm_prune_help_text)
-			if cmd.name == 'swarm' && peeled.len > 1 && peeled[1] in ['prune', 'cleanup'] {
-				continue
-			}
 			print(subcommand_help(cmd.name))
 			return 0
 		}
@@ -203,10 +121,6 @@ fn dispatch_walk(args []string) int {
 	rest := argv[1..].clone()
 	for a in rest {
 		if a in ['-h', '--help'] {
-			// detailed prune help is rendered by domain; let it flow to execute_command
-			if cmd.name == 'swarm' && rest.len > 0 && rest[0] in ['prune', 'cleanup'] {
-				break
-			}
 			print(subcommand_help(cmd.name))
 			return 0
 		}
@@ -286,92 +200,6 @@ fn execute_command(cmd_name string, rest []string, mode agent_toolkit_core.Rende
 		report := agent_toolkit_core.run_plugin(opts)
 		return render(agent_toolkit_core.plugin_result(report), mode)
 	}
-	if cmd_name == 'workspace' {
-		opts := parse_workspace_options(rest) or {
-			e := agent_toolkit_core.err_usage_flags('flag.invalid', err.msg())
-			return render_error(e, mode)
-		}
-		report := agent_toolkit_core.run_workspace(opts)
-		return render(agent_toolkit_core.workspace_result(report), mode)
-	}
-	if cmd_name == 'goal' {
-		if rest.len == 1 && rest[0] == 'recipes' {
-			if mode == .json {
-				println(json2.encode(agent_toolkit_core.goal_recipe_names(), escape_unicode: true))
-			} else {
-				println(agent_toolkit_core.goal_recipe_names().join('\n'))
-			}
-			return 0
-		}
-		if rest.len != 2 || rest[0] !in ['validate', 'export', 'plan'] {
-			e := agent_toolkit_core.err_usage_flags('goal.usage', 'usage: agent-toolkit goal (validate|export|plan) <goal.yaml>')
-			return render_error(e, mode)
-		}
-		doc := agent_toolkit_core.load_goal(rest[1]) or {
-			e := agent_toolkit_core.err_usage_flags('goal.invalid', err.msg())
-			return render_error(e, mode)
-		}
-		if rest[0] == 'validate' {
-			println(if mode == .json {
-				'{"ok":true,"goal":${json2.encode(doc.id, escape_unicode: true)}}'
-			} else {
-				'Goal ${doc.id} is valid.'
-			})
-			return 0
-		}
-		if rest[0] == 'export' {
-			manifest := agent_toolkit_core.goal_manifest_json(doc) or {
-				e := agent_toolkit_core.err_usage_flags('goal.invalid', err.msg())
-				return render_error(e, mode)
-			}
-			println(manifest)
-			return 0
-		}
-		order := agent_toolkit_core.goal_plan(doc) or {
-			e := agent_toolkit_core.err_usage_flags('goal.invalid', err.msg())
-			return render_error(e, mode)
-		}
-		if mode == .json {
-			println('{"goal":${json2.encode(doc.id, escape_unicode: true)},"task_order":${json2.encode(order,
-				escape_unicode: true
-			)}}')
-		} else {
-			println(order.join('\n'))
-		}
-		return 0
-	}
-	if cmd_name == 'memory' {
-		opts := parse_memory_options(rest) or {
-			e := agent_toolkit_core.err_usage_flags('flag.invalid', err.msg())
-			return render_error(e, mode)
-		}
-		report := agent_toolkit_core.run_memory(opts)
-		return render(agent_toolkit_core.memory_result(report), mode)
-	}
-	if cmd_name == 'project' {
-		opts := parse_project_options(rest) or {
-			e := agent_toolkit_core.err_usage_flags('flag.invalid', err.msg())
-			return render_error(e, mode)
-		}
-		report := agent_toolkit_core.run_project(opts)
-		return render(agent_toolkit_core.project_result(report), mode)
-	}
-	if cmd_name == 'devcompanion' {
-		opts := parse_dc_options(rest) or {
-			e := agent_toolkit_core.err_usage_flags('flag.invalid', err.msg())
-			return render_error(e, mode)
-		}
-		report := agent_toolkit_core.run_devcompanion(opts)
-		return render(agent_toolkit_core.devcompanion_result(report), mode)
-	}
-	if cmd_name == 'loop' {
-		opts := parse_loop_options(rest) or {
-			e := agent_toolkit_core.err_usage_flags('flag.invalid', err.msg())
-			return render_error(e, mode)
-		}
-		report := agent_toolkit_core.run_loop(opts)
-		return render(agent_toolkit_core.loop_result(report), mode)
-	}
 	if cmd_name == 'ci-wait' {
 		opts := parse_ci_wait_options(rest) or {
 			e := agent_toolkit_core.err_usage_flags('flag.invalid', err.msg())
@@ -391,66 +219,6 @@ fn execute_command(cmd_name string, rest []string, mode agent_toolkit_core.Rende
 		}
 		return code
 	}
-	if cmd_name == 'swarm' {
-		mut opts := parse_swarm_options(rest) or {
-			e := agent_toolkit_core.err_usage_flags('flag.invalid', err.msg())
-			return render_error(e, mode)
-		}
-		if opts.subcommand == 'list' && mode == .json && !opts.json_output {
-			opts = agent_toolkit_core.SwarmOptions{
-				...opts
-				json_output: true
-			}
-		}
-		report := agent_toolkit_core.run_swarm(opts)
-		if mode == .json && opts.subcommand in ['runners', 'models'] && report.ok {
-			println(report.message)
-			return 0
-		}
-		// For `swarm recipes --json` / `swarm recipe show --json`, emit raw recipe JSON
-		// (Python parity: `json.dumps(recipe)` directly, not wrapped in CommandResult).
-		if opts.json_output && opts.subcommand in ['recipes', 'recipe'] {
-			println(report.message)
-			if report.ok {
-				return 0
-			}
-			return agent_toolkit_core.err_user('command.failed', report.message).exit_code()
-		}
-		if opts.subcommand in ['status', 'list'] && (opts.json_output || mode == .json) {
-			trimmed := report.message.trim_space()
-			if trimmed.starts_with('{') || trimmed.starts_with('[') {
-				println(report.message)
-				if report.ok {
-					return 0
-				}
-				return agent_toolkit_core.err_user('command.failed', report.message).exit_code()
-			}
-		}
-		if opts.subcommand == 'list' && opts.json_output {
-			println(report.message)
-			return if report.ok { 0 } else { 1 }
-		}
-		// Fallback for __raw_json (incoming parity)
-		if mode == .json && report.data['__raw_json'] != '' {
-			println(report.data['__raw_json'])
-			return 0
-		}
-		return render(agent_toolkit_core.swarm_result(report), mode)
-	}
-	if cmd_name == 'serve' {
-		opts := parse_serve_options(rest) or {
-			e := agent_toolkit_core.err_usage_flags('flag.invalid', err.msg())
-			return render_error(e, mode)
-		}
-		report := agent_toolkit_server.run_serve(opts)
-		res := agent_toolkit_core.CommandResult{
-			command: 'serve'
-			ok: report.ok
-			message: report.message
-			data: report.data
-		}
-		return render(res, mode)
-	}
 	if cmd_name == 'completion' {
 		return run_completion(rest)
 	}
@@ -464,10 +232,6 @@ fn execute_command(cmd_name string, rest []string, mode agent_toolkit_core.Rende
 		}
 		report := agent_toolkit_core.run_insights(opts)
 		return render(agent_toolkit_core.insights_result(report), mode)
-	}
-	if cmd_name == 'gui' {
-		opts := parse_gui_options(rest)
-		return run_gui(opts, mode)
 	}
 	return render(agent_toolkit_core.not_implemented_result(cmd_name), mode)
 }
@@ -483,9 +247,6 @@ fn flag_allowed_on(cmd cli.Command, a string) bool {
 		if flag_listed(sub.flags, a) {
 			return true
 		}
-	}
-	if cmd.name == 'devcompanion' && a in ['-t', '-r'] {
-		return true
 	}
 	return false
 }
@@ -528,7 +289,7 @@ fn grouped_help_from(root cli.Command) string {
 	mut out := 'agent-toolkit — Composable AI agent toolkit CLI (${ver})\n\n'
 	out += root.help_message()
 	if !out.contains('alias: rollback') {
-		out += '\nAliases: uninstall (alias: rollback), devcompanion (alias: dc)\n'
+		out += '\nAliases: uninstall (alias: rollback)\n'
 	}
 	return out
 }
@@ -657,50 +418,6 @@ If the matrix file is missing, prints where it is expected (research pipeline).
 	}
 	if name == 'plugin' {
 		return agent_toolkit_core.plugin_help_text()
-	}
-	if name == 'workspace' {
-		return agent_toolkit_core.workspace_help_text()
-	}
-	if name == 'goal' {
-		return 'Portable goals v1 and v2\n\nUsage: agent-toolkit goal (validate|export|plan) <goal.yaml>\n       agent-toolkit goal recipes\n\nAll commands are offline. Export emits the full JSON manifest accepted by Veasel. Goal v2 permission declarations describe intent and do not grant access or execute tasks. See docs/GOALS.md.'
-	}
-	if name == 'project' {
-		return agent_toolkit_core.project_help_text()
-	}
-	if name == 'memory' {
-		return agent_toolkit_core.memory_help_text()
-	}
-	if name == 'devcompanion' {
-		return agent_toolkit_core.dc_help_text()
-	}
-	if name == 'loop' {
-		return agent_toolkit_core.loop_help_text()
-	}
-	if name == 'swarm' {
-		return agent_toolkit_core.swarm_help_text()
-	}
-	if name == 'prune' || name == 'cleanup' {
-		return agent_toolkit_core.swarm_prune_help_text()
-	}
-	if name == 'serve' {
-		return "Usage: agent-toolkit serve [--host HOST] [--port PORT] [--allow-remote] [--auth-token TOKEN] [--no-browser] [--json]
-
-Run the agent-toolkit HTTP server (feature-complete API over core).
-
-  --host HOST       Bind address (default 127.0.0.1; remote requires --allow-remote + token)
-  --port PORT       Port (default 3847)
-  --allow-remote    Allow binding non-localhost (requires --auth-token)
-  --auth-token TEXT Bearer token for remote access (or env AGENT_TOOLKIT_TOKEN)
-  --no-browser      Don't open browser on start
-  --json            Structured CommandResult JSON
-
-Examples:
-  agent-toolkit serve
-  agent-toolkit serve --port 3847 --no-browser
-  agent-toolkit serve --host 0.0.0.0 --allow-remote --auth-token \$TOKEN
-
-See: docs/v/advanced-command-disposition.md
-"
 	}
 	if name == 'completion' {
 		return completion_help_text()

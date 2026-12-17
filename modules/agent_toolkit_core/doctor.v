@@ -70,12 +70,9 @@ pub fn run_doctor(opts DoctorOptions) DoctorSnapshot {
 		checks << DoctorCheck{'root', 'offline', 'warn', 'AGENT_TOOLKIT_OFFLINE set'}
 	}
 	checks << collect_profile_checks(home)
-	checks << collect_swarm_checks()
 	checks << collect_mcp_checks(root)
 	checks << collect_pack_checks(root)
-	checks << collect_loop_checks(root)
 	checks << collect_matrix_checks(root)
-	checks << collect_context_cost_checks(root)
 	checks << collect_audit_checks(root)
 	sec_ws := resolve_doctor_security_workspace(opts)
 	sec_checks := collect_security_checks(home, sec_ws)
@@ -130,14 +127,6 @@ pub fn run_doctor(opts DoctorOptions) DoctorSnapshot {
 			lines << doctor_format_check(c)
 		}
 	}
-	swarm_checks := checks.filter(it.category == 'swarm')
-	if swarm_checks.len > 0 {
-		lines << ''
-		lines << '── Swarm ──'
-		for c in swarm_checks {
-			lines << doctor_format_check(c)
-		}
-	}
 	mcp_checks := checks.filter(it.category == 'mcp')
 	if mcp_checks.len > 0 {
 		lines << ''
@@ -154,27 +143,11 @@ pub fn run_doctor(opts DoctorOptions) DoctorSnapshot {
 			lines << doctor_format_check(c)
 		}
 	}
-	loop_checks := checks.filter(it.category == 'loops')
-	if loop_checks.len > 0 {
-		lines << ''
-		lines << '── Loops ──'
-		for c in loop_checks {
-			lines << doctor_format_check(c)
-		}
-	}
 	matrix_checks := checks.filter(it.category == 'matrix')
 	if matrix_checks.len > 0 {
 		lines << ''
 		lines << '── Matrix ──'
 		for c in matrix_checks {
-			lines << doctor_format_check(c)
-		}
-	}
-	cc_checks := checks.filter(it.category == 'context-cost')
-	if cc_checks.len > 0 {
-		lines << ''
-		lines << '── Context-cost ──'
-		for c in cc_checks {
 			lines << doctor_format_check(c)
 		}
 	}
@@ -299,22 +272,6 @@ fn collect_provenance_checks(root string) []DoctorCheck {
 	return verify_provenance(root)
 }
 
-fn collect_swarm_checks() []DoctorCheck {
-	mut out := []DoctorCheck{}
-	for name in ['herdr', 'tmux'] {
-		bd := doctor_backend(name)
-		status := if bd.available { 'ok' } else { 'warn' }
-		detail := if bd.available {
-			if bd.version.len > 0 { bd.version } else { 'available' }
-		} else {
-			if bd.reason.len > 0 { bd.reason } else { 'not available' }
-		}
-		out << DoctorCheck{'swarm', name, status, detail}
-	}
-	out << DoctorCheck{'swarm', 'apiVersion', 'ok', 'agent-toolkit.dev/v1alpha1'}
-	return out
-}
-
 fn collect_mcp_checks(root string) []DoctorCheck {
 	mut out := []DoctorCheck{}
 	if root.len == 0 {
@@ -395,65 +352,6 @@ fn collect_pack_checks(root string) []DoctorCheck {
 	return out
 }
 
-fn collect_loop_checks(root string) []DoctorCheck {
-	mut out := []DoctorCheck{}
-	// Workspace loops: detect via find_workspace_root or cwd
-	mut ws := ''
-	if w := find_workspace_root('') {
-		ws = w
-	} else {
-		ws = os.getwd()
-	}
-	// Bundled loops (toolkit root)
-	if root.len > 0 {
-		bundled := bundled_loop_dirs()
-		if bundled.len > 0 {
-			out << DoctorCheck{'loops', 'bundled', 'ok', '${bundled.len} bundled loops'}
-		} else {
-			loops_path := os.join_path(root, 'loops')
-			if os.is_dir(loops_path) {
-				entries := os.ls(loops_path) or { []string{} }
-				mut cnt := 0
-				for e in entries {
-					p := os.join_path(loops_path, e)
-					if os.is_dir(p) && (os.is_file(os.join_path(p, 'loop.yaml')) || os.is_file(os.join_path(p, 'LOOP.md'))) {
-						cnt++
-					}
-				}
-				if cnt > 0 {
-					out << DoctorCheck{'loops', 'bundled', 'ok', '${cnt} loops in ${loops_path}'}
-				} else {
-					out << DoctorCheck{'loops', 'bundled', 'warn', 'no bundled loops in ${loops_path}'}
-				}
-			} else {
-				out << DoctorCheck{'loops', 'bundled', 'warn', 'loops dir missing: ${loops_path}'}
-			}
-		}
-	} else {
-		out << DoctorCheck{'loops', 'bundled', 'warn', 'no toolkit root'}
-	}
-	// Workspace loops
-	loops_dir := os.join_path(ws, 'loops')
-	if os.is_dir(loops_dir) {
-		entries := os.ls(loops_dir) or { []string{} }
-		mut cnt := 0
-		for e in entries {
-			p := os.join_path(loops_dir, e)
-			if os.is_dir(p) && (os.is_file(os.join_path(p, 'loop.yaml')) || os.is_file(os.join_path(p, 'LOOP.md'))) {
-				cnt++
-			}
-		}
-		if cnt > 0 {
-			out << DoctorCheck{'loops', 'workspace', 'ok', '${cnt} loops in ${loops_dir}'}
-		} else {
-			out << DoctorCheck{'loops', 'workspace', 'warn', 'no loops in workspace ${ws}'}
-		}
-	} else {
-		out << DoctorCheck{'loops', 'workspace', 'warn', 'no loops dir at ${loops_dir}'}
-	}
-	return out
-}
-
 fn collect_matrix_checks(root string) []DoctorCheck {
 	mut out := []DoctorCheck{}
 	if root.len == 0 {
@@ -477,27 +375,10 @@ fn collect_matrix_checks(root string) []DoctorCheck {
 	return out
 }
 
-fn collect_context_cost_checks(root string) []DoctorCheck {
-	mut out := []DoctorCheck{}
-	// Token clip 2000 for memory inject parity (Python cli/context_budget.py:455)
-	out << DoctorCheck{'context-cost', 'clip', 'ok', '2000 (memory inject budget)'}
-	// Optional: check knowledge base size if workspace exists
-	if ws := find_workspace_root('') {
-		knowledge := os.join_path(ws, 'knowledge')
-		if os.is_dir(knowledge) {
-			out << DoctorCheck{'context-cost', 'knowledge', 'ok', knowledge}
-		} else {
-			out << DoctorCheck{'context-cost', 'knowledge', 'warn', 'knowledge dir missing: ${knowledge}'}
-		}
-	}
-	return out
-}
-
 fn collect_audit_checks(root string) []DoctorCheck {
 	mut out := []DoctorCheck{}
 	if root.len == 0 {
 		out << DoctorCheck{'audit', 'skills', 'warn', 'no toolkit root'}
-		out << DoctorCheck{'audit', 'loops', 'warn', 'no toolkit root'}
 		return out
 	}
 	// Skills audit via skills_validate (Python parity: skills.validate)
@@ -514,14 +395,6 @@ fn collect_audit_checks(root string) []DoctorCheck {
 		mut msg := rep.message.split_into_lines().filter(it.trim_space().len > 0)
 		short := if msg.len > 0 { msg.last().trim_space() } else { 'skills validation failed' }
 		out << DoctorCheck{'audit', 'skills', 'err', '${rep.errors} error(s): ${short}'}
-	}
-	loops_dir := os.join_path(root, 'loops')
-	if os.is_dir(loops_dir) {
-		out << DoctorCheck{'audit', 'loops', 'ok', loops_dir}
-	} else if is_embedded_root(root) {
-		out << DoctorCheck{'audit', 'loops', 'ok', 'embedded loops present'}
-	} else {
-		out << DoctorCheck{'audit', 'loops', 'warn', 'loops dir missing: ${loops_dir}'}
 	}
 	return out
 }
@@ -691,9 +564,6 @@ fn resolve_doctor_security_workspace(opts DoctorOptions) string {
 	}
 	if opts.home_dir.len > 0 {
 		return ''
-	}
-	if w := find_workspace_root('') {
-		return w
 	}
 	cwd := os.getwd()
 	if os.is_dir(os.join_path(cwd, '.veasel')) || os.is_file(os.join_path(cwd, '.mcp.json')) {

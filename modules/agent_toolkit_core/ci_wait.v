@@ -142,12 +142,19 @@ pub fn run_ci_wait(repo string, pr string, timeout_seconds int, fetch fn (string
 	}
 }
 
+pub struct CiWaitReport {
+pub:
+	ok      bool
+	message string
+	data    map[string]string
+}
+
 // ci_wait_cmd is the top-level `ci-wait` entry point: live gh fetch with the
-// workspace parity budget (default 1800 s). The numeric outcome travels in
+// default budget (1800 s). The numeric outcome travels in
 // data['exit_code'] so dispatch can preserve bin/ci-wait codes (0/1/2).
-pub fn ci_wait_cmd(repo string, pr string, timeout_secs int) LoopReport {
+pub fn ci_wait_cmd(repo string, pr string, timeout_secs int) CiWaitReport {
 	if repo == '' || pr == '' {
-		return LoopReport{
+		return CiWaitReport{
 			ok:      false
 			message: 'Usage: agent-toolkit ci-wait <repo> <pr> [--timeout SECS]'
 			data:    {
@@ -158,7 +165,7 @@ pub fn ci_wait_cmd(repo string, pr string, timeout_secs int) LoopReport {
 	}
 	budget := if timeout_secs > 0 { timeout_secs } else { 1800 }
 	r := run_ci_wait(repo, pr, budget, ci_fetch_checks)
-	return LoopReport{
+	return CiWaitReport{
 		ok:      r.code == 0
 		message: r.output
 		data:    {
@@ -184,8 +191,8 @@ Poll backoff starts at 15s and doubles, capped at 60s. Default timeout 1800s.
 '
 }
 
-// ci_wait_result maps a ci-wait LoopReport onto the CLI CommandResult.
-pub fn ci_wait_result(report LoopReport) CommandResult {
+// ci_wait_result maps a ci-wait CiWaitReport onto the CLI CommandResult.
+pub fn ci_wait_result(report CiWaitReport) CommandResult {
 	mut data := report.data.clone()
 	if 'subcommand' !in data {
 		data['subcommand'] = ''

@@ -21,11 +21,8 @@ pub fn resolve_commit() string {
 // resolve_toolkit_version returns the toolkit version string.
 // Prefers a VERSION file under env roots / CWD checkout, else embedded_version.
 pub fn resolve_toolkit_version() string {
-	for env in ['AGENT_TOOLKIT_ROOT', 'AI_WORKSPACE'] {
-		val := os.getenv(env).trim_space()
-		if val.len == 0 {
-			continue
-		}
+	val := os.getenv('AGENT_TOOLKIT_ROOT').trim_space()
+	if val.len > 0 {
 		if v := read_version_file(os.join_path(val, 'VERSION')) {
 			return v
 		}

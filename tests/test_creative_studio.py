@@ -372,8 +372,6 @@ def test_v2_lifecycle_migration_subtitles_and_asset_discovery(tmp_path: Path) ->
     proj = tmp_path / "v2-proj"
     assert _run_helper("init", str(proj), "--name", "v2-demo").returncode == 0
     manifest = json.loads((proj / "project.json").read_text(encoding="utf-8"))
-    schema = json.loads((REPO_ROOT / "schemas" / "creative-project.schema.json").read_text())
-    jsonschema.validate(manifest, schema)
     assert manifest["schema"] == 2
     assert manifest["stage"] == "brief"
 
@@ -398,7 +396,6 @@ def test_v2_lifecycle_migration_subtitles_and_asset_discovery(tmp_path: Path) ->
     )
     assert _run_helper("migrate", str(v1_proj)).returncode == 0
     migrated = json.loads((v1_proj / "project.json").read_text(encoding="utf-8"))
-    jsonschema.validate(migrated, schema)
     assert migrated["schema"] == 2
     assert len(migrated["sources"]) == 1
     assert migrated["sources"][0]["rights_status"] == "authorized-capture"

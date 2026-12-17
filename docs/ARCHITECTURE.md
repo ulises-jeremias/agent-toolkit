@@ -1,8 +1,12 @@
 # Architecture
 
-Agent Toolkit is the portable capability library and native CLI within a four-layer ownership stack. It distributes skills, agent definitions, MCP templates, context, workflow recipes, provenance, and compatibility tooling. **Veasel Code** is the supported coding application and owns interactive coding sessions, provider execution, approvals, and shared TUI/Desktop history.
+Agent Toolkit is a **pure portable capability library and stateless multi-tool CLI**. It distributes reusable skills (`skills/`), agent presets (`agents/`), MCP templates (`mcp/`), tool profiles (`profiles/`), plugin distributions (`distributions/`), provenance, and cross-tool CLI commands (`install`, `update`, `uninstall`, `doctor`, `diff`, `skills`, `mcp`, `plugin`, `insights`, `ci-wait`, `build`, `inventory`, `matrix`).
 
-**Canonical CLI:** native **V**, using the immutable compiler/toolchain inputs recorded by `.github/actions/setup-v`. The repository selects the `master` toolchain in `.v-version`; the currently pinned compiler commit reports `V 0.5.2 c0e47bf`. Build with `VJOBS=2 ./make.vsh build-cli` → `build/agent-toolkit`. PyPI/`uv`/`npm` are distribution adapters over that binary. See [`docs/HOW_TO_DEVELOP_V.md`](HOW_TO_DEVELOP_V.md) and [`docs/v/README.md`](v/README.md).
+**Clean Ownership Boundary:**
+- **[Veasel Code](https://github.com/veasel-labs/veasel)** owns the local SQLite runtime (`veasel.sqlite3`), workspaces/projects, threads, presets, automations, and Desktop/TUI UI.
+- **Agent Toolkit** owns portable skills, reusable presets, MCP templates, and cross-tool installation. It operates statelessly via XDG (`~/.config/agent-toolkit`, `~/.local/share/agent-toolkit`) without requiring `~/.ai-workspace`, and no longer ships workspace/project/memory/people/swarm/devcompanion/server runtime subsystems.
+
+**Canonical CLI:** native **V**, using the immutable compiler/toolchain inputs recorded by `.github/actions/setup-v`. Build with `VJOBS=1 ./make.vsh build-cli` → `build/agent-toolkit`. PyPI/`uv`/`npm` are distribution adapters over that binary. See [`docs/HOW_TO_DEVELOP_V.md`](HOW_TO_DEVELOP_V.md) and [`docs/v/README.md`](v/README.md).
 
 ---
 
@@ -55,56 +59,35 @@ Project overlays never modify the toolkit itself. They sit on top and take prece
 
 ## Portable content and CLI boundaries
 
-Agent Toolkit distributes portable content and provides CLI commands to install, inspect, and automate that content. It is not a coding-session runtime.
+Agent Toolkit distributes portable content and provides stateless CLI commands to install, inspect, and build that content across AI coding tools. It is not a workspace manager, daemon, HTTP server, or coding-session runtime.
 
 | Area | Owns | Key dirs / contracts | Resolution |
 |-------|------|----------------------|--------------------|
-| **Portable content** | Capabilities distributed to coding tools and compiled artifacts | `skills/` + `agents/` (source), `distributions/products.yaml` (composition), `plugins/` (generated output), `profiles/` (deprecated install overlay), `mcp/templates/` + `mcp/registry/`, `packs/` (docs-only) | Content is embedded or resolved from the verified offline sidecar; build checks use `agent-toolkit build --check`. |
-| **CLI and compatibility** | Installation, discovery, validation, and local workspace automation over Toolkit content | V CLI, core and local API. Existing commands include workspace/memory/project/loop and `serve`. Swarm v1 retains limited history inspection and recovery controls; new runs are rejected. | Source data resolves through `AGENT_TOOLKIT_ROOT` → XDG → embedded/FHS sidecar → checkout. See ADR-015, ADR-026, and ADR-047. |
+| **Portable content** | Capabilities distributed to coding tools and compiled artifacts | `skills/` + `agents/` (source), `distributions/products.yaml` (composition), `plugins/` (generated output), `profiles/` (tool-target install overlays), `mcp/templates/` + `mcp/registry/`, `packs/` (docs-only) | Content is resolved statelessly via `AGENT_TOOLKIT_ROOT` → XDG (`~/.local/share/agent-toolkit`) → embedded/FHS sidecar → checkout. |
+| **Stateless CLI** | Cross-tool installation, discovery, validation, provenance, insights, and CI helpers | `modules/agent_toolkit_core` + `modules/agent_toolkit_cli` (`install`, `update`, `uninstall`, `doctor`, `diff`, `skills`, `mcp`, `plugin`, `insights`, `ci-wait`, `build`, `inventory`, `matrix`, `completion`). | No `~/.ai-workspace` directory or upward `AGENTS.md` walk required; config/data live in XDG (`~/.config/agent-toolkit`, `~/.local/share/agent-toolkit`). |
 
-The V CLI and its distribution adapters provide the supported portable Toolkit interface. The existence of workspace automation or a local HTTP API does not make it Veasel's session backend. Source resolution is offline and documented in [ADR-015](adrs/ADR-015-runtime-resolution.md), [ADR-026](adrs/ADR-026-full-embed.md), and [ADR-047](adrs/ADR-047-offline-resource-sidecar.md).
+### Veasel Code owns the local runtime and UI
 
-**Swarm v1 is retired from new runs.** Current public dispatch rejects `start` and `init`; history and explicit recovery controls remain so users can inspect or stop existing user-owned runs. Agent Toolkit #1676 and Veasel #629 are closed with evidence for the product boundary and Veasel's own orchestration behavior. That evidence does not mean every user's Swarm data is imported. Keep old records intact and consult the [migration boundary](SWARM_V1_DISPOSITION.md) before any manual cleanup.
-
-### Veasel Code owns the coding application
-
-Veasel Code is the supported coding product. Its terminal interface and
-Electron Desktop are designed to use the canonical Veasel V backend, provider
-configuration, authorization model, and persisted session history. Desktop
-Focus and optional World are views over that runtime; packaged shared-session
-acceptance remains tracked in [Veasel #550](https://github.com/veasel-labs/veasel/issues/550).
-This repository does not implement a second coding-session engine or GUI.
-
-Agent Toolkit remains independently useful as a portable capability library
-and CLI. Its `serve` API supports Toolkit operations; it is not the backend for
-Veasel Code. The former Electron app (`apps/desktop/`) has been retired and
-removed from `main` (preserved in Git history). New graphical product work
-belongs in [Veasel Code](https://github.com/veasel-labs/veasel). See
-[`docs/VEASEL_COMPATIBILITY.md`](VEASEL_COMPATIBILITY.md) for the retirement
-and user-data boundary.
+**Veasel Code** owns the local SQLite runtime, workspaces/projects, threads, presets, automations, and Desktop/TUI UI. Legacy workspace/project/memory/people/swarm/devcompanion/server modules and the `gui` shim have been removed from `agent-toolkit` so the boundary is clean and zero-duplication.
 
 ### Internal module boundaries and import rules (#982)
 
 ```text
-portable source ───────► agent_toolkit_core ◄────── agent_toolkit_server
-skills/ agents/          Toolkit operations         local API adapter
-profiles/ plugins/               ▲
-mcp/ packs/                       │
-                                  └──────── agent_toolkit_cli
-                                            CLI adapter
+portable source ───────► agent_toolkit_core ◄────── agent_toolkit_cli
+skills/ agents/          portable capability ops    stateless CLI adapter
+profiles/ plugins/
+mcp/ distributions/
 ```
 
 **Allowed import edges:**
 
-- `agent_toolkit_cli` → `agent_toolkit_core` ✅ (CLI dispatches to Toolkit operations)
-- `agent_toolkit_server` → `agent_toolkit_core` ✅ (local API wraps Toolkit operations)
-- `agent_toolkit_core` → portable content / `distributions/*` ✅ (reads catalogs, resolves skills)
+- `agent_toolkit_cli` → `agent_toolkit_core` ✅ (CLI dispatches to portable capability operations)
+- `agent_toolkit_core` → portable content / `distributions/*` ✅ (reads catalogs, resolves skills/profiles/MCP)
 - `agent_toolkit_core` → `agent_toolkit_cli` ❌ **forbidden** (no circular import)
-- `agent_toolkit_core` → `agent_toolkit_server` / `veb` ❌ **forbidden** where it would couple core to server frameworks
 - `skills/` / `agents/` / `distributions/` → `agent_toolkit_core` ❌ **forbidden** (portable content is data, not executable Toolkit code)
 - `plugins/` is output only; never import from it
 
-**Enforcement:** the `check-planes` job in `.github/workflows/validate.yml` prevents core code from importing CLI or server adapters. `VJOBS=2 ./make.vsh vet` also runs as part of that gate. This is an internal code boundary, not a second product-runtime architecture. See `scripts/` and `make.vsh`.
+**Enforcement:** the `check-planes` job in `.github/workflows/validate.yml` prevents core code from importing CLI adapters. `./make.vsh vet` also runs as part of that gate.
 
 **File size ≠ automatic split:** `modules/agent_toolkit_core/mcp.v` / `swarm.v` are large but not automatically split. Create focused refactoring issues only where coupling materially hurts security/testability (e.g. circular import, untestable side effect) — not “file is large”. See ADR-009, ADR-027.
 
