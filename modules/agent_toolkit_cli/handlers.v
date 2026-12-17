@@ -8,11 +8,6 @@ import cli
 fn atk_exec(cmd cli.Command) ! {
 	if cmd.flags.get_bool('help') or { false } {
 		path := command_path(cmd)
-		// for nested prune/cleanup help, show detailed domain help
-		if path.len > 1 && path[1] in ['prune', 'cleanup'] {
-			print(subcommand_help(path[1]))
-			return
-		}
 		name := if path.len > 0 { path[0] } else { cmd.name }
 		print(subcommand_help(name))
 		return
@@ -66,7 +61,7 @@ fn grouped_help_from_cmd(cmd cli.Command) string {
 	mut out := 'agent-toolkit — Composable AI agent toolkit CLI (${ver})\n\n'
 	out += cmd.help_message()
 	if !out.contains('alias: rollback') {
-		out += '\nAliases: uninstall (alias: rollback), devcompanion (alias: dc)\n'
+		out += '\nAliases: uninstall (alias: rollback)\n'
 	}
 	return out
 }
@@ -158,9 +153,6 @@ fn invoke_from_cli_cmd(cmd cli.Command) int {
 	rest << cmd.args
 	for a in rest {
 		if a in ['-h', '--help'] {
-			if top == 'swarm' && rest.len > 0 && rest[0] in ['prune', 'cleanup'] {
-				break
-			}
 			print(subcommand_help(top))
 			return 0
 		}

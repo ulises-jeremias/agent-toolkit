@@ -14,9 +14,19 @@ fn test_root_command_tree_has_consumer_and_advanced_groups() {
 	assert groups['Advanced commands']
 	assert names['install']
 	assert names['skills']
-	assert names['loop']
-	assert names['workspace']
-	assert names['devcompanion']
+	assert names['mcp']
+	assert names['doctor']
+	assert names['insights']
+	assert names['ci-wait']
+	assert !names['workspace']
+	assert !names['project']
+	assert !names['memory']
+	assert !names['devcompanion']
+	assert !names['swarm']
+	assert !names['serve']
+	assert !names['loop']
+	assert !names['goal']
+	assert !names['gui']
 }
 
 fn test_nested_skills_and_aliases() {
@@ -31,11 +41,6 @@ fn test_nested_skills_and_aliases() {
 		return
 	}
 	assert uninstall.name == 'uninstall'
-	dc := find_command(root, 'dc') or {
-		assert false, 'dc alias missing'
-		return
-	}
-	assert dc.name == 'devcompanion'
 }
 
 fn test_global_json_flag_declared() {

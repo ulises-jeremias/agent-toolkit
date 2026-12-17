@@ -33,23 +33,6 @@ fn test_is_valid_toolkit_root_profiles() {
 	assert is_valid_toolkit_root(dir)
 }
 
-fn test_cwd_fallback_rejects_harness_workspace_without_toolkit_data() {
-	dir := os.join_path(os.temp_dir(), 'at-paths-harness-${os.getpid()}')
-	os.mkdir_all(os.join_path(dir, 'loops')) or { assert false, err.msg() }
-	os.mkdir_all(os.join_path(dir, 'profiles')) or { assert false, err.msg() }
-	os.write_file(os.join_path(dir, 'AGENTS.md'), '# Workspace') or { assert false, err.msg() }
-	defer {
-		os.rmdir_all(dir) or {}
-	}
-
-	assert is_valid_toolkit_root(dir)
-	assert !has_toolkit_tool_data(dir)
-	assert !is_valid_cwd_fallback(dir)
-
-	os.mkdir_all(os.join_path(dir, 'skills')) or { assert false, err.msg() }
-	assert is_valid_cwd_fallback(dir)
-}
-
 fn test_override_env_wins() {
 	dir := os.join_path(os.temp_dir(), 'at-paths-override-${os.getpid()}')
 	os.mkdir_all(os.join_path(dir, 'skills')) or { assert false, err.msg() }
@@ -86,12 +69,9 @@ fn test_offline_does_not_require_network() {
 
 fn test_checkout_from_cwd_when_no_override() {
 	old_root := os.getenv('AGENT_TOOLKIT_ROOT')
-	old_ws := os.getenv('AI_WORKSPACE')
 	os.unsetenv('AGENT_TOOLKIT_ROOT')
-	os.unsetenv('AI_WORKSPACE')
 	defer {
 		restore_env('AGENT_TOOLKIT_ROOT', old_root)
-		restore_env('AI_WORKSPACE', old_ws)
 	}
 	root := find_toolkit_root() or {
 		assert false, err.msg()

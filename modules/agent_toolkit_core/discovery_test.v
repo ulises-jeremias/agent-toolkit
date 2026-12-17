@@ -94,29 +94,6 @@ fn test_list_coding_tools_covers_canonical_ids() {
 	}
 }
 
-fn test_list_providers_skips_auto_and_keeps_skeleton() {
-	providers := list_providers()
-	ids := providers.map(it.id)
-	assert 'auto' !in ids
-	assert 'skeleton' in ids
-	skel := providers.filter(it.id == 'skeleton')[0]
-	assert skel.available
-	assert skel.bin == ''
-	assert skel.capability == 'official'
-}
-
-fn test_list_models_flattens_swarm_profiles() {
-	models := list_models()
-	assert models.len > 0
-	profiles := models.map(it.profile)
-	assert 'balanced' in profiles
-	assert 'economy' in profiles
-	for m in models {
-		assert m.runner.len > 0
-		assert m.model.len > 0
-	}
-}
-
 fn test_freeze_hides_path_and_config() {
 	os.setenv('ATK_GUI_FREEZE', '1', true)
 	defer {

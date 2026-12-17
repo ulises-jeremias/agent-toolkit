@@ -44,24 +44,6 @@ pub:
 	install_hint  string
 }
 
-// ProviderInfo is a swarm runner CLI (not a model vendor).
-pub struct ProviderInfo {
-pub:
-	id         string
-	bin        string
-	available  bool
-	capability string
-	version    string
-}
-
-// ModelInfo is one (profile, runner) slot from swarm_model_profiles.
-pub struct ModelInfo {
-pub:
-	profile string
-	runner  string
-	model   string
-}
-
 pub struct AgentsResponse {
 pub:
 	ok     bool
@@ -72,18 +54,6 @@ pub struct ToolsResponse {
 pub:
 	ok    bool
 	tools []ToolInfo
-}
-
-pub struct ProvidersResponse {
-pub:
-	ok        bool
-	providers []ProviderInfo
-}
-
-pub struct ModelsResponse {
-pub:
-	ok     bool
-	models []ModelInfo
 }
 
 // list_agents reads definitions from the resolved toolkit data root, including
@@ -165,52 +135,6 @@ pub fn probe_coding_tool(id string) ToolInfo {
 		reason: reason
 		install_hint: ''
 	}
-}
-
-// list_providers is the swarm runner roster. `auto` is a resolver, not a CLI.
-pub fn list_providers() []ProviderInfo {
-	mut out := []ProviderInfo{}
-	for name in swarm_runner_names() {
-		if name == 'auto' {
-			continue
-		}
-		bin := runner_bins[name] or { '' }
-		available := runner_available(name)
-		mut version := ''
-		if available && bin.len > 0 {
-			version, _ = probe_cli_version(bin, resolve_bin(bin, os.home_dir()))
-		} else if name == 'skeleton' {
-			version = 'filesystem'
-		}
-		out << ProviderInfo{
-			id: name
-			bin: bin
-			available: available
-			capability: runner_caps[name] or { '' }
-			version: version
-		}
-	}
-	return out
-}
-
-pub fn list_models() []ModelInfo {
-	profiles := swarm_model_profiles()
-	mut keys := profiles.keys()
-	keys.sort()
-	mut out := []ModelInfo{}
-	for profile in keys {
-		by_runner := profiles[profile].clone()
-		mut runners := by_runner.keys()
-		runners.sort()
-		for runner in runners {
-			out << ModelInfo{
-				profile: profile
-				runner: runner
-				model: by_runner[runner]
-			}
-		}
-	}
-	return out
 }
 
 fn parse_agent_frontmatter(text string) (string, string, string, []string) {

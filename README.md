@@ -30,23 +30,18 @@
 
 ## ✨ What is agent-toolkit?
 
-Agent Toolkit is the portable capability layer and native CLI. It distributes
-reusable Skills, Agent Definitions, MCP templates, and workflow recipes across
-coding assistants. [Veasel](https://github.com/veasel-labs/veasel) is the
-supported coding product: its TUI and Desktop are designed around one backend
-and session store; packaged shared-session acceptance is tracked in
-[Veasel #550](https://github.com/veasel-labs/veasel/issues/550). Veasel can
-consume selected portable capabilities from this repository.
-The former Toolkit Electron Desktop is retired from new releases; existing
-installations and data remain untouched and are not automatically imported.
+Agent Toolkit is a **pure portable capability library and multi-tool CLI**. It distributes reusable Skills (`skills/`), agent presets (`agents/`), MCP templates (`mcp/`), tool profiles (`profiles/`), and cross-tool CLI commands (`install`, `update`, `uninstall`, `doctor`, `diff`, `skills`, `mcp`, `plugin`, `insights`, `ci-wait`, `build`, `inventory`, `matrix`).
+
+**Clean Ownership Boundary:**
+- **[Veasel Code](https://github.com/veasel-labs/veasel)** owns the local SQLite runtime, workspaces/projects, threads, presets, automations, and Desktop/TUI UI.
+- **Agent Toolkit** owns portable skills, reusable presets/agents, MCP templates, plugin distributions (`distributions/`), and stateless cross-tool installation via XDG (`~/.config/agent-toolkit`, `~/.local/share/agent-toolkit`) without requiring `~/.ai-workspace`.
 
 ```mermaid
 flowchart LR
-  A[Portable skills / agents / MCP / workflows] --> B[Agent Toolkit CLI: discover / validate / publish]
-  A -. reviewed references and explicit linking .-> C[Veasel Code]
-  C --> D[One V backend and session store]
-  D --> E[Veasel TUI]
-  D --> F[Veasel Desktop: Focus and optional World]
+  A[Portable skills / agents / MCP / profiles] --> B[Agent Toolkit CLI: install / doctor / build / insights / ci-wait]
+  A -. portable presets & plugins .-> C[Veasel Code]
+  C --> D[Local SQLite Runtime: projects, threads, presets, automations]
+  D --> E[Veasel TUI & Desktop UI]
 ```
 
 ## Key Concepts
@@ -443,20 +438,16 @@ Browse packs: [`packs/`](packs/)
 
 ## 🌐 Ecosystem
 
-`agent-toolkit` is the **portable capability and CLI layer (L1.5)** in a four-layer ownership stack. Veasel Code owns interactive coding sessions; the official Veasel catalog owns curated plugin metadata. See `docs/ARCHITECTURE.md` for the product boundaries. Companion repos:
+`agent-toolkit` is the **portable capability and multi-tool CLI layer (L1.5)**. **[Veasel Code](https://github.com/veasel-labs/veasel)** owns the local SQLite runtime, workspaces/projects, threads, presets, automations, and Desktop/TUI UI. See `docs/ARCHITECTURE.md` for the product boundaries:
 
 | Layer | Repo | Role |
 | ------- | ------ | ------ |
 | **L1 — Machine** | [dotfiles](https://github.com/ulises-jeremias/dotfiles) / [HorneroOS](https://github.com/HorneroOS) | Machine provisioning — chezmoi, shell, personal packages & HorneroOS |
-| **L1.5 — Toolkit** | **agent-toolkit** (this repo) | Portable skills, agents, MCP templates, workflow recipes, provenance, compatibility, and CLI |
-| **L3 — Workspace** | [agentic-harness](https://github.com/ulises-jeremias/agentic-harness) | AI workspace scaffold for multi-repo orchestration |
-| **Project Overlay** | per-repo | Per-project `AGENTS.md`, `.cursor/rules/`, local `loops/` — highest precedence |
+| **L1.5 — Toolkit** | **agent-toolkit** (this repo) | Portable skills, agent presets, MCP templates, profiles, plugin distributions, and stateless cross-tool CLI (`install`, `doctor`, `insights`, `ci-wait`) |
+| **Runtime — Veasel** | [veasel](https://github.com/veasel-labs/veasel) | Local SQLite runtime, workspaces/projects, threads, presets, automations, and Desktop/TUI UI |
+| **Project Overlay** | per-repo | Per-project `AGENTS.md`, `.veasel/project.json`, `.cursor/rules/` — highest precedence |
 
-> **Stages vs Layers:** `L0`–`L3` in Context/Harness/Loop Engineering is discipline **Stages** (mutation-safety / capability maturity), not ownership **Layers** `L1`/`L1.5`/`L3`. See `docs/ARCHITECTURE.md` terminology note and `docs/LOOPS.md` tier Stages. Loop tier `L1`/`L2`/`L3` below is Stages, not Layers.
-
-**dotfiles** (and **HorneroOS**; superseding archived `agentic-workstation`) installs the V CLI via Homebrew, AUR `agent-toolkit-bin`, GitHub Release, or the PyPI launcher. Running `agent-toolkit install` deploys skills and profiles to all detected AI tools.
-
-**agentic-harness** is an opinionated multi-repo workspace scaffold that uses Agent Toolkit's portable CLI and workspace-context commands. Swarm v1 starts are disabled; old run inspection and recovery remain only for existing user-owned state.
+**dotfiles** (and **HorneroOS**) installs the V CLI via Homebrew, AUR `agent-toolkit-bin`, GitHub Release, or the PyPI launcher. Running `agent-toolkit install` deploys skills and profiles to all detected AI tools statelessly via XDG (`~/.config/agent-toolkit`, `~/.local/share/agent-toolkit`).
 
 ---
 

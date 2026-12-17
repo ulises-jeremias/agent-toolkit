@@ -675,32 +675,6 @@ jobs:
       - name: "CLI: skills validate"
         run: agent-toolkit skills validate
 
-      - name: "CLI: loop status (must show 10 bundled templates)"
-        shell: bash
-        run: |
-          agent-toolkit loop status 2>&1 | tee loops_output.txt
-          COUNT=$(grep -c "tier=" loops_output.txt || echo 0)
-          echo "Loop templates found: $COUNT"
-          if [ "$COUNT" -lt 10 ]; then
-            echo "::error::Expected 10 loop templates, got $COUNT"
-            cat loops_output.txt
-            exit 1
-          fi
-          # Check specific expected loops
-          for name in daily-triage oss-pr-monitor oss-triage ci-sweeper pr-babysitter; do
-            if ! grep -q "$name" loops_output.txt; then
-              echo "::error::Expected loop '$name' not found in status"
-              exit 1
-            fi
-          done
-          echo "✓ Loop status: $COUNT templates including OSS patterns"
-
-      - name: "CLI: loop cost daily-triage"
-        run: agent-toolkit loop cost daily-triage
-
-      - name: "CLI: loop audit (no runs — should exit cleanly)"
-        run: agent-toolkit loop audit
-
       - name: "CLI: mcp list (all 6 providers)"
         shell: bash
         run: |
@@ -859,56 +833,6 @@ jobs:
           ./make.vsh vet
           ./make.vsh test
 
-  swarm-e2e:
-    name: Swarm retirement guard (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    needs: check-v-modules
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup pinned V
-        uses: ./.github/actions/setup-v
-
-      - name: Build V CLI
-        env:
-          VMODULES: ${{ github.workspace }}/modules
-        run: ./make.vsh build-cli
-
-      - name: Verify frozen Swarm entry points fail closed
-        run: |
-          set -euo pipefail
-          workspace="$(mktemp -d)"
-          trap 'rm -rf "$workspace"' EXIT
-          mkdir -p "$workspace/.git"
-          for subcommand in start init; do
-            if ./build/agent-toolkit swarm "$subcommand" --workspace "$workspace" --recipe pair --dry-run "must remain disabled" >"$workspace/$subcommand.log" 2>&1; then
-              echo "Swarm v1 $subcommand unexpectedly succeeded" >&2
-              cat "$workspace/$subcommand.log" >&2
-              exit 1
-            fi
-            if ! grep -q 'feature-frozen' "$workspace/$subcommand.log"; then
-              echo "Swarm v1 $subcommand did not report its frozen feature state" >&2
-              cat "$workspace/$subcommand.log" >&2
-              exit 1
-            fi
-            if ! grep -q 'Existing Swarm records are preserved' "$workspace/$subcommand.log"; then
-              echo "Swarm v1 $subcommand did not explain preservation of existing records" >&2
-              cat "$workspace/$subcommand.log" >&2
-              exit 1
-            fi
-            if ! grep -q 'github.com/veasel-labs/veasel' "$workspace/$subcommand.log"; then
-              echo "Swarm v1 $subcommand did not link to Veasel Code" >&2
-              cat "$workspace/$subcommand.log" >&2
-              exit 1
-            fi
-          done
-          test ! -e "$workspace/.agent-toolkit/swarm/runs"
-
   # ── Job 12: Check VERSION and artifact consistency (VERSION, package manifests, checksums) (#980) ──
   check-version:
     name: Check VERSION consistency (#980)
@@ -1055,7 +979,6 @@ jobs:
       - ruff
       - build-package
       - integration-tests
-      - swarm-e2e
       - check-version
       - check-generated
       - check-planes

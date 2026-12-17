@@ -189,18 +189,13 @@ pub fn inventory_result(snap InventorySnapshot) CommandResult {
 
 // lookup_checkout_root finds a toolkit checkout via env then CWD walk-up.
 pub fn lookup_checkout_root() string {
-	for env in ['AGENT_TOOLKIT_ROOT', 'AI_WORKSPACE'] {
-		val := os.getenv(env).trim_space()
-		if val.len == 0 {
-			continue
-		}
-		if os.is_dir(os.join_path(val, 'skills')) || os.is_dir(os.join_path(val, 'profiles')) {
-			return val
-		}
+	val := os.getenv('AGENT_TOOLKIT_ROOT').trim_space()
+	if val.len > 0 && (os.is_dir(os.join_path(val, 'skills')) || os.is_dir(os.join_path(val, 'profiles'))) {
+		return val
 	}
 	mut cur := os.getwd()
 	for {
-		if os.is_dir(os.join_path(cur, 'skills')) && os.is_dir(os.join_path(cur, 'loops')) {
+		if os.is_dir(os.join_path(cur, 'skills')) && os.is_dir(os.join_path(cur, 'profiles')) {
 			return cur
 		}
 		parent := os.dir(cur)
@@ -210,7 +205,7 @@ pub fn lookup_checkout_root() string {
 		cur = parent
 	}
 	cwd := os.getwd()
-	if os.is_dir(os.join_path(cwd, 'skills')) || os.is_dir(os.join_path(cwd, 'loops')) {
+	if os.is_dir(os.join_path(cwd, 'skills')) || os.is_dir(os.join_path(cwd, 'profiles')) {
 		return cwd
 	}
 	return ''

@@ -59,18 +59,13 @@ pub fn matrix_result_at(root string) CommandResult {
 }
 
 fn lookup_matrix_root() string {
-	for env in ['AGENT_TOOLKIT_ROOT', 'AI_WORKSPACE'] {
-		val := os.getenv(env).trim_space()
-		if val.len == 0 {
-			continue
-		}
-		if os.is_dir(os.join_path(val, 'skills')) || os.is_dir(os.join_path(val, 'docs')) {
-			return val
-		}
+	val := os.getenv('AGENT_TOOLKIT_ROOT').trim_space()
+	if val.len > 0 && (os.is_dir(os.join_path(val, 'skills')) || os.is_dir(os.join_path(val, 'docs'))) {
+		return val
 	}
 	mut cur := os.getwd()
 	for {
-		if os.is_dir(os.join_path(cur, 'skills')) && os.is_dir(os.join_path(cur, 'loops')) {
+		if os.is_dir(os.join_path(cur, 'skills')) && os.is_dir(os.join_path(cur, 'profiles')) {
 			return cur
 		}
 		parent := os.dir(cur)
