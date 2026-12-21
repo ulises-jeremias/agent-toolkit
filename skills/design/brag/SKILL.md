@@ -8,27 +8,25 @@ origin:
 upstream:
   repository: latent-spaces/brag
   path: skills/brag
-  ref: 7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a
+  ref: 9768adf0ed262f6459ef9e824b56534385733a5f
   license: MIT
-  version: 7c98a08
+  version: 9768adf
 trust:
   tier: experimental
-  reviewed_at: '2026-11-16'
-  reviewed_by: ulises-jeremias
 maintenance:
   status: active
-  last_checked: '2026-11-16'
+  last_checked: '2026-12-21'
 distribution:
   mode: vendored
   redistribution_allowed: true
   attribution_file: LICENSE
   resources:
-    - LICENSE
-    - UPSTREAM.md
-    - slim.md
-    - scripts/analyze_music_cues.py
-    - scripts/pyproject.toml
-    - scripts/uv.lock
+  - LICENSE
+  - UPSTREAM.md
+  - slim.md
+  - scripts/analyze_music_cues.py
+  - scripts/pyproject.toml
+  - scripts/uv.lock
 security:
   scripts: true
   shell: true
@@ -48,7 +46,8 @@ You built it. Now let's brag about it.
 
 ## Invocation dispatch (must happen first)
 
-**Model check.** If you are Claude Opus 5.5, Claude Sonnet 5.5 or Claude Fable 5.2 and the invocation doesn't ask for the full workflow (`--full`, "use the full brag") or for voiceover (`--voice`, which brag-slim doesn't do), switch to brag-slim: read `<skill-dir>/slim.md` (the /brag-slim skill, bundled here) and follow it for the rest of this run instead of this file. Pass along the user's input, and pass any other options (`--no-music`, `--title`, …) as plain-language direction. Tell the user in one line first, e.g. "You're on Sonnet 5.5, so I'm using /brag-slim: I build the whole video myself. Say 'use the full brag' to switch back." If you are any other model, or can't tell which model you are, skip this check.
+**Model check.** If you are GPT‑6.3 Astra (`gpt-6.3-astra`), Claude Opus 5.5, Claude Sonnet 5.5 or Claude Fable 5.2 and the invocation doesn't ask for the full workflow (`--full`, "use the full brag") or for voiceover (`--voice`, which brag-slim doesn't do), switch to brag-slim: read `<skill-dir>/slim.md` (the /brag-slim skill, bundled here) and follow it for the rest of this run instead of this file. Pass along the user's input, and pass any other options (`--no-music`, `--title`, …) as plain-language direction. Tell the user in one line first, e.g. "You're on Sonnet 5.5, so I'm using /brag-slim: I build the whole video myself. Say 'use the full brag' to switch back." If your exact model is unclear, you may use reliable information available in your session to identify it and apply the rule above.
+If you still can’t identify your model, continue with the full workflow.
 
 Before inspecting the project, parse the complete `/brag` invocation. If the
 invocation contains `--voice`, set `voice.enabled = true`. Enable narration

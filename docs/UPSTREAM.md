@@ -7,50 +7,50 @@ Human-readable provenance for third-party capability content. Canonical sources:
 - **Resolution:** `capabilities/upstream.lock` (`version: 2`, `provenance_digest`) — see `schemas/upstream-lock.schema.json` and `docs/adrs/0001-*.md`
 - **Vendored bytes:** `skills/<domain>/<name>/SKILL.md` plus declared distribution resources and attribution files
 
-Generated: 2026-11-24T03:14:45.327263Z
+Generated: 2026-12-21T06:26:54.474929Z
 Capabilities with external provenance: 33 (first-party omitted; lock is sparse)
 
 ## `design/brag`
 
-- **Trust:** `experimental` reviewed_at=2026-11-16 by=ulises-jeremias
+- **Trust:** `experimental` reviewed_at=? by=?
 - **Maintenance:** `active` last_activity=?
 - **Distribution:** `vendored` redistribution_allowed=True
 - **Security (declared):** scripts=True shell=True network=True cve_policy=not-applicable mcp=[] hooks=[]
-- **Provenance digest:** `sha256:fe6d38dfa7f093fffbc87cd27eb7f0d60ee9ca86f1273e2b63667497853a8d33`
+- **Provenance digest:** `sha256:08ef7ab0d3f736ca72544208ac10493ceb1d8ab0fcdbc540246a3d89e512274f`
 
 ### Source `upstream` — `latent-spaces/brag/skills/brag`
 
 - **Repository:** `latent-spaces/brag`
 - **Path:** `skills/brag`
-- **Requested:** `commit` `7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a` (declaration intent)
-- **Resolved commit:** `7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a`
-- **Content checksum:** `sha256:c6b088405b1846a46542f488b5d43072c8579f158880d44553ffa4a010fbb0d7`
-- **Body checksum:** `sha256:578ca9772b37eadcb112d82c83a18636090539c07177459cbcf031b5bb1855c0` (must match local SKILL.md body)
+- **Requested:** `commit` `9768adf0ed262f6459ef9e824b56534385733a5f` (declaration intent)
+- **Resolved commit:** `9768adf0ed262f6459ef9e824b56534385733a5f`
+- **Content checksum:** `sha256:1a338c87b6e9c328ad6e294293882275c7f32ee212d389638595e741e02d1e6b`
+- **Body checksum:** `sha256:d77668e0513ba96e241b53be163784fd44341e2b7058a295f97a2fb6c5b31675` (must match local SKILL.md body)
 - **Observed license:** `MIT` source_path=`skills/design/brag/LICENSE` checksum=`sha256:92d538e0da9abeaafff8ecfc62e142f5053fa92b2c3ef29978742c325c554089`
   - License declaration matches observed `MIT`
-- **Resolved at:** `2026-11-24T03:14:28.226014Z` version=`7c98a08`
+- **Resolved at:** `2026-12-21T06:26:54.225819Z` version=`9768adf`
 
 - **Per-skill attribution:** `skills/design/brag/UPSTREAM.md`
 
 ## `design/brag-slim`
 
-- **Trust:** `experimental` reviewed_at=2026-11-16 by=ulises-jeremias
+- **Trust:** `experimental` reviewed_at=? by=?
 - **Maintenance:** `active` last_activity=?
 - **Distribution:** `vendored` redistribution_allowed=True
 - **Security (declared):** scripts=False shell=True network=True cve_policy=not-applicable mcp=[] hooks=[]
-- **Provenance digest:** `sha256:843d19978699b7fd5774a990cacfbee5447836b94768c5a8a8ccd5f93e8d0620`
+- **Provenance digest:** `sha256:aeb9e1c5d989d6bdf236bec734f57cd4195d3defccf1e1dafff741dc91423939`
 
 ### Source `upstream` — `latent-spaces/brag/skills/brag-slim`
 
 - **Repository:** `latent-spaces/brag`
 - **Path:** `skills/brag-slim`
-- **Requested:** `commit` `7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a` (declaration intent)
-- **Resolved commit:** `7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a`
-- **Content checksum:** `sha256:64453e6631a986975fe08850def44bb03d390685ac3a1655dcf0f374472da0a1`
+- **Requested:** `commit` `170deb98e20435d4beae28f6f95ae19c8c5a7ba0` (declaration intent)
+- **Resolved commit:** `170deb98e20435d4beae28f6f95ae19c8c5a7ba0`
+- **Content checksum:** `sha256:604a050dfd18167d75bba40baba3fe1295c59dffe7f3afa6ad1543d1612614ea`
 - **Body checksum:** `sha256:c5258b0f2ea2d4d7e2d94e023713e4d5a7d2c0f4a65dd3cab339b878fd7279d9` (must match local SKILL.md body)
 - **Observed license:** `MIT` source_path=`skills/design/brag-slim/LICENSE` checksum=`sha256:92d538e0da9abeaafff8ecfc62e142f5053fa92b2c3ef29978742c325c554089`
   - License declaration matches observed `MIT`
-- **Resolved at:** `2026-11-24T03:14:28.226014Z` version=`7c98a08`
+- **Resolved at:** `2026-12-21T06:26:54.225819Z` version=`170deb9`
 
 - **Per-skill attribution:** `skills/design/brag-slim/UPSTREAM.md`
 
