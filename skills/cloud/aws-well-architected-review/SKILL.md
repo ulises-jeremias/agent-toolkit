@@ -1,17 +1,12 @@
 ---
 name: aws-well-architected-review
-description: 'WHAT — AWS Well-Architected Framework review (6 pillars) — operational excellence, security, reliability, performance, cost, sustainability + WAR process. Checklist for workload evaluation on AWS; complementary to official AWS MCP for live account data.'
+description: "WHAT — AWS Well-Architected Framework review (6 pillars) — operational excellence, security, reliability, performance, cost, sustainability + WAR process. Checklist for workload evaluation on AWS; complementary to official AWS MCP for live account data."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '1.0'
-  tags:
-  - aws
-  - well-architected
-  - review
-  - war
-  - cloud
+  tags: aws, well-architected, review, war, cloud
 ---
 
 # AWS Well-Architected Review (WHAT)

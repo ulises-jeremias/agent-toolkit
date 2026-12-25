@@ -1,16 +1,14 @@
 ---
 name: gh-fix-ci
-description: Diagnose failing GitHub Actions checks on a PR via gh, summarize the failure context, propose
-  a plan, and only implement after explicit user approval. External CI providers (Buildkite, CircleCI,
-  etc.) are reported by URL only.
+description: "Diagnose failing GitHub Actions checks on a PR via gh, summarize the failure context, propose a plan, and only implement after explicit user approval. External CI providers (Buildkite, CircleCI, etc.) are reported by URL only."
 origin:
   type: first-party
-metadata:
-  inspired_by:
-    - repository: cursor/plugins
-      path: cursor-team-kit/skills/fix-ci
-      ref: 60c641e4fad674784b30abcf9f8915dea39df38d
-      note: Iterative fix-one-failure-at-a-time loop, gh pr checks as source of truth, minimal safe fixes
+metadata: {}
+inspired_by:
+- repository: cursor/plugins
+  path: cursor-team-kit/skills/fix-ci
+  ref: 60c641e4fad674784b30abcf9f8915dea39df38d
+  note: Iterative fix-one-failure-at-a-time loop, gh pr checks as source of truth, minimal safe fixes
 ---
 # Fix Failing PR Checks
 

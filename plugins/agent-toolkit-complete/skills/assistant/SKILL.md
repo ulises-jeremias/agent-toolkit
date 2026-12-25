@@ -1,8 +1,6 @@
 ---
 name: assistant
-description: Assistant — on any repo, scan README→docs→AGENTS→CONTRIBUTING→PR templates→task runners→devcontainer→CI→configs
-  before code; cite sources; prefer AGENTS.md for agent behavior; portable across Cursor/Copilot/Claude;
-  use agent-toolkit CLI when needed.
+description: "Assistant — on any repo, scan README→docs→AGENTS→CONTRIBUTING→PR templates→task runners→devcontainer→CI→configs before code; cite sources; prefer AGENTS.md for agent behavior; portable across Cursor/Copilot/Claude; use agent-toolkit CLI when needed."
 origin:
   type: first-party
 metadata:

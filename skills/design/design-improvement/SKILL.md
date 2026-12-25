@@ -1,20 +1,17 @@
 ---
 name: design-improvement
-description: WHAT - Browser-grounded iterative design improvement. Consumes design-assessment findings, defines direction, prioritizes safe vs ambiguous changes, implements within existing design system, runs app, captures rendered evidence via browser, reviews and iterates. Reuses evidence model — no new scoring framework.
+description: "WHAT - Browser-grounded iterative design improvement. Consumes design-assessment findings, defines direction, prioritizes safe vs ambiguous changes, implements within existing design system, runs app, captures rendered evidence via browser, reviews and iterates. Reuses evidence model — no new scoring framework."
 origin:
   type: first-party
-metadata:
-  inspired_by:
-    - repository: elayadesign/ai-design-skills
-      path: skills/landing-page-design
-      ref: 1c1e97cb9878e236552c772092dda7adcdddbcb2
-      checksum: sha256:3aae79f3d33ea293491fe6251f9fee56ee0cbb7aa66d41b3f29cfc662e4bbdd6
-      license: MIT
-      license_checksum: sha256:5f9af6ce7083838497676a8dfa651ad8e2559fdabd4586afc73587beec476b0e
-      note: >-
-        Landing strategy, outcome-led copy, proof placement, conversion flow, FAQ/AEO,
-        and section-by-section review are absorbed here without duplicating existing
-        first-party design capabilities.
+metadata: {}
+inspired_by:
+- repository: elayadesign/ai-design-skills
+  path: skills/landing-page-design
+  ref: 1c1e97cb9878e236552c772092dda7adcdddbcb2
+  checksum: sha256:3aae79f3d33ea293491fe6251f9fee56ee0cbb7aa66d41b3f29cfc662e4bbdd6
+  license: MIT
+  license_checksum: sha256:5f9af6ce7083838497676a8dfa651ad8e2559fdabd4586afc73587beec476b0e
+  note: Landing strategy, outcome-led copy, proof placement, conversion flow, FAQ/AEO, and section-by-section review are absorbed here without duplicating existing first-party design capabilities.
 ---
 
 # Design Improvement (WHAT)

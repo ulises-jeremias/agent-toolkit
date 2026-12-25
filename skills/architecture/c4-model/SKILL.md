@@ -1,17 +1,12 @@
 ---
 name: c4-model
-description: WHAT — C4 model methodology (Context, Container, Component, Code) guidance — what to draw at each level, when, and how to render C4-inspired diagrams via Mermaid (PlantUML/Structurizr optional advanced). Methodology not renderer.
+description: "WHAT — C4 model methodology (Context, Container, Component, Code) guidance — what to draw at each level, when, and how to render C4-inspired diagrams via Mermaid (PlantUML/Structurizr optional advanced). Methodology not renderer."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '1.0'
-  tags:
-  - c4
-  - architecture
-  - structurzr
-  - plantuml
-  - mermaid
+  tags: c4, architecture, structurzr, plantuml, mermaid
 ---
 
 # C4 Model — Methodology Overlay (WHAT → HOW via Mermaid)

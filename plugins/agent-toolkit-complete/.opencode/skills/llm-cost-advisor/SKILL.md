@@ -1,17 +1,12 @@
 ---
 name: llm-cost-advisor
-description: WHAT - Recommend the most cost-effective LLM tier, provider, and thinking effort for a task type. Pairs available subscriptions and local models with agent-toolkit devcompanion llm-status.
+description: "WHAT - Recommend the most cost-effective LLM tier, provider, and thinking effort for a task type. Pairs available subscriptions and local models with agent-toolkit devcompanion llm-status."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '2.0'
-  tags:
-  - llm
-  - cost
-  - provider
-  - optimization
-  - routing
+  tags: llm, cost, provider, optimization, routing
 ---
 # LLM Cost Advisor (WHAT)
 

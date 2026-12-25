@@ -1,14 +1,14 @@
 ---
 name: deep-review
-description: Evidence-based deep code review rubric — severity + confidence findings across maintainability, correctness, security, performance, and testing. Push for ambitious structural simplification (code judo), not just local cleanup. Escalate hands-on triage to the code-reviewer agent.
+description: "Evidence-based deep code review rubric — severity + confidence findings across maintainability, correctness, security, performance, and testing. Push for ambitious structural simplification (code judo), not just local cleanup. Escalate hands-on triage to the code-reviewer agent."
 origin:
   type: first-party
-metadata:
-  inspired_by:
-    - repository: cursor/plugins
-      path: cursor-team-kit/skills/thermo-nuclear-code-quality-review
-      ref: 60c641e4fad674784b30abcf9f8915dea39df38d
-      note: Ambitious structural-simplification rubric (code judo), 1000-line file boundary, anti-spaghetti-conditional growth, type/boundary cleanliness, canonical-layer placement, atomic orchestration
+metadata: {}
+inspired_by:
+- repository: cursor/plugins
+  path: cursor-team-kit/skills/thermo-nuclear-code-quality-review
+  ref: 60c641e4fad674784b30abcf9f8915dea39df38d
+  note: Ambitious structural-simplification rubric (code judo), 1000-line file boundary, anti-spaghetti-conditional growth, type/boundary cleanliness, canonical-layer placement, atomic orchestration
 ---
 
 # Deep Review

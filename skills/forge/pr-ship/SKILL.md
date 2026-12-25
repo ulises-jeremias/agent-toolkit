@@ -1,50 +1,42 @@
 ---
 name: pr-ship
-description: Ship and babysit pull requests in conflict-first order (conflicts, review threads, CI) with skeptical comment verification, push-before-reply SHA citations, dual GitHub check gates, and Goal v2 policy checks.
+description: "Ship and babysit pull requests in conflict-first order (conflicts, review threads, CI) with skeptical comment verification, push-before-reply SHA citations, dual GitHub check gates, and Goal v2 policy checks."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
-  version: "1.0.0"
+  version: 1.0.0
   domain: forge
-  tags:
-    - pr
-    - shipping
-    - babysit
-    - merge-frontier
-    - ci
-    - review-threads
-    - goal-v2
-    - repo-profiles
-  inspired_by:
-    - repository: cursor/plugins
-      path: pstack/skills/babysit
-      ref: 60c641e4fad674784b30abcf9f8915dea39df38d
-      note: Conflict-first PR merge frontier, skeptical bot and reviewer comment triage, push-before-reply SHA discipline, and dual-API CI verification
+  tags: pr, shipping, babysit, merge-frontier, ci, review-threads, goal-v2, repo-profiles
 tools:
-  - universal
-  - claude-code
-  - cursor
-  - opencode
-  - copilot-cli
-  - windsurf
-  - pi
+- universal
+- claude-code
+- cursor
+- opencode
+- copilot-cli
+- windsurf
+- pi
 triggers:
-  - ship PR
-  - babysit PR
-  - pr-ship
-  - land PR
-  - prepare PR for merge
-  - triage PR frontier
+- ship PR
+- babysit PR
+- pr-ship
+- land PR
+- prepare PR for merge
+- triage PR frontier
 requires:
-  - git
-  - gh
+- git
+- gh
 produces:
-  - candidate-bound receipt
-  - pushed fix commit
-  - PR reply
-  - merge readiness report
+- candidate-bound receipt
+- pushed fix commit
+- PR reply
+- merge readiness report
 compatibility: Portable across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, and Veasel. Delegates GitHub and GitLab CLI operations to forge skills under Goal v2 policy_ceiling.
+inspired_by:
+- repository: cursor/plugins
+  path: pstack/skills/babysit
+  ref: 60c641e4fad674784b30abcf9f8915dea39df38d
+  note: Conflict-first PR merge frontier, skeptical bot and reviewer comment triage, push-before-reply SHA discipline, and dual-API CI verification
 ---
 
 # PR Ship

@@ -1,17 +1,12 @@
 ---
 name: project
-description: Clone, index, and orchestrate multi-repo work via agent-toolkit project — symlinks, quick
-  access, and swarm workspaces.
+description: "Clone, index, and orchestrate multi-repo work via agent-toolkit project — symlinks, quick access, and swarm workspaces."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '1.0'
-  tags:
-  - project
-  - git
-  - multi-repo
-  - workspace
+  tags: project, git, multi-repo, workspace
 ---
 # Project
 

@@ -1,18 +1,12 @@
 ---
 name: herdr
-description: Manage Herdr workspaces, tabs, and panes for Agent Toolkit swarms with eager windows, shell-aware
-  execution, and reuse.
+description: "Manage Herdr workspaces, tabs, and panes for Agent Toolkit swarms with eager windows, shell-aware execution, and reuse."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '1.0'
-  tags:
-  - herdr
-  - swarm
-  - workspace
-  - tmux
-  - orchestration
+  tags: herdr, swarm, workspace, tmux, orchestration
 ---
 # Herdr
 

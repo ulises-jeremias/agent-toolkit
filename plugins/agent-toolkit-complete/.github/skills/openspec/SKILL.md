@@ -1,49 +1,43 @@
 ---
 name: openspec
-description: Author brownfield delta specifications (ADDED/MODIFIED/REMOVED requirements with Given/When/Then scenarios) under openspec/changes/ and run read-only /analyze spec-vs-code drift checks before merge or archive.
+description: "Author brownfield delta specifications (ADDED/MODIFIED/REMOVED requirements with Given/When/Then scenarios) under openspec/changes/ and run read-only /analyze spec-vs-code drift checks before merge or archive."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
-  version: "1.0.0"
+  version: 1.0.0
   domain: delivery
-  tags:
-    - specs
-    - brownfield
-    - delta-spec
-    - drift-check
-    - analyze
-    - openspec
-  inspired_by:
-    - repository: Fission-AI/OpenSpec
-      path: src/core/templates
-      ref: main
-      note: Brownfield delta specs separating ADDED/MODIFIED/REMOVED requirements from canonical specs
-    - repository: github/spec-kit
-      path: templates/commands/analyze.md
-      ref: main
-      note: Read-only cross-artifact consistency and spec-vs-code drift /analyze gate
+  tags: specs, brownfield, delta-spec, drift-check, analyze, openspec
 tools:
-  - universal
-  - claude-code
-  - cursor
-  - opencode
-  - copilot-cli
-  - windsurf
-  - pi
+- universal
+- claude-code
+- cursor
+- opencode
+- copilot-cli
+- windsurf
+- pi
 triggers:
-  - openspec
-  - brownfield delta spec
-  - ADDED MODIFIED REMOVED spec
-  - /analyze spec drift
-  - spec-vs-code drift check
+- openspec
+- brownfield delta spec
+- ADDED MODIFIED REMOVED spec
+- /analyze spec drift
+- spec-vs-code drift check
 requires: []
 produces:
-  - openspec/changes/<change-id>/proposal.md
-  - openspec/changes/<change-id>/specs/<capability>/spec.md
-  - openspec/changes/<change-id>/tasks.md
-  - drift-analysis-report
+- openspec/changes/<change-id>/proposal.md
+- openspec/changes/<change-id>/specs/<capability>/spec.md
+- openspec/changes/<change-id>/tasks.md
+- drift-analysis-report
 compatibility: Portable Markdown workflow; works in any repo without requiring external openspec CLI binaries.
+inspired_by:
+- repository: Fission-AI/OpenSpec
+  path: src/core/templates
+  ref: main
+  note: Brownfield delta specs separating ADDED/MODIFIED/REMOVED requirements from canonical specs
+- repository: github/spec-kit
+  path: templates/commands/analyze.md
+  ref: main
+  note: Read-only cross-artifact consistency and spec-vs-code drift /analyze gate
 ---
 
 # OpenSpec — Brownfield Delta Specs & `/analyze` Drift Check

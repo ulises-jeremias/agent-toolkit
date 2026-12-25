@@ -1,8 +1,6 @@
 ---
 name: project-assessment-evidence
-description: WHAT - Interactive evidence intake for project assessments. Ask the user where each evidence
-  source lives, build an evidence map, track missing evidence, assumptions, freshness, and confidence
-  before any scoring happens.
+description: "WHAT - Interactive evidence intake for project assessments. Ask the user where each evidence source lives, build an evidence map, track missing evidence, assumptions, freshness, and confidence before any scoring happens."
 origin:
   type: first-party
 ---

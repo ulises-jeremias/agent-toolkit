@@ -1,7 +1,6 @@
 ---
 name: agreement
-description: WHAT - Capture explicit agreements, terms, parties involved, dates, validity, and linked
-  work items using the Agreement Document structure.
+description: "WHAT - Capture explicit agreements, terms, parties involved, dates, validity, and linked work items using the Agreement Document structure."
 origin:
   type: first-party
 ---

@@ -1,7 +1,6 @@
 ---
 name: snowflake-validation
-description: 'HOW — Read-only Snowflake validation patterns: use repo-documented CLI (snowflake/sql) or
-  SQL checks. Never claim success without working credentials and evidence.'
+description: "HOW — Read-only Snowflake validation patterns: use repo-documented CLI (snowflake/sql) or SQL checks. Never claim success without working credentials and evidence."
 origin:
   type: first-party
 ---

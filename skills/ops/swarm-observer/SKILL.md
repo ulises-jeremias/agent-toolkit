@@ -1,19 +1,12 @@
 ---
 name: swarm-observer
-description: Observe, diagnose, and recover Agent Toolkit swarm runs via status, handoffs, logs, and attach
-  with worktree and shell awareness.
+description: "Observe, diagnose, and recover Agent Toolkit swarm runs via status, handoffs, logs, and attach with worktree and shell awareness."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '1.0'
-  tags:
-  - swarm
-  - observer
-  - herdr
-  - tmux
-  - handoff
-  - worktree
+  tags: swarm, observer, herdr, tmux, handoff, worktree
 ---
 # Swarm Observer
 

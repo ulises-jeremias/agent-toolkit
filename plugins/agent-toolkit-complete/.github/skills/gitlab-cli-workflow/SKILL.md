@@ -1,7 +1,6 @@
 ---
 name: gitlab-cli-workflow
-description: 'HOW — GitLab CLI (glab): push branch, create draft MR with title/body; fallback untracked
-  markdown. Use when origin is GitLab.'
+description: "HOW — GitLab CLI (glab): push branch, create draft MR with title/body; fallback untracked markdown. Use when origin is GitLab."
 origin:
   type: first-party
 ---

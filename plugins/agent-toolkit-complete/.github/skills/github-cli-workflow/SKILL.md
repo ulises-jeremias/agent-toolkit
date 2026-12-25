@@ -1,7 +1,6 @@
 ---
 name: github-cli-workflow
-description: 'HOW — GitHub CLI (gh): push branch, create draft PR with title/body from template or file;
-  fallback untracked PR_DESCRIPTION_*.md. Use when origin is GitHub.'
+description: "HOW — GitHub CLI (gh): push branch, create draft PR with title/body from template or file; fallback untracked PR_DESCRIPTION_*.md. Use when origin is GitHub."
 origin:
   type: first-party
 ---

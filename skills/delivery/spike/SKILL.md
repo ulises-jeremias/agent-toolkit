@@ -1,7 +1,6 @@
 ---
 name: spike
-description: WHAT - Produce spike and research findings using the spike template; captures purpose, findings,
-  implementation strategy, risks, tradeoffs, open questions, and references.
+description: "WHAT - Produce spike and research findings using the spike template; captures purpose, findings, implementation strategy, risks, tradeoffs, open questions, and references."
 origin:
   type: first-party
 ---

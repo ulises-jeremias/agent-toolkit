@@ -1,50 +1,44 @@
 ---
 name: arena
-description: Run a cross-vendor multi-model candidate bakeoff in isolated git worktrees, apply blinded cross-vendor judging, graft winning elements, and emit candidate-SHA-bound evidence receipts.
+description: "Run a cross-vendor multi-model candidate bakeoff in isolated git worktrees, apply blinded cross-vendor judging, graft winning elements, and emit candidate-SHA-bound evidence receipts."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
-  version: "1.0.0"
+  version: 1.0.0
   domain: quality
-  tags:
-    - arena
-    - cross-vendor
-    - multi-model
-    - worktree
-    - verification
-    - judging
-  inspired_by:
-    - repository: cursor/plugins
-      path: pstack/skills/arena
-      ref: 60c641e4fad674784b30abcf9f8915dea39df38d
-      note: Multi-model candidate bakeoff in isolated git worktrees, blinded judging rubric, and manual cherry-pick or graft of winning elements
-    - repository: cursor/plugins
-      path: pstack/skills/create-verification-skill
-      ref: 60c641e4fad674784b30abcf9f8915dea39df38d
-      note: Candidate-SHA-bound verification receipts, non-self-judging separation, and fixture vs hermetic vs real evidence discipline
+  tags: arena, cross-vendor, multi-model, worktree, verification, judging
 tools:
-  - universal
-  - claude-code
-  - cursor
-  - opencode
-  - copilot-cli
-  - windsurf
-  - pi
+- universal
+- claude-code
+- cursor
+- opencode
+- copilot-cli
+- windsurf
+- pi
 triggers:
-  - arena
-  - cross-vendor bakeoff
-  - multi-model bakeoff
-  - compare model solutions
-  - blinded review
-  - cross-vendor review
+- arena
+- cross-vendor bakeoff
+- multi-model bakeoff
+- compare model solutions
+- blinded review
+- cross-vendor review
 requires:
-  - git
+- git
 produces:
-  - candidate-bound receipt
-  - grafted diff
-  - arena verdict
+- candidate-bound receipt
+- grafted diff
+- arena verdict
 compatibility: Portable across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, and Veasel. Uses isolated git worktrees via forge/worktree; runs sequential candidate passes on single-vendor or subagent-free targets and reports that limitation.
+inspired_by:
+- repository: cursor/plugins
+  path: pstack/skills/arena
+  ref: 60c641e4fad674784b30abcf9f8915dea39df38d
+  note: Multi-model candidate bakeoff in isolated git worktrees, blinded judging rubric, and manual cherry-pick or graft of winning elements
+- repository: cursor/plugins
+  path: pstack/skills/create-verification-skill
+  ref: 60c641e4fad674784b30abcf9f8915dea39df38d
+  note: Candidate-SHA-bound verification receipts, non-self-judging separation, and fixture vs hermetic vs real evidence discipline
 ---
 
 # Arena

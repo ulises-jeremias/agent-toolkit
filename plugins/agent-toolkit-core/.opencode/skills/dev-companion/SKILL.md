@@ -1,7 +1,6 @@
 ---
 name: dev-companion
-description: 'WHAT — Dev Companion (general): layered companion for client delivery; modes, gates, delegation
-  to assistant and workflow-generic-project; no CLI matrices.'
+description: "WHAT — Dev Companion (general): layered companion for client delivery; modes, gates, delegation to assistant and workflow-generic-project; no CLI matrices."
 origin:
   type: first-party
 ---
