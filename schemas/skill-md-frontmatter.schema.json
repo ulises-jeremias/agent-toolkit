@@ -83,7 +83,23 @@
     "trust": { "$ref": "upstream.schema.json#/$defs/trust" },
     "maintenance": { "$ref": "upstream.schema.json#/$defs/maintenance" },
     "distribution": { "$ref": "upstream.schema.json#/$defs/distribution" },
-    "security": { "$ref": "upstream.schema.json#/$defs/security" }
+    "security": { "$ref": "upstream.schema.json#/$defs/security" },
+    "inspired_by": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional non-vendored upstream design inspirations (kept top-level so metadata remains strictly string-valued for Agent Skills spec parity).",
+      "items": {
+        "type": "object",
+        "required": ["repository", "path", "ref"],
+        "additionalProperties": false,
+        "properties": {
+          "repository": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "ref": { "type": "string", "minLength": 1 },
+          "note": { "type": "string" }
+        }
+      }
+    }
   },
   "allOf": [
     {

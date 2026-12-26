@@ -108,8 +108,8 @@ def test_frontmatter_validates_against_schema_and_attribution(
     assert fm["origin"] == {"type": "first-party"}
     assert fm["metadata"]["domain"] == expected_domain
     assert "universal" in fm["tools"]
-    inspired_by = fm["metadata"].get("inspired_by", [])
-    assert inspired_by, f"{expected_name} must declare metadata.inspired_by attribution"
+    inspired_by = fm.get("inspired_by") or fm["metadata"].get("inspired_by", [])
+    assert inspired_by, f"{expected_name} must declare inspired_by attribution"
     for item in inspired_by:
         assert item["repository"] == "cursor/plugins"
         assert re.match(r"^[0-9a-f]{40}$", item["ref"])
