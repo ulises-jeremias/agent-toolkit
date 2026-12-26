@@ -1,7 +1,6 @@
 ---
 name: management-unit-assessment
-description: WHAT - Evidence-based management unit assessment for governance, delivery, collaboration,
-  culture, and AI-native management readiness. Interactive and source-driven before any score is assigned.
+description: "WHAT - Evidence-based management unit assessment for governance, delivery, collaboration, culture, and AI-native management readiness. Interactive and source-driven before any score is assigned."
 origin:
   type: first-party
 ---

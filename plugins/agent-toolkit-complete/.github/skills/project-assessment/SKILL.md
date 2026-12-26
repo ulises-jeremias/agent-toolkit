@@ -1,8 +1,6 @@
 ---
 name: project-assessment
-description: 'WHAT - Interactive project assessment router: define assessment scope and units, collect
-  evidence through project-assessment-evidence, then delegate to technical or management unit assessment
-  skills. Always evidence-based and human-reviewed.'
+description: "WHAT - Interactive project assessment router: define assessment scope and units, collect evidence through project-assessment-evidence, then delegate to technical or management unit assessment skills. Always evidence-based and human-reviewed."
 origin:
   type: first-party
 ---

@@ -1,7 +1,6 @@
 ---
 name: dbt-validation
-description: HOW — Run dbt checks as documented in the target repo (parse, compile, test, selective run).
-  Does not configure Snowflake accounts or change cloud security.
+description: "HOW — Run dbt checks as documented in the target repo (parse, compile, test, selective run). Does not configure Snowflake accounts or change cloud security."
 origin:
   type: first-party
 ---

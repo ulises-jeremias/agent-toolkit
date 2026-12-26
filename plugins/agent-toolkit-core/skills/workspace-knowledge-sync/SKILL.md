@@ -1,18 +1,14 @@
 ---
 name: workspace-knowledge-sync
-description: Syncs knowledge to the agentic-harness knowledge base and AGENTS.md learned facts.
-  Use when the assistant discovers new patterns, learns user preferences, workspace facts,
-  or identifies information worth preserving for future sessions. Integrates with platform-engineer
-  (formerly tech-assistant) for automatic trigger points.
+description: "Syncs knowledge to the agentic-harness knowledge base and AGENTS.md learned facts. Use when the assistant discovers new patterns, learns user preferences, workspace facts, or identifies information worth preserving for future sessions. Integrates with platform-engineer (formerly tech-assistant) for automatic trigger points."
 origin:
   type: first-party
-metadata:
-  inspired_by:
-    - repository: cursor/plugins
-      path: continual-learning/skills/continual-learning
-      ref: 60c641e4fad674784b30abcf9f8915dea39df38d
-      note: Durable learned facts (user preferences / workspace facts), plain-bullet AGENTS.md
-        sections, deduplication and 12-bullet cap; adapted without hooks/transcript mining to explicit sync
+metadata: {}
+inspired_by:
+- repository: cursor/plugins
+  path: continual-learning/skills/continual-learning
+  ref: 60c641e4fad674784b30abcf9f8915dea39df38d
+  note: Durable learned facts (user preferences / workspace facts), plain-bullet AGENTS.md sections, deduplication and 12-bullet cap; adapted without hooks/transcript mining to explicit sync
 ---
 
 # Workspace Knowledge Sync

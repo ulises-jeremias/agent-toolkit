@@ -1,18 +1,12 @@
 ---
 name: worktree
-description: Manage Git worktrees per writer for Agent Toolkit swarms — isolated branches, handoff promotion,
-  and cleanup.
+description: "Manage Git worktrees per writer for Agent Toolkit swarms — isolated branches, handoff promotion, and cleanup."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '1.0'
-  tags:
-  - git
-  - worktree
-  - swarm
-  - handoff
-  - branch
+  tags: git, worktree, swarm, handoff, branch
 ---
 # Worktree
 

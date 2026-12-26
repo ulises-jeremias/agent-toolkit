@@ -1,7 +1,6 @@
 ---
 name: development-workflow
-description: WHAT - Default development workflow, task lifecycle, DoR, DoD, validation, and evidence model
-  when a project has no explicit override. Repository instructions still take precedence.
+description: "WHAT - Default development workflow, task lifecycle, DoR, DoD, validation, and evidence model when a project has no explicit override. Repository instructions still take precedence."
 origin:
   type: first-party
 ---

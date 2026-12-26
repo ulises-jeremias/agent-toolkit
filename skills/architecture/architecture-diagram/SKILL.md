@@ -1,17 +1,6 @@
 ---
 name: architecture-diagram
-description: >-
-  WHAT — Create architecture diagrams of real systems as one self-contained
-  HTML page. Default mode is an interactive, Lucidchart-style explainer built
-  from a JSON model: nested containers (cloud, cluster, namespaces), service
-  boxes with brand icons, numbered flows the reader selects one at a time
-  (user access, operator access over a VPN or tailnet, CI/GitOps deploy,
-  secrets, observability, data), hover cards, an inventory and a "not there
-  yet" list, validated by a build script. Poster mode keeps the static dark
-  HTML+SVG template with a PNG/PDF export toolbar. Also exports Mermaid, D2,
-  draw.io, SVG or PNG. Use for system, infrastructure, cloud, deployment,
-  network, access-flow or security topology diagrams delivered as a shareable
-  visual artifact rather than in-repo text.
+description: "WHAT — Create architecture diagrams of real systems as one self-contained HTML page. Default mode is an interactive, Lucidchart-style explainer built from a JSON model: nested containers (cloud, cluster, namespaces), service boxes with brand icons, numbered flows the reader selects one at a time (user access, operator access over a VPN or tailnet, CI/GitOps deploy, secrets, observability, data), hover cards, an inventory and a \"not there yet\" list, validated by a build script. Poster mode keeps the static dark HTML+SVG template with a PNG/PDF export toolbar. Also exports Mermaid, D2, draw.io, SVG or PNG. Use for system, infrastructure, cloud, deployment, network, access-flow or security topology diagrams delivered as a shareable visual artifact rather than in-repo text."
 origin:
   type: first-party
 distribution:
@@ -30,18 +19,8 @@ security:
   dangerous_permissions: []
 metadata:
   author: ulises-jeremias
-  version: '2.0.0'
-  tags:
-  - architecture
-  - diagram
-  - svg
-  - html
-  - visualization
-  - cloud
-  - kubernetes
-  - security
-  - topology
-  - deployment
+  version: 2.0.0
+  tags: architecture, diagram, svg, html, visualization, cloud, kubernetes, security, topology, deployment
   domain: architecture
 tools:
 - claude-code

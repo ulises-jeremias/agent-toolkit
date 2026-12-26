@@ -1,7 +1,6 @@
 ---
 name: epic
-description: WHAT - Draft and review epics using the Best Practices Epic Template; includes objectives,
-  success criteria, related tasks, stakeholders, and effort metadata.
+description: "WHAT - Draft and review epics using the Best Practices Epic Template; includes objectives, success criteria, related tasks, stakeholders, and effort metadata."
 origin:
   type: first-party
 ---

@@ -1,7 +1,6 @@
 ---
 name: triage
-description: Workstation health triage — validate tooling, directory layout, and run doctor with remediation
-  suggestions.
+description: "Workstation health triage — validate tooling, directory layout, and run doctor with remediation suggestions."
 origin:
   type: first-party
 metadata:

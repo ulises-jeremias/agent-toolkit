@@ -1,7 +1,6 @@
 ---
 name: loop-runner
-description: Execute and manage loop engineering primitives (init, run, status, audit) from an AI coding
-  session via the agent-toolkit loop CLI.
+description: "Execute and manage loop engineering primitives (init, run, status, audit) from an AI coding session via the agent-toolkit loop CLI."
 origin:
   type: first-party
 metadata:

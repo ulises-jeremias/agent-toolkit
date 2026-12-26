@@ -1,16 +1,12 @@
 ---
 name: mermaid
-description: WHAT — Mermaid diagrams from text (flowchart, sequence, class, state, ER, gantt, gitGraph) — Markdown-native, Git-native, MIT. Primary renderer for architecture pack; renders via GitHub native or mermaid CLI (mmdc) to SVG/PNG.
+description: "WHAT — Mermaid diagrams from text (flowchart, sequence, class, state, ER, gantt, gitGraph) — Markdown-native, Git-native, MIT. Primary renderer for architecture pack; renders via GitHub native or mermaid CLI (mmdc) to SVG/PNG."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '1.0'
-  tags:
-  - diagram
-  - mermaid
-  - architecture
-  - markdown
+  tags: diagram, mermaid, architecture, markdown
 ---
 
 # Mermaid — Primary Diagram Renderer (WHAT)

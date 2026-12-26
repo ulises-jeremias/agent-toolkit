@@ -1,7 +1,6 @@
 ---
 name: supply-chain-audit
-description: Inspect agent supply chain — skills/plugins/MCP/npm/py packages, hooks, scripts, remote prompts,
-  provenance, version pins, hashes, licenses, network and dangerous permissions — before adopting.
+description: "Inspect agent supply chain — skills/plugins/MCP/npm/py packages, hooks, scripts, remote prompts, provenance, version pins, hashes, licenses, network and dangerous permissions — before adopting."
 origin:
   type: first-party
 trust:

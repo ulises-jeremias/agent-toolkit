@@ -1,17 +1,12 @@
 ---
 name: inventory
-description: Discover installed skills, agents, loops, and platform capabilities via agent-toolkit inventory,
-  matrix, and skills list.
+description: "Discover installed skills, agents, loops, and platform capabilities via agent-toolkit inventory, matrix, and skills list."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '1.0'
-  tags:
-  - inventory
-  - matrix
-  - catalog
-  - discovery
+  tags: inventory, matrix, catalog, discovery
 ---
 # Inventory
 

@@ -1,47 +1,39 @@
 ---
 name: evals
-description: Design, author, run, and grade AI agent evaluations using declarative eval suites, pass@k and pass^k reliability metrics, three-layer graders (code, trajectory, cross-vendor judge), and skill trigger-routing tests.
+description: "Design, author, run, and grade AI agent evaluations using declarative eval suites, pass@k and pass^k reliability metrics, three-layer graders (code, trajectory, cross-vendor judge), and skill trigger-routing tests."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
-  version: "1.0.0"
+  version: 1.0.0
   domain: quality
-  tags:
-    - evals
-    - benchmarks
-    - trajectory
-    - pass-at-k
-    - pass-pow-k
-    - atif
-    - trigger-eval
-    - verification
+  tags: evals, benchmarks, trajectory, pass-at-k, pass-pow-k, atif, trigger-eval, verification
 tools:
-  - universal
-  - claude-code
-  - cursor
-  - opencode
-  - copilot-cli
-  - windsurf
-  - pi
+- universal
+- claude-code
+- cursor
+- opencode
+- copilot-cli
+- windsurf
+- pi
 triggers:
-  - evals
-  - agent eval
-  - create eval suite
-  - evaluation-driven development
-  - pass@k
-  - pass^k
-  - trajectory grading
-  - skill trigger eval
-  - regression eval
-  - capability eval
+- evals
+- agent eval
+- create eval suite
+- evaluation-driven development
+- pass@k
+- pass^k
+- trajectory grading
+- skill trigger eval
+- regression eval
+- capability eval
 requires:
-  - python3
+- python3
 produces:
-  - eval-suite manifest
-  - trajectory grade report
-  - pass@k and pass^k scorecard
-  - skill trigger precision/recall report
+- eval-suite manifest
+- trajectory grade report
+- pass@k and pass^k scorecard
+- skill trigger precision/recall report
 compatibility: Portable across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, Muse Code, and Veasel. Shares schemas/eval-suite.schema.json with native veasel eval and scripts/eval-runner.py.
 ---
 

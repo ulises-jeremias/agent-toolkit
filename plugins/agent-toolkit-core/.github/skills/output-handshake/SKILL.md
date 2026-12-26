@@ -1,8 +1,6 @@
 ---
 name: output-handshake
-description: 'WHAT — Default gate for any deliverable: confirm where the final artifact will be stored
-  and that a human will review, before writing PRDs, TRDs, ADRs, or PR bodies. Repository paths, wikis,
-  and ticket tools differ by engagement; never assume a single location.'
+description: "WHAT — Default gate for any deliverable: confirm where the final artifact will be stored and that a human will review, before writing PRDs, TRDs, ADRs, or PR bodies. Repository paths, wikis, and ticket tools differ by engagement; never assume a single location."
 origin:
   type: first-party
 ---

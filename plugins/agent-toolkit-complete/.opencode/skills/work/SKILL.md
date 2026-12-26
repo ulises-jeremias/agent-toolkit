@@ -1,55 +1,49 @@
 ---
 name: work
-description: Entry-point engineering router. Inspects repo signals, workspace packs, and Goal v2 policy_ceiling to pick one playbook, require independent cross-vendor review, bind receipts to candidate SHAs, and ship PRs conflict-first.
+description: "Entry-point engineering router. Inspects repo signals, workspace packs, and Goal v2 policy_ceiling to pick one playbook, require independent cross-vendor review, bind receipts to candidate SHAs, and ship PRs conflict-first."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
-  version: "1.0.0"
+  version: 1.0.0
   domain: core
-  tags:
-    - router
-    - workflow
-    - goal-v2
-    - cross-review
-    - pr-shipping
-    - verification
-  inspired_by:
-    - repository: cursor/plugins
-      path: pstack
-      ref: 60c641e4fad674784b30abcf9f8915dea39df38d
-      note: Single engineering entry point, independent multi-model verification, and conflict-first PR shipping order
-    - repository: obra/superpowers
-      path: skills/subagent-driven-development
-      ref: main
-      note: Two-stage per-task review (spec compliance before code quality) and compaction-safe progress ledgers
-    - repository: code-yeongyu/oh-my-openagent
-      path: packages/boulder-state
-      ref: main
-      note: Persistent task checklist continuity across compaction and session handoffs
+  tags: router, workflow, goal-v2, cross-review, pr-shipping, verification
 tools:
-  - universal
-  - claude-code
-  - cursor
-  - opencode
-  - copilot-cli
-  - windsurf
-  - pi
+- universal
+- claude-code
+- cursor
+- opencode
+- copilot-cli
+- windsurf
+- pi
 triggers:
-  - work
-  - start work
-  - ship feature
-  - fix bug
-  - investigate issue
-  - review and ship
-  - work router
-  - route task
+- work
+- start work
+- ship feature
+- fix bug
+- investigate issue
+- review and ship
+- work router
+- route task
 requires: []
 produces:
-  - plan
-  - candidate-bound receipt
-  - draft PR
+- plan
+- candidate-bound receipt
+- draft PR
 compatibility: Portable across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, and Veasel. Uses git, gh, and agent-toolkit CLI when present; runs sequential checks on targets without subagents.
+inspired_by:
+- repository: cursor/plugins
+  path: pstack
+  ref: 60c641e4fad674784b30abcf9f8915dea39df38d
+  note: Single engineering entry point, independent multi-model verification, and conflict-first PR shipping order
+- repository: obra/superpowers
+  path: skills/subagent-driven-development
+  ref: main
+  note: Two-stage per-task review (spec compliance before code quality) and compaction-safe progress ledgers
+- repository: code-yeongyu/oh-my-openagent
+  path: packages/boulder-state
+  ref: main
+  note: Persistent task checklist continuity across compaction and session handoffs
 ---
 
 # Work

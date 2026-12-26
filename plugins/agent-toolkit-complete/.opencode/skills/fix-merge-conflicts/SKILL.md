@@ -1,14 +1,14 @@
 ---
 name: fix-merge-conflicts
-description: Resolve merge conflicts non-interactively, validate build and tests, and finalize conflict resolution
+description: "Resolve merge conflicts non-interactively, validate build and tests, and finalize conflict resolution"
 origin:
   type: first-party
-metadata:
-  inspired_by:
-    - repository: cursor/plugins
-      path: cursor-team-kit/skills/fix-merge-conflicts
-      ref: 60c641e4fad674784b30abcf9f8915dea39df38d
-      note: Detect conflicting files via git status/markers, minimal correctness-first merges, regenerate lockfiles instead of hand-editing, validate via compile/lint/tests
+metadata: {}
+inspired_by:
+- repository: cursor/plugins
+  path: cursor-team-kit/skills/fix-merge-conflicts
+  ref: 60c641e4fad674784b30abcf9f8915dea39df38d
+  note: Detect conflicting files via git status/markers, minimal correctness-first merges, regenerate lockfiles instead of hand-editing, validate via compile/lint/tests
 ---
 
 # Fix Merge Conflicts

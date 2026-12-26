@@ -1,17 +1,12 @@
 ---
 name: cloud-design-patterns
-description: WHAT — Vendor-neutral distributed cloud patterns (Retry, Bulkhead, Circuit Breaker, CQRS, Event Sourcing, etc.) abstracted from AWS/Azure/GCP sources — when to apply, tradeoffs, mapping to AWS/GCP/Azure primitives. Offline checklist, no live account required.
+description: "WHAT — Vendor-neutral distributed cloud patterns (Retry, Bulkhead, Circuit Breaker, CQRS, Event Sourcing, etc.) abstracted from AWS/Azure/GCP sources — when to apply, tradeoffs, mapping to AWS/GCP/Azure primitives. Offline checklist, no live account required."
 origin:
   type: first-party
 metadata:
   author: ulises-jeremias
   version: '1.0'
-  tags:
-  - cloud
-  - architecture
-  - patterns
-  - aws
-  - distributed
+  tags: cloud, architecture, patterns, aws, distributed
 ---
 
 # Cloud Design Patterns (WHAT — vendor-neutral)
