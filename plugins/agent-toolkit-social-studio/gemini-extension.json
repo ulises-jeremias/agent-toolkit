@@ -1,6 +1,6 @@
 {
   "name": "agent-toolkit-social-studio",
-  "version": "1.52.0",
+  "version": "1.53.0",
   "description": "AI-native Social Studio and OSS Growth suite: project-aware Community Manager and OSS Growth Researcher personas for public GitHub milestone discovery, trend and competitor intelligence, developer storytelling, brand-faithful copy (zero em dashes, zero AI hype), Review Inbox campaigns, multi-provider publishing (Buffer MCP, LinkedIn, X/xurl, YouTube, Draft-Only), and provenance-preserving growth analytics.",
   "author": "ulises-jeremias",
   "repository": "https://github.com/ulises-jeremias/agent-toolkit",
