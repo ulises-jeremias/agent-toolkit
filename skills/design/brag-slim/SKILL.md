@@ -4,29 +4,28 @@ description: Turn a project directory or a website URL into a short, shareable l
   motion, and share copy. One file, no bundled assets — built entirely by the model with the tools already
   on the machine. Use when someone says "/brag-slim", "let's /brag about this", "brag about a website",
   "make a launch video", or wants to show off what they built. If the /brag skill is also installed, let
-  /brag handle those phrases; it hands off here on Opus 5.5, Sonnet 5.5 and Fable 5.2.
+  /brag handle those phrases; it hands off here on GPT‑6.3 Astra, Opus 5.5, Sonnet 5.5 and Fable 5.2,
+  or a later version of any of them.
 origin:
   type: upstream
 upstream:
   repository: latent-spaces/brag
   path: skills/brag-slim
-  ref: 7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a
+  ref: 51a7c5adb8d8dbd766882b12aa35dd167dfa358f
   license: MIT
-  version: 7c98a08
+  version: 51a7c5a
 trust:
   tier: experimental
-  reviewed_at: '2026-11-16'
-  reviewed_by: ulises-jeremias
 maintenance:
   status: active
-  last_checked: '2026-11-16'
+  last_checked: '2026-12-28'
 distribution:
   mode: vendored
   redistribution_allowed: true
   attribution_file: LICENSE
   resources:
-    - LICENSE
-    - UPSTREAM.md
+  - LICENSE
+  - UPSTREAM.md
 security:
   scripts: false
   shell: true

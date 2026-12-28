@@ -1,42 +1,42 @@
 capabilities:
   design/brag:
-    provenance_digest: sha256:fe6d38dfa7f093fffbc87cd27eb7f0d60ee9ca86f1273e2b63667497853a8d33
+    provenance_digest: sha256:4860b6b0bba5363f2dc7d147ce87679dcf1955d82fc495f62c20e49d951a7b85
     sources:
       upstream:
         path: skills/brag
         repository: latent-spaces/brag
         requested:
-          ref: 7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a
+          ref: 51a7c5adb8d8dbd766882b12aa35dd167dfa358f
           type: commit
         resolved:
-          body_checksum: sha256:578ca9772b37eadcb112d82c83a18636090539c07177459cbcf031b5bb1855c0
-          commit: 7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a
-          content_checksum: sha256:c6b088405b1846a46542f488b5d43072c8579f158880d44553ffa4a010fbb0d7
+          body_checksum: sha256:9b8357795234fa9af0031ff7538bb8434010e4e20d6cf6d8496fa74e1332c753
+          commit: 51a7c5adb8d8dbd766882b12aa35dd167dfa358f
+          content_checksum: sha256:6fa0a3707a54b538fa9fd2c440c0231fc4d7ff6782b9e42df863610d2148a626
           license:
             checksum: sha256:92d538e0da9abeaafff8ecfc62e142f5053fa92b2c3ef29978742c325c554089
             source_path: skills/design/brag/LICENSE
             spdx: MIT
-          resolved_at: '2026-11-24T03:14:28.226014Z'
-          version: 7c98a08
+          resolved_at: '2026-12-28T06:27:19.243518Z'
+          version: 51a7c5a
   design/brag-slim:
-    provenance_digest: sha256:843d19978699b7fd5774a990cacfbee5447836b94768c5a8a8ccd5f93e8d0620
+    provenance_digest: sha256:c5f937ca484f5026340eae20127221adac29a3a7a7339201dede22657f16ab95
     sources:
       upstream:
         path: skills/brag-slim
         repository: latent-spaces/brag
         requested:
-          ref: 7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a
+          ref: 51a7c5adb8d8dbd766882b12aa35dd167dfa358f
           type: commit
         resolved:
           body_checksum: sha256:c5258b0f2ea2d4d7e2d94e023713e4d5a7d2c0f4a65dd3cab339b878fd7279d9
-          commit: 7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a
-          content_checksum: sha256:64453e6631a986975fe08850def44bb03d390685ac3a1655dcf0f374472da0a1
+          commit: 51a7c5adb8d8dbd766882b12aa35dd167dfa358f
+          content_checksum: sha256:418579f55350f041e29712fa770c7f39d941f9fc0a58bb347840ec17f29392d7
           license:
             checksum: sha256:92d538e0da9abeaafff8ecfc62e142f5053fa92b2c3ef29978742c325c554089
             source_path: skills/design/brag-slim/LICENSE
             spdx: MIT
-          resolved_at: '2026-11-24T03:14:28.226014Z'
-          version: 7c98a08
+          resolved_at: '2026-12-28T06:27:19.243518Z'
+          version: 51a7c5a
   design/frontend-design:
     provenance_digest: sha256:607628946521b586e97cea8dfb1c14c92c99a4b4dbe40d2106031c5498208255
     sources:
