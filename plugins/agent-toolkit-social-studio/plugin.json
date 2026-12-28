@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agent-toolkit-social-studio",
   "version": "1.52.0",
-  "description": "AI-native Social Studio: project-aware Community Manager skills and persona for brand-faithful copy (zero em dashes, zero AI hype), public-source allowlists, Review Inbox campaigns, X (xurl / Draft-Only) integration, and growth analytics.",
+  "description": "AI-native Social Studio and OSS Growth suite: project-aware Community Manager and OSS Growth Researcher personas for public GitHub milestone discovery, trend and competitor intelligence, developer storytelling, brand-faithful copy (zero em dashes, zero AI hype), Review Inbox campaigns, multi-provider publishing (Buffer MCP, LinkedIn, X/xurl, YouTube, Draft-Only), and provenance-preserving growth analytics.",
   "author": {
     "name": "ulises-jeremias",
     "url": "https://github.com/ulises-jeremias/agent-toolkit"

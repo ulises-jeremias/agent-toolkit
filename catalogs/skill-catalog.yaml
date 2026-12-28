@@ -1,6 +1,6 @@
 version: 1
 generated: true
-count: 126
+count: 130
 skills:
   - id: accessibility/review
     name: review
@@ -567,15 +567,30 @@ skills:
     domain: quality
     description: Cut AI tells from any writing.
     stability: stable
+  - id: social/buffer-linkedin-publishing
+    name: buffer-linkedin-publishing
+    domain: social
+    description: 'Coordinate multi-provider social publishing and shadow-mode campaign migration across Buffer GraphQL and remote MCP (https://mcp.buffer.com/mcp), official LinkedIn Posts API (/rest/posts, w_member_soc'
+    stability: stable
   - id: social/campaign-ops
     name: campaign-ops
     domain: social
     description: 'Manage social content calendars, Creative-to-Social asset handoffs, mandatory Review Inbox gating, duplicate detection, idempotent publishing, atomic cancellation, and sleep-safe loop controls. Use wh'
     stability: stable
+  - id: social/dev-humor-storytelling
+    name: dev-humor-storytelling
+    domain: social
+    description: 'Craft original developer humor, dry technical observations, and evidence-backed engineering storytelling with conversational lowercase options, honest benchmark caveats, scope-creep absurdity, zero pu'
+    stability: stable
   - id: social/editorial-brand
     name: editorial-brand
     domain: social
     description: 'Enforce personal brand voice, natural technical conciseness, zero generic AI hype, zero em dashes, artifact-grounded claims, bilingual EN/ES adaptation, and local feedback learning. Use when drafting,'
+    stability: stable
+  - id: social/github-intelligence
+    name: github-intelligence
+    domain: social
+    description: 'Discover publishable OSS milestones from allowlisted public GitHub repositories including releases, merged PRs, commits, benchmarks, and contributor activity with fail-closed source filtering and stri'
     stability: stable
   - id: social/growth-analytics
     name: growth-analytics
@@ -585,7 +600,12 @@ skills:
   - id: social/social-studio
     name: social-studio
     domain: social
-    description: 'Orchestrate project-aware Social Studio operations — persistent intent stack, public-source allowlists, editorial brand checks, review-gated publishing handoffs, and bounded continuous loops with Dr'
+    description: 'Orchestrate project-aware Social Studio operations with persistent intent stack, public-source allowlists, editorial brand checks, review-gated publishing handoffs, and bounded continuous loops with D'
+    stability: stable
+  - id: social/trend-competitor-intel
+    name: trend-competitor-intel
+    domain: social
+    description: 'Monitor developer trends and open-source ecosystem competitors across public releases, issue trackers, documentation, and optional read-only xAI x_search or Grok Bot structured inboxes with strict unt'
     stability: stable
   - id: social/x-integration
     name: x-integration

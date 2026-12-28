@@ -1,0 +1,8 @@
+{
+  "name": "buffer",
+  "transport": "streamable_http",
+  "url": "https://mcp.buffer.com/mcp",
+  "headers": {
+    "Authorization": "Bearer ${BUFFER_API_TOKEN}"
+  }
+}

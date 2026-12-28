@@ -1,6 +1,6 @@
 version: 1
 generated: true
-count: 10
+count: 11
 loops:
   - id: changelog-drafter
     name: changelog-drafter
@@ -32,6 +32,11 @@ loops:
     tier: L1
     cadence: 1d
     description: Daily read-only briefing across OSS ecosystem repos (L1)
+  - id: oss-growth-radar
+    name: oss-growth-radar
+    tier: L1
+    cadence: 1d
+    description: Daily read-only OSS growth discovery across allowlisted public repos (L1)
   - id: oss-pr-monitor
     name: oss-pr-monitor
     tier: L3

@@ -52,3 +52,39 @@ Follow the `growth-analytics` skill instructions for {{args}}.
 @{skills/growth-analytics/SKILL.md}
 """
 
+[[commands]]
+name = "github_intelligence"
+description = "social/github-intelligence"
+prompt = """
+Follow the `github-intelligence` skill instructions for {{args}}.
+
+@{skills/github-intelligence/SKILL.md}
+"""
+
+[[commands]]
+name = "trend_competitor_intel"
+description = "social/trend-competitor-intel"
+prompt = """
+Follow the `trend-competitor-intel` skill instructions for {{args}}.
+
+@{skills/trend-competitor-intel/SKILL.md}
+"""
+
+[[commands]]
+name = "dev_humor_storytelling"
+description = "social/dev-humor-storytelling"
+prompt = """
+Follow the `dev-humor-storytelling` skill instructions for {{args}}.
+
+@{skills/dev-humor-storytelling/SKILL.md}
+"""
+
+[[commands]]
+name = "buffer_linkedin_publishing"
+description = "social/buffer-linkedin-publishing"
+prompt = """
+Follow the `buffer-linkedin-publishing` skill instructions for {{args}}.
+
+@{skills/buffer-linkedin-publishing/SKILL.md}
+"""
+

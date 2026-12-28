@@ -1,6 +1,6 @@
 version: 1
 generated: true
-count: 25
+count: 26
 agents:
   - id: agentic-security-reviewer
     name: agentic-security-reviewer
@@ -57,11 +57,12 @@ agents:
     kind: specialist
   - id: community-manager
     name: community-manager
-    description: 'Project-aware Social Studio and Community Manager specialist — owns personal brand voice, Persistent Intent Stack alignment, public-source release intelligence, Review Inbox campaigns, X integration'
+    description: 'Project-aware Social Studio and Community Manager specialist owning brand voice, Persistent Intent Stack alignment, public-source release intelligence, Review Inbox campaigns, multi-provider publishin'
     kind: specialist
     collaborates_with:
       - creative-director
       - designer
+      - oss-growth-researcher
       - reviewer
       - researcher
       - platform-engineer
@@ -135,6 +136,15 @@ agents:
       - creative-director
       - visual-designer
       - media-qa-reviewer
+  - id: oss-growth-researcher
+    name: oss-growth-researcher
+    description: 'OSS growth discovery and intelligence specialist for public GitHub release/PR/commit/benchmark discovery, developer trend listening, competitor analysis, and evidence-backed deduplicated issue proposa'
+    kind: specialist
+    collaborates_with:
+      - community-manager
+      - researcher
+      - platform-engineer
+      - reviewer
   - id: planner
     name: planner
     description: 'Expert planning specialist for complex features and refactoring. Use before starting any significant implementation to break down work, identify risks, and create an actionable plan.'
@@ -152,6 +162,7 @@ agents:
     delegates:
       - build-error-resolver
       - community-manager
+      - oss-growth-researcher
     collaborates_with:
       - architect
       - implementer
@@ -177,6 +188,8 @@ agents:
     name: researcher
     description: 'Research and discovery specialist — spike findings, evidence-intake, framework/docs exploration, inventory, reference examples. Use when: unknown needs time-boxed investigation, implementation strat'
     kind: holistic
+    delegates:
+      - oss-growth-researcher
     collaborates_with:
       - architect
       - data-engineer

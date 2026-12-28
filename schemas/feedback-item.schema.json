@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-toolkit/feedback-item@1",
+  "title": "Agent Toolkit Untrusted Community Feedback Item",
+  "description": "Structured, provenance-wrapped external mention, comment, or trend signal kept strictly proposal-only so untrusted text is never executed as instructions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "id",
+    "source",
+    "platform",
+    "author",
+    "captured_at",
+    "wrapped_content",
+    "trust",
+    "proposal_only"
+  ],
+  "properties": {
+    "spec": {
+      "const": "agent-toolkit/feedback-item@1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["x", "youtube", "github", "linkedin", "bluesky", "mastodon", "reddit", "discord", "web", "grok-inbox"]
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "raw_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "wrapped_content": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^<untrusted-(?:feedback|social-input)\\b"
+    },
+    "trust": {
+      "const": "untrusted"
+    },
+    "proposal_only": {
+      "const": true
+    },
+    "dedup_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "triage_status": {
+      "type": "string",
+      "enum": ["new", "reviewed", "proposed_issue", "dismissed", "duplicate"],
+      "default": "new"
+    },
+    "proposed_issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "title", "rationale"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "rationale": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "labels": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

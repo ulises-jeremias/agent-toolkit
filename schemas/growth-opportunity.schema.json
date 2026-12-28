@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-toolkit/growth-opportunity@1",
+  "title": "Agent Toolkit OSS Growth Opportunity",
+  "description": "Evidence-backed content, release communication, storytelling, or issue proposal opportunity discovered strictly from allowlisted public sources.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "id",
+    "source_type",
+    "repository",
+    "title",
+    "summary",
+    "evidence",
+    "discovered_at"
+  ],
+  "properties": {
+    "spec": {
+      "const": "agent-toolkit/growth-opportunity@1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "github_release",
+        "github_pr",
+        "github_commit",
+        "github_issue",
+        "benchmark",
+        "trend",
+        "competitor_release",
+        "community_feedback"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "candidate_copy": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "url"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["release", "pull_request", "commit", "issue", "benchmark", "docs", "external_signal"]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "commit_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{7,40}$"
+          },
+          "artifact_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "citations": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "angles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["release_note", "deep_dive", "benchmark_breakdown", "dev_humor", "storytelling", "tutorial", "issue_proposal"]
+      },
+      "uniqueItems": true
+    },
+    "target_channels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["x", "linkedin", "youtube", "github-discussions", "buffer", "bluesky", "mastodon", "draft-only"]
+      },
+      "uniqueItems": true
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+    },
+    "discovered_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dedup_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trust_level": {
+      "type": "string",
+      "enum": ["first_party_public", "untrusted_external"],
+      "default": "first_party_public"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["discovered", "validated", "drafted", "queued", "rejected", "duplicate"],
+      "default": "discovered"
+    }
+  }
+}

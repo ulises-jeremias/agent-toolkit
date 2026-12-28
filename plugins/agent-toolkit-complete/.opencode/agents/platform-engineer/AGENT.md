@@ -7,6 +7,7 @@ kind: holistic
 delegates:
   - build-error-resolver
   - community-manager
+  - oss-growth-researcher
 collaborates_with:
   - architect
   - implementer

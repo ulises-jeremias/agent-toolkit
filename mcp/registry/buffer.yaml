@@ -1,0 +1,54 @@
+# MCP Provider: buffer
+# Official Buffer remote MCP server (https://mcp.buffer.com/mcp)
+# Docs: https://developers.buffer.com/
+id: buffer
+display_name: Buffer (Official Remote MCP)
+purpose: Schedule, inspect, and manage multi-channel social queues via Buffer GraphQL and the official hosted remote MCP server (https://mcp.buffer.com/mcp)
+implementation:
+  provenance: official
+  package: "https://mcp.buffer.com/mcp"
+  repository: https://developers.buffer.com/
+  license: proprietary
+  version_policy: remote hosted
+transport:
+  supported: [streamable_http]
+  preferred: streamable_http
+auth:
+  supported: [oauth, bearer-env]
+  preferred: bearer-env
+  env: [BUFFER_API_TOKEN]
+tools:
+  read:
+    - list_channels
+    - list_posts
+    - get_post
+    - list_ideas
+  write:
+    - create_post
+    - update_post
+    - create_idea
+  destructive:
+    - delete_post
+approval:
+  default: explicit
+healthcheck:
+  strategy: tools-list
+  timeout_ms: 10000
+platforms:
+  claude-code: native
+  cursor: native
+  opencode: bridged
+  copilot-cli: unknown-blocked
+  gemini-cli: bridged
+  windsurf: manual
+  pi: bridged
+  codex: unknown-blocked
+security:
+  network_hosts: [mcp.buffer.com, api.buffer.com]
+  secret_storage: environment variable or OS keychain (never stored in project.json, brands/*.yaml, or LLM prompts)
+  notes: >-
+    Connects over Streamable HTTP to https://mcp.buffer.com/mcp with OAuth or a
+    Bearer token from BUFFER_API_TOKEN. Buffer Free tier limits apply (up to 3
+    channels, 10 queued posts per channel, 1,000 requests per 30 days per
+    channel). Always run social_studio.py check-duplicate before scheduling to
+    prevent cross-provider double-posting.

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-toolkit/growth-analytics@1",
+  "title": "Agent Toolkit Social Growth Analytics Entry",
+  "description": "Strict provenance-preserving growth metrics and A/B experiment log separating direct platform API telemetry from estimates and preserving unavailable fields as null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "id",
+    "platform",
+    "window",
+    "source",
+    "reported",
+    "collected_at",
+    "metrics"
+  ],
+  "properties": {
+    "spec": {
+      "const": "agent-toolkit/growth-analytics@1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["x", "linkedin", "youtube", "github", "github-discussions", "buffer", "bluesky", "mastodon", "draft-only"]
+    },
+    "post_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window": {
+      "type": "string",
+      "enum": ["24h", "72h", "7d", "30d", "custom"]
+    },
+    "source": {
+      "type": "string",
+      "enum": ["direct_api", "estimate", "unavailable"]
+    },
+    "reported": {
+      "type": "boolean"
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "impressions": { "type": ["integer", "null"], "minimum": 0 },
+        "likes": { "type": ["integer", "null"], "minimum": 0 },
+        "reposts": { "type": ["integer", "null"], "minimum": 0 },
+        "replies": { "type": ["integer", "null"], "minimum": 0 },
+        "bookmarks": { "type": ["integer", "null"], "minimum": 0 },
+        "link_clicks": { "type": ["integer", "null"], "minimum": 0 },
+        "follower_delta": { "type": ["integer", "null"] },
+        "repo_stars_delta": { "type": ["integer", "null"] },
+        "views": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "unavailable_reasons": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "hypothesis", "variant_a", "variant_b", "metric_window", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "hypothesis": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "variant_a": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "variant_b": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "metric_window": { "type": "string", "enum": ["24h", "72h", "7d", "30d", "custom"] },
+        "sample_size": { "type": ["integer", "null"], "minimum": 0 },
+        "outcome": { "type": "string", "maxLength": 1024 },
+        "status": {
+          "type": "string",
+          "enum": ["running", "concluded", "inconclusive"]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "source": { "const": "direct_api" } },
+        "required": ["source"]
+      },
+      "then": {
+        "properties": { "reported": { "const": true } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "source": { "enum": ["estimate", "unavailable"] } },
+        "required": ["source"]
+      },
+      "then": {
+        "properties": { "reported": { "const": false } }
+      }
+    }
+  ]
+}

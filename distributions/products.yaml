@@ -263,6 +263,10 @@ products:
         - social/editorial-brand
         - social/campaign-ops
         - social/growth-analytics
+        - social/github-intelligence
+        - social/trend-competitor-intel
+        - social/dev-humor-storytelling
+        - social/buffer-linkedin-publishing
       agents:
         - agentic-security-reviewer
         - architect
@@ -284,6 +288,7 @@ products:
         - tdd-guide
         - creative-director
         - community-manager
+        - oss-growth-researcher
         - video-editor
         - motion-designer
         - audio-engineer
@@ -367,7 +372,7 @@ products:
 
   - id: agent-toolkit-social-studio
     name: Agent Toolkit Social Studio
-    description: 'AI-native Social Studio: project-aware Community Manager skills and persona for brand-faithful copy (zero em dashes, zero AI hype), public-source allowlists, Review Inbox campaigns, X (xurl / Draft-Only) integration, and growth analytics.'
+    description: 'AI-native Social Studio and OSS Growth suite: project-aware Community Manager and OSS Growth Researcher personas for public GitHub milestone discovery, trend and competitor intelligence, developer storytelling, brand-faithful copy (zero em dashes, zero AI hype), Review Inbox campaigns, multi-provider publishing (Buffer MCP, LinkedIn, X/xurl, YouTube, Draft-Only), and provenance-preserving growth analytics.'
     version_source: VERSION
     stability: experimental
     includes:
@@ -378,11 +383,17 @@ products:
         - social/editorial-brand
         - social/campaign-ops
         - social/growth-analytics
+        - social/github-intelligence
+        - social/trend-competitor-intel
+        - social/dev-humor-storytelling
+        - social/buffer-linkedin-publishing
       agents:
         - community-manager
+        - oss-growth-researcher
       hooks: []
       mcp:
         - x
+        - buffer
     excludes: []
     targets:
       claude-code:
@@ -398,8 +409,13 @@ products:
           install_url: https://github.com/xdevplatform/xurl
           required: false
           capability: mcp:x
+        - name: gh
+          description: GitHub CLI for read-only public repository milestone discovery (collect-github-events)
+          install_url: https://cli.github.com/
+          required: false
+          capability: social:github-intelligence
       env: []
     security:
       approval_required: true
       default_enabled: false
-      rationale: Social Studio connects to external social APIs (X via xurl OAuth 2.0 PKCE) and incurs Pay-Per-Use API costs when live credentials are configured; Draft-Only mode works offline at $0 spend and automated unsolicited AI replies remain disabled by default.
+      rationale: Social Studio connects to external social APIs (X via xurl OAuth 2.0 PKCE, Buffer remote MCP via BUFFER_API_TOKEN) and incurs Pay-Per-Use or tier quota costs when live credentials are configured; Draft-Only mode works offline at $0 spend and automated unsolicited AI replies remain disabled by default.

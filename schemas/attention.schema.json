@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-toolkit/attention@1",
+  "title": "Agent Toolkit Unified Attention Item",
+  "description": "Review Inbox and human-approval item binding outbound actions, renders, and campaign dispatches to a TOCTOU approval_revision_hash and idempotency key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "id",
+    "project_id",
+    "kind",
+    "state",
+    "title",
+    "created_at",
+    "approval_revision_hash",
+    "idempotency_key"
+  ],
+  "properties": {
+    "spec": {
+      "const": "agent-toolkit/attention@1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["social_publish", "youtube_upload", "creative_qa", "issue_proposal", "campaign_schedule", "policy_gate"]
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "review_pending",
+        "approved",
+        "scheduled",
+        "publishing",
+        "published",
+        "cancelled",
+        "rejected",
+        "failed",
+        "missed_window",
+        "uncertain"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["low", "normal", "high", "urgent"],
+      "default": "normal"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["x", "linkedin", "youtube", "github", "github-discussions", "buffer", "bluesky", "mastodon", "draft-only"]
+    },
+    "destination_account": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approval_revision_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_revision_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scheduled_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "pause_checked": {
+      "type": "boolean",
+      "default": false
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "decided_at"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["approved", "rejected", "changes_requested", "deferred"]
+        },
+        "decided_by": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "decided_at": { "type": "string", "format": "date-time" },
+        "note": { "type": "string", "maxLength": 1000 }
+      }
+    }
+  }
+}

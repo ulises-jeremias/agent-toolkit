@@ -1,7 +1,7 @@
 {
   "name": "@agent-toolkit/agent-toolkit-social-studio",
   "version": "1.52.0",
-  "description": "AI-native Social Studio: project-aware Community Manager skills and persona for brand-faithful copy (zero em dashes, zero AI hype), public-source allowlists, Review Inbox campaigns, X (xurl / Draft-Only) integration, and growth analytics.",
+  "description": "AI-native Social Studio and OSS Growth suite: project-aware Community Manager and OSS Growth Researcher personas for public GitHub milestone discovery, trend and competitor intelligence, developer storytelling, brand-faithful copy (zero em dashes, zero AI hype), Review Inbox campaigns, multi-provider publishing (Buffer MCP, LinkedIn, X/xurl, YouTube, Draft-Only), and provenance-preserving growth analytics.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -21,10 +21,15 @@
       "skills/youtube-publishing/SKILL.md",
       "skills/editorial-brand/SKILL.md",
       "skills/campaign-ops/SKILL.md",
-      "skills/growth-analytics/SKILL.md"
+      "skills/growth-analytics/SKILL.md",
+      "skills/github-intelligence/SKILL.md",
+      "skills/trend-competitor-intel/SKILL.md",
+      "skills/dev-humor-storytelling/SKILL.md",
+      "skills/buffer-linkedin-publishing/SKILL.md"
     ],
     "agents": [
-      "agents/community-manager/AGENT.md"
+      "agents/community-manager/AGENT.md",
+      "agents/oss-growth-researcher/AGENT.md"
     ]
   }
 }

@@ -1,6 +1,6 @@
 # Agent Toolkit Social Studio
 
-AI-native Social Studio: project-aware Community Manager skills and persona for brand-faithful copy (zero em dashes, zero AI hype), public-source allowlists, Review Inbox campaigns, X (xurl / Draft-Only) integration, and growth analytics.
+AI-native Social Studio and OSS Growth suite: project-aware Community Manager and OSS Growth Researcher personas for public GitHub milestone discovery, trend and competitor intelligence, developer storytelling, brand-faithful copy (zero em dashes, zero AI hype), Review Inbox campaigns, multi-provider publishing (Buffer MCP, LinkedIn, X/xurl, YouTube, Draft-Only), and provenance-preserving growth analytics.
 
 ## Available Skills
 
@@ -10,10 +10,15 @@ AI-native Social Studio: project-aware Community Manager skills and persona for 
 - **editorial-brand**: social/editorial-brand
 - **campaign-ops**: social/campaign-ops
 - **growth-analytics**: social/growth-analytics
+- **github-intelligence**: social/github-intelligence
+- **trend-competitor-intel**: social/trend-competitor-intel
+- **dev-humor-storytelling**: social/dev-humor-storytelling
+- **buffer-linkedin-publishing**: social/buffer-linkedin-publishing
 
 ## Available Agents
 
 - **community-manager**: community-manager
+- **oss-growth-researcher**: oss-growth-researcher
 
 ## Scope
 

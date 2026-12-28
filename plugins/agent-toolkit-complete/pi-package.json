@@ -141,7 +141,11 @@
       "skills/youtube-publishing/SKILL.md",
       "skills/editorial-brand/SKILL.md",
       "skills/campaign-ops/SKILL.md",
-      "skills/growth-analytics/SKILL.md"
+      "skills/growth-analytics/SKILL.md",
+      "skills/github-intelligence/SKILL.md",
+      "skills/trend-competitor-intel/SKILL.md",
+      "skills/dev-humor-storytelling/SKILL.md",
+      "skills/buffer-linkedin-publishing/SKILL.md"
     ],
     "agents": [
       "agents/agentic-security-reviewer/AGENT.md",
@@ -164,6 +168,7 @@
       "agents/tdd-guide/AGENT.md",
       "agents/creative-director/AGENT.md",
       "agents/community-manager/AGENT.md",
+      "agents/oss-growth-researcher/AGENT.md",
       "agents/video-editor/AGENT.md",
       "agents/motion-designer/AGENT.md",
       "agents/audio-engineer/AGENT.md",

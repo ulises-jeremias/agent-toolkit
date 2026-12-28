@@ -63,6 +63,7 @@ mut:
 // Values are sha256 of mcp/templates/<provider>/config.template.json at pin time.
 const mcp_pinned_shas = {
 	'blender':         '7ddd3c10c65e6be44725803ba4268b721abdf41698bc0f2e35cf89e7d68d394e'
+	'buffer':          'ae015822d488e2267cace7d59794600df67b9809da687a14247c791bf09c26d5'
 	'chrome-devtools': '660283933ff9bab1b1f7bf55bcaebe7fe63151b91a6458f37e5de4c87152dba9'
 	'clickup':         '5d59cd887638c849b95bf7841e4648ad5ae024af48a3125efaa535676c050090'
 	'figma':           '7731bc20a47c3ad8f146b42bfed4e59ee7642f383b0b891765a28e9421946676'

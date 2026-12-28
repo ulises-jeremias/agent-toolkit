@@ -1,0 +1,109 @@
+# Loop starter: oss-growth-radar
+# An L1 read-only loop that discovers publishable OSS milestones and community
+# signals strictly from allowlisted public repositories.
+# Cadence: daily. Cost: low. Tier: L1 (read-only discovery, zero outbound writes).
+
+name: oss-growth-radar
+description: "Daily read-only OSS growth discovery across allowlisted public repos (L1)"
+tier: L1
+cadence: 1d
+resumable: true
+model_tier: economy
+effort: low
+
+goal: |
+  Discover verifiable public OSS milestones, benchmarks, and deduplicated
+  community signals from explicitly allowlisted public repositories and write a
+  review-ready growth radar report. Zero mutations, zero live publishing.
+
+allowlist: []
+deny:
+  - publish
+  - post
+  - reply
+  - comment
+  - label
+  - assign
+  - merge
+  - close
+  - push
+  - approve
+  - force-push
+
+exit_conditions:
+  - goal_met
+  - no_work_found
+  - budget_exhausted
+
+budget:
+  max_tokens: 90000
+  max_runs_per_day: 1
+  max_wall_seconds: 900
+
+verifier: null
+
+lease:
+  lease_file: lease.json
+  require_atomic_create: true
+  fencing_token_required: true
+  heartbeat_interval_seconds: 30
+  lease_ttl_seconds: 120
+  verify_proc_start_ticks: true
+  max_clock_skew_seconds: 15
+  reject_backward_clock_jump: true
+  missed_window_policy: skip-to-review
+
+pause_controls:
+  respect_global_pause: true
+  respect_account_pause: true
+  pause_check_before_write: true
+
+checkpoint:
+  state_file: STATE.md
+  atomic_step_checkpoints: true
+  idempotency_key_required: true
+  uncertain_reconciliation: true
+
+request: |
+  You are running the OSS Growth Radar loop (L1, read-only).
+
+  **Resumability & Pause Check (read first):**
+  1. Check global and account pause controls before reading external feeds.
+  2. Read loops/oss-growth-radar/STATE.md if present. Resume from
+     `last_processed_repo` when set, updating STATE.md after each allowlisted repo.
+
+  **Step 1: Fail-Closed Source Allowlist**
+  Validate every candidate repository against the operator's brand profile using:
+  `python3 skills/social/social-studio/scripts/social_studio.py filter-sources --allowlist <path-to-brand.yaml> --candidate <owner/repo>`
+  Hard-deny any private, client, `.audit-private`, or unlisted repository before
+  calling `gh api`.
+
+  **Step 2: Collect Public GitHub Events (Read-Only)**
+  Run:
+  `python3 skills/social/social-studio/scripts/social_studio.py collect-github-events --brand <path-to-brand.yaml> --repos <comma-separated-allowlisted-repos> --json`
+  Preserve exact release URLs, merged PR URLs, and commit SHAs.
+
+  **Step 3: Validate Opportunities & Deduplicate**
+  For each discovered opportunity:
+  - Run `validate-opportunity` against the brand profile (blocks uncited
+    benchmark numbers, em-dashes, double hyphens, and AI hype phrases).
+  - Run `check-duplicate` against existing local campaigns and imported external
+    schedules so no duplicate post ideas are proposed.
+  - Wrap any external community/trend text with `wrap-untrusted` (`proposal_only: true`).
+
+  **Step 4: Write Radar Report (No External Writes)**
+  Write to loops/oss-growth-radar/report.md:
+
+  ## OSS Growth Radar: <date>
+
+  ### Allowlisted Repositories Scanned
+  | Repo | Releases | Merged PRs | Notable Commits | Status |
+
+  ### Validated Growth Opportunities
+  | ID | Repo | Source Type | Suggested Angle | Evidence URL / SHA | Validation |
+
+  ### Deduplicated Issue Proposals (proposal_only)
+  List candidate issues with public evidence links for human review.
+
+  ### Skipped / Unavailable Signals
+  Note any skipped repos, unavailable metrics, or missed windows honestly.

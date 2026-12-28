@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Social Studio deterministic editorial, allowlist, cost, and provenance helpers.
 
-Zero network calls, zero secret handling: deterministic CLI/library validation
-for editorial copy, public-source allowlists, X Pay-Per-Use cost estimation,
-and untrusted external input provenance wrapping.
+Zero secret handling: deterministic CLI/library validation for editorial copy,
+public-source allowlists, growth-opportunity validation, cross-provider
+duplicate detection, provenance-preserving analytics summaries, read-only
+allowlisted GitHub event collection, X Pay-Per-Use cost estimation, YouTube
+quota estimation, and untrusted external input provenance wrapping.
 
 Usage:
   social_studio.py lint-copy --text TEXT | --file PATH [--brand PATH] [--citation REF]... [--require-citation] [--json]
   social_studio.py filter-sources --allowlist PATH --candidate ITEM... [--json]
+  social_studio.py validate-opportunity --file PATH [--brand PATH] [--allowlist PATH] [--json]
+  social_studio.py check-duplicate (--text TEXT | --file PATH) --existing PATH [--external PATH] [--threshold FLOAT] [--json]
+  social_studio.py summarize-analytics --input PATH [--json]
+  social_studio.py collect-github-events (--allowlist PATH | --brand PATH) --repos REPOS... [--fixture-json PATH] [--limit N] [--json]
   social_studio.py estimate-x-cost [--post-reads N] [--user-reads N] [--owned-reads N] [--create-posts N] [--create-posts-with-url N] [--summoned-replies N] [--json]
   social_studio.py wrap-untrusted --source LABEL (--text TEXT | --file PATH) [--json]
   social_studio.py estimate-youtube-quota [--videos N] [--thumbnails N] [--captions N] [--playlist-items N] [--video-polls N] [--comment-threads N] [--daily-quota N] [--json]
@@ -22,6 +28,8 @@ import hashlib
 import html
 import json
 import re
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -64,29 +72,95 @@ YOUTUBE_QUOTA_COSTS = {
     "videos.list": 1,
     "commentThreads.list": 1,
 }
+
+STANDARD_ANALYTICS_WINDOWS = ("24h", "72h", "7d")
+DEFAULT_ANALYTICS_METRICS = (
+    "impressions",
+    "likes",
+    "reposts",
+    "replies",
+    "bookmarks",
+    "link_clicks",
+    "follower_delta",
+    "repo_stars_delta",
+    "views",
+)
+
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
 CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 QUANT_CLAIM_RE = re.compile(
-    r"(?i)\b\d+(?:\.\d+)?\s*(?:%|(?:x\s+faster|x\s+slower|ms|s|sec|fps|mb|gb|kb|lufs|tok/s)\b)"
+    r"(?i)\b\d[\d,]*(?:\.\d+)?\s*"
+    r"(?:%|"
+    r"(?:x\s+(?:faster|slower|speedup|throughput|reduction|smaller|larger|higher|lower))|"
+    r"(?:tokens?/s(?:ec)?|tok/s|req(?:uests?)?/s(?:ec)?|rps|qps|ops/s(?:ec)?|it/s)|"
+    r"(?:ms|us|ns|sec|secs|seconds?|fps|mb|gb|kb|tb|mb/s|gb/s|lufs)\b)"
 )
-EM_DASH_RE = re.compile(r"—")
+EM_DASH_RE = re.compile(r"\u2014")
 DOUBLE_HYPHEN_RE = re.compile(r"(?<!\S)--(?=\S|\s|$)|(?<=\s)--(?=\s)")
 URL_OR_SHA_OR_PR_RE = re.compile(
-    r"(?:https://\S+|\b[0-9a-f]{7,40}\b|#[0-9]+\b|\b[A-Za-z0-9._-]{2,}/[A-Za-z0-9._-]{2,}\b)"
+    r"(?:https?://\S+|\b[0-9a-f]{7,40}\b|#[0-9]+\b|"
+    r"\b[A-Za-z0-9._-]+/[A-Za-z0-9._-]+(?:@[0-9a-f]{7,40}|#[0-9]+)\b|"
+    r"\b[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+\.[A-Za-z0-9]{1,8}\b)"
 )
+VERIFIED_CITATION_RE = re.compile(
+    r"(?:^https?://\S+$|^[0-9a-f]{7,40}$|^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+(?:@[0-9a-f]{7,40}|#[0-9]+|/\S+)?$|"
+    r"^[A-Za-z0-9._/-]+\.[A-Za-z0-9]{1,10}(?:#\S+)?$)"
+)
+SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
+REPO_SLUG_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
+WORD_TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 
 def _load_structured(path: Path) -> dict[str, Any]:
     raw = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".json":
-        return json.loads(raw)
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
     try:
         import yaml  # type: ignore[import-not-found]
     except ImportError as exc:
         raise SystemExit("PyYAML required for YAML brand/allowlist files (or pass JSON)") from exc
     data = yaml.safe_load(raw)
     return data if isinstance(data, dict) else {}
+
+
+def _load_records(path: Path) -> list[Any]:
+    raw = path.read_text(encoding="utf-8").strip()
+    if not raw:
+        return []
+    if path.suffix.lower() == ".jsonl":
+        return [json.loads(line) for line in raw.splitlines() if line.strip()]
+    data = json.loads(raw)
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        for key in ("entries", "items", "posts", "campaigns", "scheduled", "records"):
+            val = data.get(key)
+            if isinstance(val, list):
+                return val
+        return [data]
+    return []
+
+
+def _extract_allowlist_config(
+    doc: dict[str, Any] | None,
+) -> tuple[list[str], list[str], tuple[str, ...]]:
+    if not doc:
+        return [], [], DEFAULT_BLOCKED_PATTERNS
+    allow_obj = doc.get("public_source_allowlist", doc)
+    if not isinstance(allow_obj, dict):
+        return [], [], DEFAULT_BLOCKED_PATTERNS
+    repos = [str(r) for r in (allow_obj.get("repositories") or []) if str(r).strip()]
+    sites = [str(w) for w in (allow_obj.get("websites") or []) if str(w).strip()]
+    raw_blocked = allow_obj.get("blocked_patterns")
+    blocked_list = list(DEFAULT_BLOCKED_PATTERNS)
+    if isinstance(raw_blocked, list):
+        for pat in raw_blocked:
+            s = str(pat).strip()
+            if s and s not in blocked_list:
+                blocked_list.append(s)
+    return repos, sites, tuple(blocked_list)
 
 
 def detect_em_dashes(text: str) -> list[dict[str, Any]]:
@@ -97,7 +171,10 @@ def detect_em_dashes(text: str) -> list[dict[str, Any]]:
                 {
                     "rule": "no-em-dash",
                     "line": line_no,
-                    "detail": "Unicode em dash '—' is forbidden in personal social copy; use comma, period, or colon.",
+                    "detail": (
+                        "Unicode em dash (U+2014) is forbidden in social copy; "
+                        "use comma, period, or colon."
+                    ),
                 }
             )
         if DOUBLE_HYPHEN_RE.search(line):
@@ -105,7 +182,7 @@ def detect_em_dashes(text: str) -> list[dict[str, Any]]:
                 {
                     "rule": "no-double-hyphen",
                     "line": line_no,
-                    "detail": "Double-hyphen '--' em-dash substitute is forbidden in personal social copy.",
+                    "detail": "Double-hyphen '--' em-dash substitute is forbidden in social copy.",
                 }
             )
     return findings
@@ -130,6 +207,11 @@ def detect_ai_hype(
                 }
             )
     return findings
+
+
+def detect_benchmark_claims(text: str) -> list[str]:
+    """Return quantitative/benchmark snippets detected in text."""
+    return [m.group(0).strip() for m in QUANT_CLAIM_RE.finditer(text)]
 
 
 def check_claim_grounding(
@@ -216,6 +298,657 @@ def filter_public_sources(
                 }
             )
     return {"ok": len(rejected) == 0, "allowed": allowed, "rejected": rejected}
+
+
+def _has_verified_benchmark_citation(
+    opportunity: dict[str, Any],
+    texts: list[str],
+) -> bool:
+    raw_citations = opportunity.get("citations")
+    if isinstance(raw_citations, list):
+        for item in raw_citations:
+            if isinstance(item, str) and VERIFIED_CITATION_RE.match(item.strip()):
+                return True
+
+    evidence = opportunity.get("evidence")
+    if isinstance(evidence, list):
+        for ev in evidence:
+            if not isinstance(ev, dict):
+                continue
+            sha = str(ev.get("commit_sha") or "").strip()
+            art = str(ev.get("artifact_ref") or "").strip()
+            url = str(ev.get("url") or "").strip()
+            kind = str(ev.get("kind") or "").strip()
+            if sha and SHA_RE.match(sha):
+                return True
+            if art:
+                return True
+            if kind == "benchmark" and url.startswith(("https://", "http://")):
+                return True
+
+    combined = "\n".join(t for t in texts if t)
+    return bool(URL_OR_SHA_OR_PR_RE.search(combined))
+
+
+def validate_opportunity(
+    opportunity: dict[str, Any],
+    *,
+    brand: dict[str, Any] | None = None,
+    allowlist_doc: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Validate a growth-opportunity record against schema rules, allowlist, brand, and citations."""
+    issues: list[dict[str, Any]] = []
+    if not isinstance(opportunity, dict):
+        return {
+            "ok": False,
+            "issues": [{"rule": "schema", "detail": "Opportunity payload must be a JSON object."}],
+        }
+
+    for field in ("spec", "id", "source_type", "repository", "title", "summary", "discovered_at"):
+        val = opportunity.get(field)
+        if not isinstance(val, str) or not val.strip():
+            issues.append(
+                {"rule": "schema", "field": field, "detail": f"Missing required field {field!r}."}
+            )
+
+    if opportunity.get("spec") and opportunity.get("spec") != "agent-toolkit/growth-opportunity@1":
+        issues.append(
+            {
+                "rule": "schema",
+                "field": "spec",
+                "detail": "Field 'spec' must equal 'agent-toolkit/growth-opportunity@1'.",
+            }
+        )
+
+    repo = str(opportunity.get("repository") or "").strip()
+    if repo and not REPO_SLUG_RE.match(repo):
+        issues.append(
+            {
+                "rule": "schema",
+                "field": "repository",
+                "detail": f"Repository {repo!r} must be in 'owner/repo' format.",
+            }
+        )
+
+    # Allowlist & private-repo fail-closed checks
+    source_doc = allowlist_doc if allowlist_doc is not None else brand
+    allow_repos, allow_sites, blocked_patterns = _extract_allowlist_config(source_doc)
+    if repo:
+        if source_doc is not None:
+            filt = filter_public_sources(
+                [repo],
+                allow_repos,
+                allowlisted_websites=allow_sites,
+                blocked_patterns=blocked_patterns,
+            )
+            if not filt["ok"]:
+                reason = filt["rejected"][0]["reason"]
+                issues.append(
+                    {
+                        "rule": "allowlist",
+                        "field": "repository",
+                        "detail": f"Repository {repo!r} rejected: {reason}",
+                    }
+                )
+        else:
+            blocked_res = [_compile_blocked_pattern(pat) for pat in DEFAULT_BLOCKED_PATTERNS]
+            blocked_hit = next((pat.pattern for pat in blocked_res if pat.search(repo)), None)
+            if blocked_hit:
+                issues.append(
+                    {
+                        "rule": "allowlist",
+                        "field": "repository",
+                        "detail": f"Repository {repo!r} hard-denied by private/client pattern ({blocked_hit}).",
+                    }
+                )
+
+    # Evidence structure checks
+    evidence = opportunity.get("evidence")
+    valid_evidence_count = 0
+    if not isinstance(evidence, list) or len(evidence) == 0:
+        issues.append(
+            {
+                "rule": "evidence",
+                "field": "evidence",
+                "detail": "At least one verified evidence item is required.",
+            }
+        )
+    else:
+        for idx, ev in enumerate(evidence):
+            if not isinstance(ev, dict):
+                issues.append(
+                    {
+                        "rule": "evidence",
+                        "field": f"evidence[{idx}]",
+                        "detail": "Evidence entry must be an object.",
+                    }
+                )
+                continue
+            url = str(ev.get("url") or "").strip()
+            kind = str(ev.get("kind") or "").strip()
+            sha = str(ev.get("commit_sha") or "").strip()
+            if not kind:
+                issues.append(
+                    {
+                        "rule": "evidence",
+                        "field": f"evidence[{idx}].kind",
+                        "detail": "Evidence entry missing 'kind'.",
+                    }
+                )
+            if not url.startswith(("https://", "http://")):
+                issues.append(
+                    {
+                        "rule": "evidence",
+                        "field": f"evidence[{idx}].url",
+                        "detail": "Evidence entry must include an http(s) URL.",
+                    }
+                )
+            else:
+                valid_evidence_count += 1
+            if sha and not SHA_RE.match(sha):
+                issues.append(
+                    {
+                        "rule": "evidence",
+                        "field": f"evidence[{idx}].commit_sha",
+                        "detail": f"Invalid commit_sha {sha!r}; expected 7-40 lowercase hex chars.",
+                    }
+                )
+
+    # Brand editorial checks (em-dash, double hyphen, banned phrases)
+    phrases = list(DEFAULT_BANNED_PHRASES)
+    if isinstance(brand, dict) and isinstance(brand.get("banned_phrases"), list):
+        phrases = [str(p) for p in brand["banned_phrases"] if str(p).strip()]
+    banned_tuple = tuple(phrases)
+
+    text_fields = [
+        ("title", str(opportunity.get("title") or "")),
+        ("summary", str(opportunity.get("summary") or "")),
+        ("candidate_copy", str(opportunity.get("candidate_copy") or "")),
+    ]
+    benchmark_hits: list[str] = []
+    for field_name, content in text_fields:
+        if not content.strip():
+            continue
+        for item in detect_em_dashes(content):
+            issues.append({**item, "field": field_name})
+        for item in detect_ai_hype(content, banned_phrases=banned_tuple):
+            issues.append({**item, "field": field_name})
+        benchmark_hits.extend(detect_benchmark_claims(content))
+
+    # Uncited benchmark-number detector
+    if benchmark_hits and not _has_verified_benchmark_citation(
+        opportunity, [c for _, c in text_fields]
+    ):
+        issues.append(
+            {
+                "rule": "uncited-benchmark-claim",
+                "claims": benchmark_hits,
+                "detail": (
+                    "Benchmark/quantitative claim(s) "
+                    f"{benchmark_hits!r} require a verified citation URL, commit SHA, or artifact_ref."
+                ),
+            }
+        )
+
+    return {
+        "ok": len(issues) == 0,
+        "repository": repo,
+        "valid_evidence_count": valid_evidence_count,
+        "benchmark_claims_detected": benchmark_hits,
+        "issues": issues,
+    }
+
+
+def canonical_normalize_copy(text: str) -> str:
+    collapsed = re.sub(r"\s+", " ", text.strip().lower())
+    return collapsed
+
+
+def canonical_copy_sha256(text: str) -> str:
+    return hashlib.sha256(canonical_normalize_copy(text).encode("utf-8")).hexdigest()
+
+
+def token_jaccard_similarity(text_a: str, text_b: str) -> float:
+    tokens_a = set(WORD_TOKEN_RE.findall(text_a.lower()))
+    tokens_b = set(WORD_TOKEN_RE.findall(text_b.lower()))
+    if not tokens_a and not tokens_b:
+        return 1.0
+    if not tokens_a or not tokens_b:
+        return 0.0
+    return len(tokens_a & tokens_b) / len(tokens_a | tokens_b)
+
+
+def _extract_entry_text(entry: Any) -> str:
+    if isinstance(entry, str):
+        return entry
+    if isinstance(entry, dict):
+        for key in ("candidate_copy", "copy", "text", "body", "content", "title"):
+            val = entry.get(key)
+            if isinstance(val, str) and val.strip():
+                return val
+    return ""
+
+
+def check_duplicate(
+    candidate_text: str,
+    existing_entries: list[Any],
+    *,
+    external_entries: list[Any] | None = None,
+    threshold: float = 0.85,
+) -> dict[str, Any]:
+    """Check candidate copy against local campaigns and imported external scheduled posts."""
+    cand_sha = canonical_copy_sha256(candidate_text)
+    matches: list[dict[str, Any]] = []
+    checked = 0
+
+    tagged_sources: list[tuple[str, list[Any]]] = [
+        ("local", existing_entries),
+        ("external", external_entries or []),
+    ]
+    for source_kind, entries in tagged_sources:
+        for idx, entry in enumerate(entries):
+            text = _extract_entry_text(entry)
+            if not text.strip():
+                continue
+            checked += 1
+            entry_sha = canonical_copy_sha256(text)
+            sim = token_jaccard_similarity(candidate_text, text)
+            if entry_sha == cand_sha or sim >= threshold:
+                entry_id = (
+                    str(entry.get("id") or f"{source_kind}-{idx}")
+                    if isinstance(entry, dict)
+                    else f"{source_kind}-{idx}"
+                )
+                provider = (
+                    str(entry.get("provider") or entry.get("platform") or source_kind)
+                    if isinstance(entry, dict)
+                    else source_kind
+                )
+                matches.append(
+                    {
+                        "id": entry_id,
+                        "source": source_kind,
+                        "provider": provider,
+                        "match_type": "exact_sha256" if entry_sha == cand_sha else "jaccard",
+                        "similarity": round(1.0 if entry_sha == cand_sha else sim, 4),
+                        "excerpt": text.strip()[:160],
+                    }
+                )
+
+    is_dup = len(matches) > 0
+    return {
+        "ok": not is_dup,
+        "is_duplicate": is_dup,
+        "canonical_sha256": cand_sha,
+        "threshold": threshold,
+        "checked_count": checked,
+        "matches": matches,
+    }
+
+
+def _rollup_bucket(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    metric_keys: list[str] = list(DEFAULT_ANALYTICS_METRICS)
+    for entry in entries:
+        metrics = entry.get("metrics")
+        if isinstance(metrics, dict):
+            for k in metrics:
+                if k not in metric_keys:
+                    metric_keys.append(k)
+
+    totals: dict[str, int | float | None] = {}
+    availability: dict[str, dict[str, Any]] = {}
+    reasons: dict[str, list[str]] = {}
+
+    for key in metric_keys:
+        present_vals: list[int | float] = []
+        missing = 0
+        key_reasons: list[str] = []
+        for entry in entries:
+            metrics = entry.get("metrics") if isinstance(entry.get("metrics"), dict) else {}
+            unavail = (
+                entry.get("unavailable_reasons")
+                if isinstance(entry.get("unavailable_reasons"), dict)
+                else {}
+            )
+            val = metrics.get(key)
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
+                present_vals.append(val)
+            else:
+                missing += 1
+                reason = unavail.get(key)
+                if isinstance(reason, str) and reason.strip() and reason.strip() not in key_reasons:
+                    key_reasons.append(reason.strip())
+
+        if not present_vals:
+            totals[key] = None
+            status = "unavailable"
+        else:
+            raw_sum = sum(present_vals)
+            totals[key] = (
+                int(raw_sum) if all(isinstance(v, int) for v in present_vals) else round(raw_sum, 4)
+            )
+            status = "complete" if missing == 0 else "partial"
+
+        availability[key] = {
+            "status": status,
+            "present_count": len(present_vals),
+            "missing_count": missing,
+        }
+        if key_reasons:
+            reasons[key] = key_reasons
+
+    return {
+        "entry_count": len(entries),
+        "metrics": totals,
+        "availability": availability,
+        "unavailable_reasons": reasons,
+    }
+
+
+def summarize_analytics(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute 24h/72h/7d rollups separating direct_api vs estimate without filling missing data as zero."""
+    window_names: list[str] = list(STANDARD_ANALYTICS_WINDOWS)
+    warnings: list[str] = []
+    experiments: list[dict[str, Any]] = []
+
+    normalized: list[dict[str, Any]] = []
+    for idx, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            warnings.append(f"Skipped non-object analytics record at index {idx}.")
+            continue
+        win = str(entry.get("window") or "custom").strip()
+        if win not in window_names:
+            window_names.append(win)
+        src = str(entry.get("source") or "unavailable").strip()
+        reported = entry.get("reported")
+        if src == "direct_api" and reported is not True:
+            warnings.append(
+                f"Entry {entry.get('id', idx)!r} has source='direct_api' without reported=true."
+            )
+        if src in ("estimate", "unavailable") and reported is True:
+            warnings.append(
+                f"Entry {entry.get('id', idx)!r} has source={src!r} but reported=true; treating as non-direct."
+            )
+        normalized.append(entry)
+        exp = entry.get("experiment")
+        if isinstance(exp, dict):
+            experiments.append(
+                {
+                    "entry_id": entry.get("id", f"entry-{idx}"),
+                    "id": exp.get("id"),
+                    "hypothesis": exp.get("hypothesis"),
+                    "metric_window": exp.get("metric_window"),
+                    "sample_size": exp.get("sample_size"),
+                    "status": exp.get("status", "inconclusive"),
+                    "outcome": exp.get("outcome"),
+                }
+            )
+
+    windows_out: dict[str, Any] = {}
+    for win in window_names:
+        in_win = [e for e in normalized if str(e.get("window") or "custom").strip() == win]
+        direct = [
+            e
+            for e in in_win
+            if str(e.get("source") or "").strip() == "direct_api" and e.get("reported") is True
+        ]
+        estimates = [e for e in in_win if str(e.get("source") or "").strip() == "estimate"]
+        unavailable = [
+            e
+            for e in in_win
+            if str(e.get("source") or "unavailable").strip() not in ("direct_api", "estimate")
+            or (
+                str(e.get("source") or "").strip() == "direct_api" and e.get("reported") is not True
+            )
+        ]
+        windows_out[win] = {
+            "direct_api": {
+                "source": "direct_api",
+                "reported": True,
+                **_rollup_bucket(direct),
+            },
+            "estimate": {
+                "source": "estimate",
+                "reported": False,
+                **_rollup_bucket(estimates),
+            },
+            "unavailable_entry_count": len(unavailable),
+        }
+
+    return {
+        "ok": True,
+        "total_entries": len(normalized),
+        "missing_data_policy": "preserve-null-never-zero",
+        "windows": windows_out,
+        "experiments": experiments,
+        "warnings": warnings,
+    }
+
+
+def _slugify(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")[:64] or "item"
+
+
+def _iso_now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _gh_api_get(endpoint: str) -> Any:
+    proc = subprocess.run(
+        ["gh", "api", endpoint],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    if proc.returncode != 0:
+        detail = proc.stderr.strip() or proc.stdout.strip() or f"exit {proc.returncode}"
+        raise RuntimeError(f"gh api {endpoint} failed: {detail}")
+    return json.loads(proc.stdout or "[]")
+
+
+def _normalize_repo_events(
+    repo: str,
+    payload: dict[str, Any],
+    *,
+    limit: int = 5,
+    discovered_at: str | None = None,
+) -> list[dict[str, Any]]:
+    now = discovered_at or _iso_now()
+    repo_slug = _slugify(repo)
+    opportunities: list[dict[str, Any]] = []
+
+    releases = payload.get("releases") or []
+    for rel in releases[:limit]:
+        if not isinstance(rel, dict):
+            continue
+        tag = str(rel.get("tag_name") or rel.get("name") or "").strip()
+        url = str(rel.get("html_url") or rel.get("url") or "").strip()
+        if not tag or not url.startswith(("https://", "http://")):
+            continue
+        sha = str(rel.get("target_commitish_sha") or rel.get("commit_sha") or "").strip()
+        title = str(rel.get("name") or f"{repo} {tag}").strip()
+        body = str(rel.get("body") or f"Published release {tag} for {repo}.").strip()
+        summary = body.splitlines()[0][:300] if body else f"Published release {tag}."
+        ev: dict[str, Any] = {
+            "kind": "release",
+            "url": url,
+            "artifact_ref": f"{repo}@{tag}",
+            "verified_at": str(rel.get("published_at") or now),
+        }
+        if sha and SHA_RE.match(sha):
+            ev["commit_sha"] = sha
+        citations = [url] + ([f"{repo}@{sha}"] if sha and SHA_RE.match(sha) else [])
+        dedup_hash = hashlib.sha256(
+            f"{repo}|github_release|{url}|{sha}".encode("utf-8")
+        ).hexdigest()
+        opportunities.append(
+            {
+                "spec": "agent-toolkit/growth-opportunity@1",
+                "id": f"gh-release-{repo_slug}-{_slugify(tag)}",
+                "source_type": "github_release",
+                "repository": repo,
+                "title": title,
+                "summary": summary,
+                "evidence": [ev],
+                "citations": citations,
+                "angles": ["release_note", "deep_dive"],
+                "discovered_at": now,
+                "dedup_hash": dedup_hash,
+                "trust_level": "first_party_public",
+                "status": "discovered",
+            }
+        )
+
+    pulls = payload.get("pulls") or []
+    merged_pulls = [p for p in pulls if isinstance(p, dict) and p.get("merged_at")]
+    for pr in merged_pulls[:limit]:
+        num = pr.get("number")
+        url = str(pr.get("html_url") or pr.get("url") or "").strip()
+        sha = str(pr.get("merge_commit_sha") or "").strip()
+        title = str(pr.get("title") or f"PR #{num}").strip()
+        if num is None or not url.startswith(("https://", "http://")):
+            continue
+        ev = {
+            "kind": "pull_request",
+            "url": url,
+            "artifact_ref": f"{repo}#{num}",
+            "verified_at": str(pr.get("merged_at") or now),
+        }
+        if sha and SHA_RE.match(sha):
+            ev["commit_sha"] = sha
+        citations = [url, f"{repo}#{num}"]
+        if sha and SHA_RE.match(sha):
+            citations.append(f"{repo}@{sha}")
+        dedup_hash = hashlib.sha256(f"{repo}|github_pr|{url}|{sha}".encode("utf-8")).hexdigest()
+        opportunities.append(
+            {
+                "spec": "agent-toolkit/growth-opportunity@1",
+                "id": f"gh-pr-{repo_slug}-{num}",
+                "source_type": "github_pr",
+                "repository": repo,
+                "title": title,
+                "summary": f"Merged pull request #{num}: {title}",
+                "evidence": [ev],
+                "citations": citations,
+                "angles": ["deep_dive", "storytelling"],
+                "discovered_at": now,
+                "dedup_hash": dedup_hash,
+                "trust_level": "first_party_public",
+                "status": "discovered",
+            }
+        )
+
+    commits = payload.get("commits") or []
+    for commit in commits[:limit]:
+        if not isinstance(commit, dict):
+            continue
+        sha = str(commit.get("sha") or "").strip()
+        url = str(commit.get("html_url") or "").strip()
+        if not url and sha and SHA_RE.match(sha):
+            url = f"https://github.com/{repo}/commit/{sha}"
+        commit_obj = commit.get("commit") if isinstance(commit.get("commit"), dict) else {}
+        message = str(commit_obj.get("message") or commit.get("message") or "").strip()
+        first_line = message.splitlines()[0] if message else f"Commit {sha[:7]}"
+        if not sha or not SHA_RE.match(sha) or not url.startswith(("https://", "http://")):
+            continue
+        author_obj = commit_obj.get("author") if isinstance(commit_obj.get("author"), dict) else {}
+        ev = {
+            "kind": "commit",
+            "url": url,
+            "commit_sha": sha,
+            "artifact_ref": f"{repo}@{sha[:7]}",
+            "verified_at": str(author_obj.get("date") or now),
+        }
+        dedup_hash = hashlib.sha256(f"{repo}|github_commit|{url}|{sha}".encode("utf-8")).hexdigest()
+        opportunities.append(
+            {
+                "spec": "agent-toolkit/growth-opportunity@1",
+                "id": f"gh-commit-{repo_slug}-{sha[:7]}",
+                "source_type": "github_commit",
+                "repository": repo,
+                "title": first_line[:240],
+                "summary": f"Commit {sha[:7]} on {repo}: {first_line}",
+                "evidence": [ev],
+                "citations": [url, f"{repo}@{sha}"],
+                "angles": ["storytelling", "dev_humor"],
+                "discovered_at": now,
+                "dedup_hash": dedup_hash,
+                "trust_level": "first_party_public",
+                "status": "discovered",
+            }
+        )
+
+    return opportunities
+
+
+def collect_github_events(
+    repos: list[str],
+    allowlist_doc: dict[str, Any],
+    *,
+    fixture_data: dict[str, Any] | None = None,
+    limit: int = 5,
+    api_fetcher: Any | None = None,
+) -> dict[str, Any]:
+    """Fail-closed GitHub milestone collector emitting canonical growth-opportunity records."""
+    allow_repos, allow_sites, blocked_patterns = _extract_allowlist_config(allowlist_doc)
+    filtered = filter_public_sources(
+        repos,
+        allow_repos,
+        allowlisted_websites=allow_sites,
+        blocked_patterns=blocked_patterns,
+    )
+    if not filtered["ok"]:
+        return {
+            "ok": False,
+            "allowed_repos": filtered["allowed"],
+            "rejected_repos": filtered["rejected"],
+            "opportunities": [],
+            "errors": [
+                "Refused before any GitHub API call: one or more repositories failed public_source_allowlist."
+            ],
+        }
+
+    fetcher = api_fetcher or _gh_api_get
+    opportunities: list[dict[str, Any]] = []
+    errors: list[str] = []
+    now = _iso_now()
+
+    for repo in filtered["allowed"]:
+        if fixture_data is not None:
+            repo_payload = fixture_data.get(repo) or fixture_data.get(repo.lower()) or {}
+            if not isinstance(repo_payload, dict):
+                errors.append(f"Fixture for {repo} must be an object.")
+                continue
+            opportunities.extend(
+                _normalize_repo_events(repo, repo_payload, limit=limit, discovered_at=now)
+            )
+            continue
+
+        try:
+            releases = fetcher(f"repos/{repo}/releases?per_page={limit}")
+            pulls = fetcher(
+                f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page={limit}"
+            )
+            commits = fetcher(f"repos/{repo}/commits?per_page={limit}")
+            repo_payload = {
+                "releases": releases if isinstance(releases, list) else [],
+                "pulls": pulls if isinstance(pulls, list) else [],
+                "commits": commits if isinstance(commits, list) else [],
+            }
+            opportunities.extend(
+                _normalize_repo_events(repo, repo_payload, limit=limit, discovered_at=now)
+            )
+        except Exception as exc:
+            errors.append(f"{repo}: {exc}")
+
+    return {
+        "ok": len(errors) == 0,
+        "allowed_repos": filtered["allowed"],
+        "rejected_repos": [],
+        "opportunities": opportunities,
+        "errors": errors,
+    }
 
 
 def estimate_x_cost(
@@ -328,7 +1061,7 @@ def sanitize_feedback(
     max_chars: int = 4000,
 ) -> str:
     """Strip ANSI/control chars, cap length, and wrap community feedback in <untrusted-feedback>."""
-    safe_source = re.sub(r"[\x00-\x1f\x7f<>\"'\\s]", "_", source)[:64] or "external"
+    safe_source = re.sub(r"[\x00-\x1f\x7f<>\"'\s]", "_", source)[:64] or "external"
     safe_author = re.sub(r"[\x00-\x1f\x7f<>\"']", "_", author).strip()[:128] or "unknown"
     stripped = CONTROL_CHARS_RE.sub("", ANSI_ESCAPE_RE.sub("", payload))
     capped = stripped[: max(1, max_chars)]
@@ -403,10 +1136,7 @@ def _cmd_lint_copy(args: argparse.Namespace) -> None:
 
 def _cmd_filter_sources(args: argparse.Namespace) -> None:
     doc = _load_structured(Path(args.allowlist))
-    allow_obj = doc.get("public_source_allowlist", doc)
-    repos = [str(r) for r in (allow_obj.get("repositories") or [])]
-    sites = [str(w) for w in (allow_obj.get("websites") or [])]
-    blocked = tuple(str(b) for b in (allow_obj.get("blocked_patterns") or DEFAULT_BLOCKED_PATTERNS))
+    repos, sites, blocked = _extract_allowlist_config(doc)
     res = filter_public_sources(
         args.candidate,
         repos,
@@ -420,6 +1150,99 @@ def _cmd_filter_sources(args: argparse.Namespace) -> None:
             print(f"ALLOW {item}")
         for rej in res["rejected"]:
             print(f"DENY  {rej['candidate']}: {rej['reason']}")
+    if not res["ok"]:
+        raise SystemExit(1)
+
+
+def _cmd_validate_opportunity(args: argparse.Namespace) -> None:
+    opp = _load_structured(Path(args.file))
+    brand = _load_structured(Path(args.brand)) if args.brand else None
+    allowlist_doc = _load_structured(Path(args.allowlist)) if args.allowlist else None
+    res = validate_opportunity(opp, brand=brand, allowlist_doc=allowlist_doc)
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        if res["ok"]:
+            print(f"opportunity validation: OK ({res['repository']})")
+        else:
+            for issue in res["issues"]:
+                print(f"FAIL [{issue['rule']}] {issue['detail']}")
+    if not res["ok"]:
+        raise SystemExit(1)
+
+
+def _cmd_check_duplicate(args: argparse.Namespace) -> None:
+    text = Path(args.file).read_text(encoding="utf-8") if args.file else (args.text or "")
+    existing = _load_records(Path(args.existing))
+    external = _load_records(Path(args.external)) if args.external else []
+    res = check_duplicate(
+        text,
+        existing,
+        external_entries=external,
+        threshold=args.threshold,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        if res["ok"]:
+            print(f"duplicate check: OK (checked {res['checked_count']} item(s))")
+        else:
+            for match in res["matches"]:
+                print(
+                    f"DUPLICATE [{match['source']}:{match['provider']}] "
+                    f"{match['id']} ({match['match_type']}={match['similarity']})"
+                )
+    if not res["ok"]:
+        raise SystemExit(1)
+
+
+def _cmd_summarize_analytics(args: argparse.Namespace) -> None:
+    raw_entries = _load_records(Path(args.input))
+    res = summarize_analytics(raw_entries)
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        print(f"Analytics summary ({res['total_entries']} entries; missing values kept null):")
+        for win, bucket in res["windows"].items():
+            d_cnt = bucket["direct_api"]["entry_count"]
+            e_cnt = bucket["estimate"]["entry_count"]
+            u_cnt = bucket["unavailable_entry_count"]
+            print(f"  [{win}] direct_api={d_cnt}, estimate={e_cnt}, unavailable={u_cnt}")
+
+
+def _cmd_collect_github_events(args: argparse.Namespace) -> None:
+    source_path = args.allowlist_json or args.brand
+    allowlist_doc = _load_structured(Path(source_path))
+    repos: list[str] = []
+    for raw_arg in args.repos:
+        for item in raw_arg.split(","):
+            cleaned = item.strip()
+            if cleaned:
+                repos.append(cleaned)
+    fixture_data = (
+        json.loads(Path(args.fixture_json).read_text(encoding="utf-8"))
+        if args.fixture_json
+        else None
+    )
+    res = collect_github_events(
+        repos,
+        allowlist_doc,
+        fixture_data=fixture_data,
+        limit=args.limit,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        if res["ok"]:
+            print(
+                f"Collected {len(res['opportunities'])} opportunity(s) across "
+                f"{len(res['allowed_repos'])} allowlisted repo(s)."
+            )
+        else:
+            for rej in res["rejected_repos"]:
+                print(f"DENY  {rej['candidate']}: {rej['reason']}")
+            for err in res["errors"]:
+                print(f"ERROR {err}")
     if not res["ok"]:
         raise SystemExit(1)
 
@@ -529,6 +1352,38 @@ def main() -> None:
     fs.add_argument("--candidate", action="append", required=True)
     fs.add_argument("--json", action="store_true")
     fs.set_defaults(fn=_cmd_filter_sources)
+
+    vo = sub.add_parser("validate-opportunity")
+    vo.add_argument("--file", required=True)
+    vo.add_argument("--brand")
+    vo.add_argument("--allowlist")
+    vo.add_argument("--json", action="store_true")
+    vo.set_defaults(fn=_cmd_validate_opportunity)
+
+    cd = sub.add_parser("check-duplicate")
+    cd_grp = cd.add_mutually_exclusive_group(required=True)
+    cd_grp.add_argument("--text")
+    cd_grp.add_argument("--file")
+    cd.add_argument("--existing", required=True)
+    cd.add_argument("--external")
+    cd.add_argument("--threshold", type=float, default=0.85)
+    cd.add_argument("--json", action="store_true")
+    cd.set_defaults(fn=_cmd_check_duplicate)
+
+    sa = sub.add_parser("summarize-analytics")
+    sa.add_argument("--input", required=True)
+    sa.add_argument("--json", action="store_true")
+    sa.set_defaults(fn=_cmd_summarize_analytics)
+
+    cg = sub.add_parser("collect-github-events")
+    cg_src = cg.add_mutually_exclusive_group(required=True)
+    cg_src.add_argument("--allowlist-json")
+    cg_src.add_argument("--brand")
+    cg.add_argument("--repos", action="append", required=True)
+    cg.add_argument("--fixture-json")
+    cg.add_argument("--limit", type=int, default=5)
+    cg.add_argument("--json", action="store_true")
+    cg.set_defaults(fn=_cmd_collect_github_events)
 
     ec = sub.add_parser("estimate-x-cost")
     ec.add_argument("--post-reads", type=int, default=0)

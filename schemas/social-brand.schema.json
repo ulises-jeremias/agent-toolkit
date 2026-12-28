@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-toolkit/social-brand@1",
+  "title": "Agent Toolkit Social Brand Profile",
+  "description": "Portable brand voice, locale, editorial guardrails, public-source allowlist, and local feedback learning profile for Social Studio.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "id",
+    "name",
+    "default_locale",
+    "locales",
+    "voice",
+    "public_source_allowlist"
+  ],
+  "properties": {
+    "spec": {
+      "const": "agent-toolkit/social-brand@1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "default_locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+    },
+    "locales": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "audience"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+          },
+          "audience": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "register": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tone", "forbid_em_dashes", "forbid_double_hyphens"],
+      "properties": {
+        "tone": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "forbid_em_dashes": { "type": "boolean" },
+        "forbid_double_hyphens": { "type": "boolean" },
+        "forbid_ai_hype": { "type": "boolean", "default": true },
+        "lowercase_casual_allowed": { "type": "boolean", "default": false },
+        "style_rules": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "humor_guardrails": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "banned_phrases": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "claim_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "require_artifact_citation": { "type": "boolean", "default": true },
+        "forbid_uncited_benchmarks": { "type": "boolean", "default": true },
+        "allow_inferred_metrics": { "type": "boolean", "default": false }
+      }
+    },
+    "public_source_allowlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repositories"],
+      "properties": {
+        "repositories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+          },
+          "uniqueItems": true
+        },
+        "websites": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "uniqueItems": true
+        },
+        "blocked_patterns": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["platform", "account_ref", "mode"],
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": ["x", "linkedin", "youtube", "github-discussions", "bluesky", "mastodon", "buffer", "reddit", "discord", "instagram"]
+          },
+          "account_ref": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "mode": {
+            "type": "string",
+            "enum": ["draft-only", "shadow", "review-gated", "disabled"]
+          },
+          "verified": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "feedback_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["timestamp", "action", "reason"],
+        "properties": {
+          "timestamp": { "type": "string", "format": "date-time" },
+          "action": {
+            "type": "string",
+            "enum": ["accepted", "edited", "rejected"]
+          },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "original_excerpt": { "type": "string", "maxLength": 1000 },
+          "revised_excerpt": { "type": "string", "maxLength": 1000 },
+          "rule_delta": { "type": "string", "maxLength": 512 }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
+    "buffer": { "type": "streamable-http", "url": "https://mcp.buffer.com/mcp", "headers": {"Authorization": "Bearer ${BUFFER_API_TOKEN}"} },
     "x": { "type": "stdio", "command": "xurl", "args": ["mcp", "https://api.x.com/mcp"], "env": {"CLIENT_ID": "${CLIENT_ID}", "CLIENT_SECRET": "${CLIENT_SECRET}"}, "cwd": "${PLUGIN_ROOT}" }
   }
 }

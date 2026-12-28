@@ -143,10 +143,14 @@
       "unslop"
     ],
     "social": [
+      "buffer-linkedin-publishing",
       "campaign-ops",
+      "dev-humor-storytelling",
       "editorial-brand",
+      "github-intelligence",
       "growth-analytics",
       "social-studio",
+      "trend-competitor-intel",
       "x-integration",
       "youtube-publishing"
     ],
@@ -727,13 +731,28 @@
       "domain": "quality"
     },
     {
+      "id": "social/buffer-linkedin-publishing",
+      "name": "buffer-linkedin-publishing",
+      "domain": "social"
+    },
+    {
       "id": "social/campaign-ops",
       "name": "campaign-ops",
       "domain": "social"
     },
     {
+      "id": "social/dev-humor-storytelling",
+      "name": "dev-humor-storytelling",
+      "domain": "social"
+    },
+    {
       "id": "social/editorial-brand",
       "name": "editorial-brand",
+      "domain": "social"
+    },
+    {
+      "id": "social/github-intelligence",
+      "name": "github-intelligence",
       "domain": "social"
     },
     {
@@ -744,6 +763,11 @@
     {
       "id": "social/social-studio",
       "name": "social-studio",
+      "domain": "social"
+    },
+    {
+      "id": "social/trend-competitor-intel",
+      "name": "trend-competitor-intel",
       "domain": "social"
     },
     {

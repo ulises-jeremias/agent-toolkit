@@ -130,6 +130,10 @@ Full stable skill catalog coverage for consumers who want everything (#50)
 - **editorial-brand**: social/editorial-brand
 - **campaign-ops**: social/campaign-ops
 - **growth-analytics**: social/growth-analytics
+- **github-intelligence**: social/github-intelligence
+- **trend-competitor-intel**: social/trend-competitor-intel
+- **dev-humor-storytelling**: social/dev-humor-storytelling
+- **buffer-linkedin-publishing**: social/buffer-linkedin-publishing
 
 ## Available agents
 
@@ -153,6 +157,7 @@ Full stable skill catalog coverage for consumers who want everything (#50)
 - **tdd-guide**: tdd-guide
 - **creative-director**: creative-director
 - **community-manager**: community-manager
+- **oss-growth-researcher**: oss-growth-researcher
 - **video-editor**: video-editor
 - **motion-designer**: motion-designer
 - **audio-engineer**: audio-engineer

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-toolkit/intent@1",
+  "title": "Agent Toolkit Persistent Intent Stack",
+  "description": "Long-lived strategic intent, content pillars, audience boundaries, cadence limits, and approval rules for project-aware Social Studio campaigns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "id",
+    "project_id",
+    "brand_id",
+    "goal",
+    "pillars",
+    "approval_policy"
+  ],
+  "properties": {
+    "spec": {
+      "const": "agent-toolkit/intent@1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "brand_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "audiences": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "pillars": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "target_share_pct": { "type": "number", "minimum": 0, "maximum": 100 }
+        }
+      }
+    },
+    "non_goals": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "cadence_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_posts_per_day": { "type": "integer", "minimum": 0, "maximum": 50 },
+        "max_posts_per_week": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "duplicate_window_days": { "type": "integer", "minimum": 1, "maximum": 365 }
+      }
+    },
+    "active_window": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "starts_at": { "type": "string", "format": "date-time" },
+        "ends_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "approval_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review_inbox_required", "auto_reply_enabled"],
+      "properties": {
+        "review_inbox_required": { "type": "boolean" },
+        "auto_reply_enabled": { "type": "boolean", "const": false },
+        "require_revision_hash": { "type": "boolean", "default": true }
+      }
+    },
+    "pause_controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "global_paused": { "type": "boolean", "default": false },
+        "paused_accounts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}
