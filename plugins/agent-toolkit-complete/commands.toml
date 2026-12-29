@@ -17,6 +17,15 @@ Follow the `dev-companion` skill instructions for {{args}}.
 """
 
 [[commands]]
+name = "meditate"
+description = "core/meditate"
+prompt = """
+Follow the `meditate` skill instructions for {{args}}.
+
+@{skills/meditate/SKILL.md}
+"""
+
+[[commands]]
 name = "onboarding"
 description = "core/onboarding"
 prompt = """
@@ -41,6 +50,15 @@ prompt = """
 Follow the `pr-fallback` skill instructions for {{args}}.
 
 @{skills/pr-fallback/SKILL.md}
+"""
+
+[[commands]]
+name = "reflect"
+description = "core/reflect"
+prompt = """
+Follow the `reflect` skill instructions for {{args}}.
+
+@{skills/reflect/SKILL.md}
 """
 
 [[commands]]

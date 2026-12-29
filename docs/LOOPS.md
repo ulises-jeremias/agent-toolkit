@@ -2,23 +2,32 @@
 
 Loops are recurring agentic workflows. They run on a cadence, observe or act on repositories, and stop when their goal is met, their budget is exhausted, or a human escalation is required. Every loop ships with explicit safety gates so there are no surprise mutations.
 
+## Architecture and Ownership Boundary
+
+Agent Toolkit is a pure portable capability library and stateless multi-tool CLI (see [Architecture](ARCHITECTURE.md)). Loop ownership splits cleanly across two layers:
+
+- **Agent Toolkit** owns the portable loop templates (`loops/<name>/loop.yaml`), schemas (`schemas/loop.schema.json`, `schemas/workflow.schema.json`), catalog (`catalogs/loop-catalog.yaml`), and structural validation (`./scripts/validate-loops.vsh`).
+- **Veasel** ([veasel-labs/veasel](https://github.com/veasel-labs/veasel)) owns local runtime execution, persistent workspaces and SQLite state, scheduled automations, approval gates, and evaluation scoring (`veasel eval score`). Scheduled remote runs can also execute loop templates in GitHub Actions (see `examples/remote-loops/`).
+
+The former in-process V loop runner modules and `agent-toolkit loop` CLI subcommand were retired when Agent Toolkit was trimmed to a stateless capability CLI (see [LOOP_RUNNER_DESIGN.md](LOOP_RUNNER_DESIGN.md)).
+
 ---
 
 ## What Is a Loop?
 
-A loop is a directory under `loops/<name>/` containing at minimum a `loop.yaml` file. The loop runner reads this file and executes the `request` prompt on the declared cadence.
+A loop is a directory under `loops/<name>/` containing at minimum a `loop.yaml` file. An automation runtime (such as Veasel or a scheduled CI workflow) reads this contract and executes the `request` prompt on the declared cadence.
 
 ```
 loops/
 └── oss-pr-monitor/
     ├── loop.yaml     # Required: loop definition (or WORKFLOW.md for repo-owned contract)
-    ├── STATE.md      # Runtime: checkpoint state (written by loop runner)
+    ├── STATE.md      # Runtime: checkpoint state (written by the runtime)
     └── report.md     # Runtime: output report (written by the AI)
 ```
 
 ### Repo-Owned `WORKFLOW.md` Contract (Symphony Pattern)
 
-In addition to `loops/<name>/loop.yaml`, `agent-toolkit loop` supports a self-contained `WORKFLOW.md` contract (`schemas/workflow.schema.json`, `modules/agent_toolkit_core/workflow.v`) at the repository root (`agent-toolkit loop run workflow` or `--workflow path/to/WORKFLOW.md`) or inside `loops/<name>/WORKFLOW.md`:
+In addition to `loops/<name>/loop.yaml`, Agent Toolkit defines a self-contained `WORKFLOW.md` schema contract (`schemas/workflow.schema.json`) that can live at a repository root (`WORKFLOW.md`) or inside `loops/<name>/WORKFLOW.md` for Veasel automations and compatible runners:
 
 ```markdown
 ---
@@ -69,7 +78,7 @@ deny:               # Explicit list of forbidden actions
   - approve
   - force-push
 
-# Optional. Default ON: hard gate prepends AI disclosure to comments/reviews.
+# Optional. Default ON: mutation-gate runtimes prepend AI disclosure to comments/reviews.
 # attribution: false
 # attribution:
 #   enabled: true
@@ -88,15 +97,15 @@ budget:
 verifier: null      # Optional: name of agent to verify output
 
 request: |
-  The prompt template executed by the loop runner.
+  The prompt template executed by the automation runtime.
   This is the full instruction set for the AI.
 ```
 
 ---
 
-## Comment attribution (default ON)
+## Comment Attribution Contract (Default ON)
 
-When a loop posts a GitHub comment or review body via `gh`, the V runner's in-process mutation gate prepends a disclosure if it is missing:
+When a loop posts a GitHub comment or review body via `gh`, compliant runtimes enforcing the mutation gate prepend a disclosure if it is missing:
 
 ```markdown
 > 🤖 AI-assisted message posted as `@your-login` by [agent-toolkit](https://github.com/ulises-jeremias/agent-toolkit) (`loop-name`).
@@ -123,31 +132,33 @@ Supported injection surfaces (v1): `--body` / `-b`, `--body-file`, and `-f`/`-F 
 
 Tiers describe the **mutation/risk** level of a loop's actions (not schedule cadence). Cadence is independent of tier. The tier determines what a loop is allowed to do and how much human oversight is required.
 
-### L1 — Observe and Report
+### L1: Observe and Report
 
 L1 loops are read-only or proposal-only. They gather information, analyze it, and write a report. They never mutate repository state. They are safe to run frequently and are the recommended starting point when evaluating a new loop.
 
-Typical L1 actions: read issues, read PRs, read CI status, write report.md, propose labels (without applying them).
+Typical L1 actions: read issues, read PRs, read CI status, write `report.md`, propose labels (without applying them).
 
-Token budgets: 20,000 – 150,000 per run.
+Token budgets: 20,000 to 150,000 per run.
 
-### L2 — Controlled Mutations
+### L2: Controlled Mutations
 
-L2 loops can make changes, but only within a tightly scoped allowlist. Common L2 actions include applying labels and posting comments — the in-process gate denies merge, close, approve, push, commit, force-push, and delete at L2. Every loop also has an explicit deny list for high-risk actions.
+L2 loops can make changes, but only within a tightly scoped allowlist. Common L2 actions include applying labels and posting comments; the mutation gate denies merge, close, approve, push, commit, force-push, and delete at L2. Every loop also has an explicit deny list for high-risk actions.
 
 L2 loops typically require human review of their report before the next run. They are suitable for daily automation once the L1 equivalent has been running reliably.
 
-Token budgets: 50,000 – 300,000 per run.
+Token budgets: 50,000 to 300,000 per run.
 
-### L3 — High-Autonomy (merge/close allowlisted)
+### L3: High-Autonomy (merge/close allowlisted)
 
-L3 is required when a loop's allowlist includes **merge** or **close** — for example `oss-pr-monitor`, which auto-merges Dependabot PRs with passing CI. Beyond that gate difference, L3 follows the same allowlist/deny discipline as L2. Promote a loop to L3 only after stable L2 (or L1) runs and explicit operator approval.
+L3 is required when a loop's allowlist includes **merge** or **close**, for example `oss-pr-monitor`, which auto-merges Dependabot PRs with passing CI. Beyond that gate difference, L3 follows the same allowlist/deny discipline as L2. Promote a loop to L3 only after stable L2 (or L1) runs and explicit operator approval.
 
 In practice, most teams run all loops at L1 or L2. Reserve L3 for proven, tightly scoped automation.
 
 ---
 
-## All 10 Loop Templates
+## Loop Templates
+
+The catalog (`catalogs/loop-catalog.yaml`) ships 11 portable loop templates under `loops/`.
 
 ### changelog-drafter
 
@@ -175,7 +186,7 @@ Allowlist: comment, create_draft_pr. Deny: merge, approve, close, force-push, de
 
 **Tier:** L1 | **Cadence:** daily | **Max tokens:** 30,000 | **[README](../loops/daily-triage/README.md)**
 
-Reviews all open issues created in the last 24 hours. Proposes labels and priority scores. Does not apply anything — writes a report only. The lowest-cost loop for staying on top of a single repo.
+Reviews all open issues created in the last 24 hours. Proposes labels and priority scores. Does not apply anything; writes a report only. The lowest-cost loop for staying on top of a single repo.
 
 Allowlist: none (report-only). Deny: merge, close, label, comment, push.
 
@@ -213,13 +224,23 @@ See the [OSS Maintenance Patterns](#oss-maintenance-patterns) section below for 
 
 ---
 
+### oss-growth-radar
+
+**Tier:** L1 | **Cadence:** daily | **Max tokens:** 80,000 | **[loop.yaml](../loops/oss-growth-radar/loop.yaml)**
+
+Scans allowlisted public GitHub repositories for publishable OSS milestones (releases, merged PRs, benchmarks) and stages Review Inbox drafts without publishing automatically.
+
+Allowlist: none (draft-only report). Deny: publish, merge, close, push, comment.
+
+---
+
 ### oss-pr-monitor
 
 **Tier:** L3 | **Cadence:** daily | **Max tokens:** 300,000 | **[README](../loops/oss-pr-monitor/README.md)**
 
-The most powerful loop in the toolkit. Monitors all open PRs across every configured OSS repo. Merges Dependabot PRs with passing CI, closes dirty Dependabot PRs (they regenerate automatically), and reports on human PRs with CI failures or conflicts. Never merges or closes human PRs. Requires **L3** because the in-process gate forbids merge/close at L2 and demands a fresh verifier receipt for either action.
+The most powerful loop in the toolkit. Monitors all open PRs across every configured OSS repo. Merges Dependabot PRs with passing CI, closes dirty Dependabot PRs (they regenerate automatically), and reports on human PRs with CI failures or conflicts. Never merges or closes human PRs. Requires **L3** because the mutation gate forbids merge/close at L2 and demands a fresh verifier receipt for either action.
 
-Supports resumability via `STATE.md` checkpointing — if interrupted mid-run, it resumes from the last processed repo on the next execution.
+Supports resumability via `STATE.md` checkpointing: if interrupted mid-run, it resumes from the last processed repo on the next execution.
 
 Allowlist: merge, close, comment, label. Deny: approve, force-push, push-to-main, delete-branch.
 
@@ -253,7 +274,7 @@ Allowlist: delete_merged_branch, close_stale_issue, comment. Deny: merge, approv
 
 **Tier:** L2 | **Cadence:** every 15 minutes | **Max tokens:** 80,000 per run, 96 runs/day | **[README](../loops/pr-babysitter/README.md)**
 
-Reviews open PRs that have not received a review in the last hour. Posts a constructive review comment with a summary and 1–3 specific suggestions. Never approves, requests changes, merges, or closes. Escalates on security issues.
+Reviews open PRs that have not received a review in the last hour. Posts a constructive review comment with a summary and 1 to 3 specific suggestions. Never approves, requests changes, merges, or closes. Escalates on security issues.
 
 This loop is expensive at high frequency. Use with caution on busy repos.
 
@@ -263,26 +284,26 @@ Allowlist: comment. Deny: merge, approve, close, push, label.
 
 ## OSS Maintenance Patterns
 
-The three OSS loops (`oss-pr-monitor`, `oss-triage`, `oss-daily-briefing`) are designed to work together for maintainers of multi-repo OSS ecosystems. This section covers the patterns and constraints that matter at scale.
+The three OSS maintenance loops (`oss-pr-monitor`, `oss-triage`, `oss-daily-briefing`) are designed to work together for maintainers of multi-repo OSS ecosystems. This section covers the patterns and constraints that matter at scale.
 
 ### Budget Sizing for Large Ecosystems
 
-Token consumption scales linearly with repo count. The budgets in the loop templates are calibrated for ecosystems of 20–50 repos.
+Token consumption scales linearly with repo count. The budgets in the loop templates are calibrated for ecosystems of 20 to 50 repos.
 
-|Loop|Repos|Estimated tokens/run|
-|---|---|---|
-|`oss-daily-briefing`|10|~20,000|
-|`oss-daily-briefing`|40|~80,000|
-|`oss-triage`|10|~40,000|
-|`oss-triage`|40|~150,000|
-|`oss-pr-monitor`|10|~80,000|
-|`oss-pr-monitor`|40|~300,000|
+| Loop | Repos | Estimated tokens/run |
+| --- | --- | --- |
+| `oss-daily-briefing` | 10 | ~20,000 |
+| `oss-daily-briefing` | 40 | ~80,000 |
+| `oss-triage` | 10 | ~40,000 |
+| `oss-triage` | 40 | ~150,000 |
+| `oss-pr-monitor` | 10 | ~80,000 |
+| `oss-pr-monitor` | 40 | ~300,000 |
 
 If your ecosystem has more than 50 repos, consider splitting it into two packs and running separate loop instances for each half.
 
 ### Resumability and Checkpointing
 
-All three OSS loops set `resumable: true` and use a `STATE.md` file to checkpoint progress. This is critical because a 40-repo scan that runs out of budget or is interrupted mid-run should not restart from scratch.
+All three OSS maintenance loops set `resumable: true` and use a `STATE.md` file to checkpoint progress. This is critical because a 40-repo scan that runs out of budget or is interrupted mid-run should not restart from scratch.
 
 How it works:
 
@@ -301,17 +322,17 @@ last_run_status: partial (budget_exhausted)
 
 On the next scheduled run, the loop picks up at `owner/repo-18` and continues.
 
-When an LLM runner exits non-zero or hits the wall timeout, the supervisor records `last_run_status: failed` (and `"status":"failed"` in the run's `trace.jsonl` `run_end` event) and `loop run` exits non-zero. A failed run still counts toward `max_runs_per_day`; use `--force` to retry the same day.
+When an LLM runner exits non-zero or hits the wall timeout, the supervisor records `last_run_status: failed` (and `"status":"failed"` in the run's `trace.jsonl` `run_end` event) and exits non-zero. A failed run still counts toward `max_runs_per_day`.
 
 Do not manually edit `STATE.md` during a run. Between runs, you can safely reset it by clearing `last_processed_repo` to force a full re-scan.
 
 ### When to Use Each Loop
 
-|Loop|Use when|
-|---|---|
-|`oss-daily-briefing`|You want a daily summary with no risk. Always start here.|
-|`oss-triage`|Briefing is running well and you want to auto-label and respond to questions.|
-|`oss-pr-monitor`|Triage is running well and you want to auto-merge Dependabot PRs.|
+| Loop | Use when |
+| --- | --- |
+| `oss-daily-briefing` | You want a daily summary with no risk. Always start here. |
+| `oss-triage` | Briefing is running well and you want to auto-label and respond to questions. |
+| `oss-pr-monitor` | Triage is running well and you want to auto-merge Dependabot PRs. |
 
 Run briefing for a week before enabling triage. Run triage for a week before enabling pr-monitor. This gives you confidence in the loop's behavior before enabling mutations.
 
@@ -325,7 +346,8 @@ Run briefing for a week before enabling triage. Run triage for a week before ena
 4. Set a conservative budget (`max_tokens: 30000` is a good starting point)
 5. List every permitted action in `allowlist` and every forbidden action in `deny`
 6. Write a `request` prompt that references `STATE.md` for resumability if the loop scans multiple items
-7. Test with a single repo before expanding to your full ecosystem
+7. Validate with `./scripts/validate-loops.vsh` and regenerate catalogs with `./scripts/generate-catalogs.vsh`
+8. Test with a single repo before expanding to your full ecosystem
 
 ### Loop Checklist
 
@@ -337,6 +359,7 @@ Before deploying a new loop:
 - [ ] `exit_conditions` includes `budget_exhausted` and `human_escalation`
 - [ ] `request` instructs the AI to write a report
 - [ ] If `resumable: true`, the `request` references `STATE.md` checkpointing
+- [ ] `./scripts/validate-loops.vsh` passes
 - [ ] No secrets or hardcoded tokens in `loop.yaml`
 
 ---
@@ -369,7 +392,7 @@ budget:
   max_wall_seconds: integer      # Per-run time limit in seconds
   max_iterations: integer        # Optional: cap on tool-call iterations
 
-request: string (multiline)     # The prompt template executed by the loop runner
+request: string (multiline)     # The prompt template executed by the automation runtime
 
 # Optional fields
 resumable: boolean               # Default: false
@@ -379,40 +402,16 @@ attribution: boolean | object    # Default: true; false disables AI comment disc
 
 ---
 
-## Remote Execution (GitHub Actions)
+## Remote and Local Execution
 
-Local `loop schedule` uses `systemd`/`launchd` and stops when the laptop sleeps. For production, run loops remotely:
+Local workstation execution and recurring scheduling live in **Veasel** automations, which consume the portable `loop.yaml` and `WORKFLOW.md` contracts with persistent SQLite history, approval gates, and `veasel eval score` verification.
 
-```bash
-# Preview
-agent-toolkit loop schedule oss-triage --platform github-actions --dry-run
+For unattended remote execution when a workstation is offline, run loop templates from **GitHub Actions** on a cron schedule:
 
-# Emit workflow
-agent-toolkit loop schedule oss-triage --platform github-actions
-# → writes .github/workflows/agent-toolkit-oss-triage.yml
+- **Cadence mapping:** `15m` -> `*/15 * * * *`, `4h` -> `0 */4 * * *`, `1d` -> `0 0 * * *`, `1w` -> `0 0 * * 0`
+- **Permissions:** scope `contents`, `pull-requests`, and `issues` to the minimum required for the loop's tier (`read` for L1)
+- **Concurrency:** set `group: agent-toolkit-<name>` to prevent overlapping runs
+- **Resumability:** `STATE.md` is not persisted across ephemeral runners unless cached or committed; keep large multi-repo scans in Veasel or add explicit cache persistence
+- **Secrets:** provide model API keys as repository secrets only when needed; never commit credentials into `loop.yaml`
 
-# Check drift (CI-friendly)
-agent-toolkit loop sync --platform github-actions
-agent-toolkit loop sync --platform github-actions --dry-run  # exits 1 on drift
-
-# Force overwrite
-agent-toolkit loop schedule oss-triage --platform github-actions --force
-```
-
-Local units bake the runner the same way:
-
-```bash
-agent-toolkit loop schedule oss-triage --dry-run                          # ExecStart=... loop run oss-triage
-agent-toolkit loop schedule oss-triage --runner opencode --dry-run        # ... loop run oss-triage --runner opencode
-agent-toolkit loop schedule oss-triage --no-llm --dry-run                 # ... loop run oss-triage --no-llm
-```
-
-**How it works:**
-- `cadence` → cron: `15m`→`*/15 * * * *`, `4h`→`0 */4 * * *`, `1d`→`0 0 * * *`, `1w`→`0 0 * * 0`
-- Workflow is version-pinned: `uvx --from agent-toolkit-cli==1.18.0`
-- Permissions: `contents:write`, `pull-requests:write`, `issues:write`; `GITHUB_TOKEN` is auto-provided
-- Concurrency: `group: agent-toolkit-<name>` prevents overlapping runs
-- `STATE.md` is not persisted on ephemeral runners (remote is not resumable in v1.19.0) — daily cadence is fine; large `oss-*` at scale stays local until cache design lands
-- Secrets: add `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` as repo secrets if the loop's `request` uses LLM; never committed
-
-See `examples/remote-loops/` for a sanitized workflow.
+See `examples/remote-loops/` for a sanitized GitHub Actions workflow.

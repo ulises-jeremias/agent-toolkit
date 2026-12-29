@@ -21,10 +21,12 @@
     "core": [
       "assistant",
       "dev-companion",
+      "meditate",
       "onboarding",
       "output-handshake",
       "pr-fallback",
       "project",
+      "reflect",
       "work",
       "workspace",
       "workspace-knowledge-sync"
@@ -221,6 +223,11 @@
       "domain": "core"
     },
     {
+      "id": "core/meditate",
+      "name": "meditate",
+      "domain": "core"
+    },
+    {
       "id": "core/onboarding",
       "name": "onboarding",
       "domain": "core"
@@ -238,6 +245,11 @@
     {
       "id": "core/project",
       "name": "project",
+      "domain": "core"
+    },
+    {
+      "id": "core/reflect",
+      "name": "reflect",
       "domain": "core"
     },
     {

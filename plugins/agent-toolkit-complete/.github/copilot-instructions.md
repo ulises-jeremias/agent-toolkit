@@ -6,9 +6,11 @@ Full stable skill catalog coverage for consumers who want everything (#50)
 
 - **assistant**: core/assistant
 - **dev-companion**: core/dev-companion
+- **meditate**: core/meditate
 - **onboarding**: core/onboarding
 - **output-handshake**: core/output-handshake
 - **pr-fallback**: core/pr-fallback
+- **reflect**: core/reflect
 - **work**: core/work
 - **workspace-knowledge-sync**: core/workspace-knowledge-sync
 - **dbt-validation**: data/dbt-validation

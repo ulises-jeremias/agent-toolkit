@@ -10,11 +10,13 @@ products:
       skills:
         - core/assistant
         - core/dev-companion
+        - core/meditate
+        - core/onboarding
         - core/output-handshake
         - core/pr-fallback
-        - core/workspace-knowledge-sync
-        - core/onboarding
+        - core/reflect
         - core/work
+        - core/workspace-knowledge-sync
       agents:
         - code-reviewer
       hooks:
@@ -139,9 +141,11 @@ products:
       skills:
         - core/assistant
         - core/dev-companion
+        - core/meditate
         - core/onboarding
         - core/output-handshake
         - core/pr-fallback
+        - core/reflect
         - core/work
         - core/workspace-knowledge-sync
         - data/dbt-validation
