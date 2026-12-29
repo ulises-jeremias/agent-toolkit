@@ -2,17 +2,17 @@
 
 > Generated from `distributions/products.yaml` — do not hand-edit. Run `./scripts/generate-skill-matrix.vsh` to regenerate, or `./scripts/generate-skill-matrix.vsh --check` in CI.
 
-_Generated from 7 products × 130 skills × 26 agents._
+_Generated from 7 products × 132 skills × 26 agents._
 
 ## Products and targets
 
 | Product | Stability | Targets | Skills | Agents |
 |---------|-----------|---------|--------|--------|
-| `agent-toolkit-core` | stable | claude-code, cursor, env, executables, requires, security | 7 | 1 |
+| `agent-toolkit-core` | stable | claude-code, cursor, env, executables, requires, security | 9 | 1 |
 | `agent-toolkit-agents` | stable | claude-code, cursor | 0 | 18 |
 | `agent-toolkit-forge` | stable | claude-code, cursor | 9 | 0 |
 | `agent-toolkit-craft` | stable | claude-code, cursor | 5 | 0 |
-| `agent-toolkit-complete` | experimental | — | 130 | 26 |
+| `agent-toolkit-complete` | experimental | — | 132 | 26 |
 | `agent-toolkit-creative-studio` | experimental | claude-code, cursor, executables, requires, security | 11 | 6 |
 | `agent-toolkit-social-studio` | experimental | claude-code, cursor, executables, requires, security | 10 | 2 |
 
@@ -31,10 +31,12 @@ _Generated from 7 products × 130 skills × 26 agents._
 | `cloud/cloud-design-patterns` | `agent-toolkit-complete` | — |
 | `core/assistant` | `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |
 | `core/dev-companion` | `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |
+| `core/meditate` | `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |
 | `core/onboarding` | `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |
 | `core/output-handshake` | `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |
 | `core/pr-fallback` | `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |
 | `core/project` | `agent-toolkit-complete` | — |
+| `core/reflect` | `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |
 | `core/work` | `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |
 | `core/workspace` | `agent-toolkit-complete` | — |
 | `core/workspace-knowledge-sync` | `agent-toolkit-complete`, `agent-toolkit-core` | claude-code, cursor, env, executables, requires, security |

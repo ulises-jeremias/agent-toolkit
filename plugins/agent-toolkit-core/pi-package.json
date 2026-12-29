@@ -18,11 +18,13 @@
     "skills": [
       "skills/assistant/SKILL.md",
       "skills/dev-companion/SKILL.md",
+      "skills/meditate/SKILL.md",
+      "skills/onboarding/SKILL.md",
       "skills/output-handshake/SKILL.md",
       "skills/pr-fallback/SKILL.md",
-      "skills/workspace-knowledge-sync/SKILL.md",
-      "skills/onboarding/SKILL.md",
-      "skills/work/SKILL.md"
+      "skills/reflect/SKILL.md",
+      "skills/work/SKILL.md",
+      "skills/workspace-knowledge-sync/SKILL.md"
     ],
     "agents": [
       "agents/code-reviewer/AGENT.md"

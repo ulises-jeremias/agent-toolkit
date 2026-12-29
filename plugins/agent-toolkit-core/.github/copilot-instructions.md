@@ -6,11 +6,13 @@ Core orchestration skills, dev companion, output handshake, PR fallback, and cod
 
 - **assistant**: core/assistant
 - **dev-companion**: core/dev-companion
+- **meditate**: core/meditate
+- **onboarding**: core/onboarding
 - **output-handshake**: core/output-handshake
 - **pr-fallback**: core/pr-fallback
-- **workspace-knowledge-sync**: core/workspace-knowledge-sync
-- **onboarding**: core/onboarding
+- **reflect**: core/reflect
 - **work**: core/work
+- **workspace-knowledge-sync**: core/workspace-knowledge-sync
 
 ## Available agents
 

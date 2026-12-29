@@ -1,6 +1,6 @@
 version: 1
 generated: true
-count: 130
+count: 132
 skills:
   - id: accessibility/review
     name: review
@@ -57,6 +57,11 @@ skills:
     domain: core
     description: 'WHAT — Dev Companion (general): layered companion for client delivery; modes, gates, delegation to assistant and workflow-generic-project; no CLI matrices.'
     stability: stable
+  - id: core/meditate
+    name: meditate
+    domain: core
+    description: 'Periodic Curator Gate skill that audits accumulated memory notes, AGENTS.md learned facts, and SKILL.md files for drift, staleness, contradictions, or bloat. Requires a base_hash precondition before p'
+    stability: stable
   - id: core/onboarding
     name: onboarding
     domain: core
@@ -76,6 +81,11 @@ skills:
     name: project
     domain: core
     description: 'Clone, index, and orchestrate multi-repo work via agent-toolkit project — symlinks, quick access, and swarm workspaces.'
+    stability: stable
+  - id: core/reflect
+    name: reflect
+    domain: core
+    description: 'Post-task reflection skill that distills verified engineering lessons, pitfalls, and invariants into a strict ## Structured Findings wrapper with file and SHA citations, zero fabricated claims, and ze'
     stability: stable
   - id: core/work
     name: work

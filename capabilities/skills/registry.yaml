@@ -3,7 +3,7 @@
 # Do not hand-edit counts; validate with: python3 scripts/validate-skill-capability.py --check
 # Schema: schemas/skill-capability-registry.schema.json
 version: 1
-count: 130
+count: 132
 generated: true
 skills:
 - id: accessibility/review
@@ -371,6 +371,43 @@ skills:
   - assistant
   specialist_justified: false
   contraindications: Companion framing only — delegate CLI operations to HOW skills (forge, integrations)
+- id: core/meditate
+  domain: core
+  purpose: Periodic Curator Gate skill that audits accumulated memory notes, AGENTS.md learned facts, and
+    SKILL.md files for drift, staleness, contradictions, or bloat. Requires a base_hash precondition before
+    proposing edits, gates skill promotions on veasel eval score (pass@k and pass^k), and never silently
+    overwrites human-authored rules.
+  origin: first-party
+  holistic_owner: assistant
+  role: review
+  context_cost: low
+  network_required: false
+  mcp_required: []
+  requires: []
+  triggers:
+  - meditate
+  - curator gate
+  - audit memories
+  - prune stale rules
+  - consolidate learnings
+  - refine skill
+  - memory hygiene
+  overlap: []
+  complementary:
+  - core/reflect
+  - core/workspace-knowledge-sync
+  - quality/evals
+  prerequisites:
+  - core/reflect
+  follow_ups:
+  - quality/evals
+  secondary_owners:
+  - reviewer
+  specialist_agents:
+  - assistant
+  specialist_justified: false
+  contraindications: Never overwrite human-authored rules or promote SKILL.md edits without base_hash verification
+    and eval-gated scoring
 - id: core/onboarding
   domain: core
   purpose: Getting started guide for new users. Walks through setup validation, the skill/agent hierarchy,
@@ -463,6 +500,42 @@ skills:
   - assistant
   specialist_justified: false
   contraindications: Only when repo has no PR template — prefer repo template when present
+- id: core/reflect
+  domain: core
+  purpose: 'Post-task reflection skill that distills verified engineering lessons, pitfalls, and invariants
+    into a strict ## Structured Findings wrapper with file and SHA citations, zero fabricated claims, and
+    zero secrets, ready for Veasel project_memories or AGENTS.md sync.'
+  origin: first-party
+  holistic_owner: assistant
+  role: ops
+  context_cost: low
+  network_required: false
+  mcp_required: []
+  requires: []
+  triggers:
+  - reflect
+  - post-task reflection
+  - structured findings
+  - capture lessons
+  - session retrospective
+  - record pitfalls
+  - learning loop
+  overlap: []
+  complementary:
+  - core/meditate
+  - core/workspace-knowledge-sync
+  - core/work
+  prerequisites: []
+  follow_ups:
+  - core/meditate
+  - core/workspace-knowledge-sync
+  secondary_owners:
+  - reviewer
+  specialist_agents:
+  - assistant
+  specialist_justified: false
+  contraindications: Evidence-cited lessons only; never fabricate claims, record secrets, or directly edit
+    SKILL.md files during reflection
 - id: core/project
   domain: core
   purpose: Clone, index, and orchestrate multi-repo work via agent-toolkit project — symlinks, quick access,
