@@ -83,9 +83,7 @@ def test_scoring_transparency_and_verification_multiplier() -> None:
 
     bd = verified["score_breakdown"]
     assert pytest.approx(sum(bd["weights"].values()), abs=1e-5) == 1.0
-    expected_raw = round(
-        sum(info["weighted_points"] for info in bd["factors"].values()), 2
-    )
+    expected_raw = round(sum(info["weighted_points"] for info in bd["factors"].values()), 2)
     assert bd["raw_weighted_score"] == pytest.approx(expected_raw, abs=0.05)
     assert verified["score"] == pytest.approx(expected_raw, abs=0.05)
     assert unverified["score"] == pytest.approx(round(expected_raw * 0.35, 2), abs=0.05)
@@ -240,7 +238,10 @@ def test_editorial_lifecycle_state_validation() -> None:
 
     # Fact-check gate requires verified claims
     unverified_gate = scorer.validate_lifecycle_transition(
-        "DRAFTED", "FACT_CHECKED", claim_verification_status="unverified", supporting_evidence_count=1
+        "DRAFTED",
+        "FACT_CHECKED",
+        claim_verification_status="unverified",
+        supporting_evidence_count=1,
     )
     assert unverified_gate["valid"] is False
     assert "verified" in unverified_gate["reason"]
@@ -356,8 +357,12 @@ def test_experiment_evaluator_sample_size_guard_and_bookmark_ratio() -> None:
         54 / 90, abs=1e-4
     )
 
-    large_a = [{"engagement_rate": 0.02 + i * 0.001, "likes": 10, "bookmarks": 2} for i in range(12)]
-    large_b = [{"engagement_rate": 0.05 + i * 0.001, "likes": 20, "bookmarks": 12} for i in range(12)]
+    large_a = [
+        {"engagement_rate": 0.02 + i * 0.001, "likes": 10, "bookmarks": 2} for i in range(12)
+    ]
+    large_b = [
+        {"engagement_rate": 0.05 + i * 0.001, "likes": 20, "bookmarks": 12} for i in range(12)
+    ]
     directional = utm.evaluate_experiment(
         "exp-hook-style",
         "Technical diagram hooks improve engagement rate.",
