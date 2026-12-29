@@ -8,6 +8,9 @@ distribution:
   redistribution_allowed: true
   resources:
     - scripts/social_studio.py
+    - scripts/opportunity_scorer.py
+    - scripts/utm_analytics.py
+    - scripts/visual_factory.py
 triggers:
   - social studio
   - community manager
